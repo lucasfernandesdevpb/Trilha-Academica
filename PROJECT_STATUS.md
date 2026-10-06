@@ -12,10 +12,10 @@
 | 3 — Parser acadêmico | ✅ **CONCLUÍDA** (2 rodadas) | **9,94** |
 | 4 — Análise (CRA, estatísticas, evolução) | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
 | 5 — Dashboard (cards, gráficos, tabelas) | ✅ **CONCLUÍDA** (2 rodadas) | **9,97** |
-| 6 — Recomendações e nota de desempenho | ⏭️ **PRÓXIMA** | — |
-| 7 — Refinamento | ⏳ Pendente | — |
+| 6 — Recomendações e nota de desempenho | ✅ **CONCLUÍDA** (2 rodadas) | **9,98** |
+| 7 — Refinamento | ⏭️ **PRÓXIMA** | — |
 
-**Suíte atual:** 355 testes unitários/componentes · 103 E2E (desktop + celular) · cobertura 97,6% das linhas
+**Suíte atual:** 390 testes unitários/componentes · 105 E2E (desktop + celular) · cobertura 97,8% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -412,5 +412,83 @@ ignora pré-requisitos, oferta de turmas e estágio/TCC. É rotulada como estima
 ---
 
 ## ETAPA 6 — Recomendações e nota de desempenho
+
+**Status:** CONCLUÍDA · **Média final:** 9,98/10 (rodada 1: 9,12)
+
+### Implementado
+
+- **Nota de desempenho** (`core/recommendations/score.ts`): cinco categorias com fórmula explícita (desempenho nas
+  notas, aprovação, ritmo, evolução, regularidade) e pesos 35/20/20/15/10. As definições estão em `docs/METRICS.md`.
+  - Uma categoria sem dados fica indisponível, com o motivo, e os pesos das demais são renormalizados (a cobertura
+    aparece na tela).
+  - A nota é rotulada como **indicador do aplicativo, não oficial**. Categorias que usam estimativa ganham o selo
+    correspondente.
+- **Recomendações** (`core/recommendations/rules.ts`): 13 regras determinísticas, cada uma com tipo (atenção,
+  organização, evolução, ponto forte), prioridade e **evidências** tiradas do histórico.
+  - Sem evidência, nada é recomendado.
+  - Reprovações resolvidas por aprovação, dispensa ou **equivalência** não são cobradas.
+  - As horas por período necessárias para cumprir os prazos são calculadas e rotuladas como estimativa.
+- **Aba "Recomendações"**:
+  - Nota em destaque, com faixa e "A conta" (peso × nota de cada categoria → soma → nota), para o aluno refazer o
+    cálculo.
+  - Categorias com medidor e explicação.
+  - Lista ordenada por prioridade, com filtro por tipo (`aria-pressed`) e anúncio da contagem.
+- **Resumo no Painel**: nota, número de recomendações e as de prioridade alta. O botão "Ver recomendações" abre a aba
+  e move o foco para ela (o `Tabs` ganhou modo controlado).
+- **Abas no celular** em grade 2×2: as quatro ficam visíveis sem rolagem.
+- **Regra de camadas aplicada pelo ESLint:** o `core` não pode importar `@/lib`, `@/features`, React nem Next.
+  Conferido: uma importação proibida plantada de propósito é barrada.
+
+### Validação
+
+- Valores conferidos à mão:
+  - Cada categoria em casos-limite (limites de 0–10, renormalização, indisponibilidade).
+  - PDF sintético: 6,445 ≈ **6,4**.
+  - Horas por período necessárias: 2.520 h ÷ 9 = 280 h; 2.100 h ÷ 8 ≈ 263 h; 420 h ÷ 3 = 140 h.
+- **Histórico real:**
+  - Só invariantes no teste versionado: nota disponível, categorias em 0–10, toda recomendação com evidência, nenhum
+    texto quebrado.
+  - Leitura humana dos textos gerados feita apenas no espaço de trabalho, sem valores em arquivos versionados. Essa
+    leitura motivou 2 correções (abaixo).
+- Axe sem violações nas 4 abas (claro e escuro); sem rolagem horizontal de 320 a 1280 px; sem erros de console nem
+  violações de CSP.
+
+### Notas por funcionalidade
+
+| Funcionalidade | Rodada 1 | Rodada 2 | Observação |
+|---|---:|---:|---|
+| Cálculo da nota | 9,5 | 9,9 | Residual: pesos e fórmulas são convenções do app (documentadas e mostradas na tela) |
+| Transparência da nota (conta, explicações) | 8,5 | 10,0 | Faltava a conta para conferir 6,4; cartão com espaço vazio |
+| Regras de recomendação | 8,8 | 10,0 | Ritmo "depois do mínimo" sem ação para quem já passou do mínimo; prioridade alta para frequência já resolvida |
+| Linguagem (pt-BR, sem presumir) | 8,5 | 9,9 | "É a mais evitável" presumia a causa; concordância "essas disciplinas" com 1 item. Residual: conselhos genéricos (monitoria) condicionados a "se a sua instituição oferecer" |
+| Aba e resumo no Painel | 9,5 | 10,0 | — |
+| Acessibilidade | 9,0 | 10,0 | Nome acessível do filtro saía "Todas3" (sem espaço) |
+| Responsividade e modo escuro | 8,8 | 10,0 | A 320 px o ícone espremia o texto e a conta quebrava no meio da expressão |
+| Privacidade | 10,0 | 10,0 | Teste do histórico real só com invariantes |
+| Testes e regressão | 9,5 | 10,0 | — |
+| **Média** | **9,12** | **9,98** | |
+
+### Problemas encontrados → corrigidos (rodada 1)
+
+1. **Texto presumia a causa** ("reprovação por frequência é a mais evitável"): removido.
+2. **Prioridade da frequência:** era alta mesmo quando a disciplina já tinha sido cumprida depois. Agora é média nesse
+   caso, com "cumprida depois" na evidência.
+3. **Ritmo:** quem já passou do prazo mínimo recebia "conclusão depois do mínimo", sem ação possível. Nova regra "Reta
+   final", com as horas mínimas por período para cumprir o máximo.
+4. **Concordância:** "essas disciplinas já foram cumpridas" com uma só disciplina.
+5. **Transparência:** criado o quadro "A conta", com 3 casas para que a soma feche exatamente (6,445 ≈ 6,4).
+6. **Acessibilidade:** o nome acessível dos filtros juntava rótulo e número ("Todas3").
+7. **Celular:** abas em grade 2×2; ícone da recomendação na linha do tipo; expressões da conta sem quebra.
+
+### Decisões técnicas
+
+- `analyzeHistory` passou a devolver `score` e `recommendations` (agora obrigatórios em `AnalysisResult`). O módulo
+  `recommendations` depende só de `domain`, então não há ciclo com `analysis`.
+- O core gera os textos com formatação pt-BR própria (`recommendations/text.ts`), porque não pode importar `@/lib`.
+- As regras são funções puras injetáveis em `recommend(history, indicators, rules)`, o que facilita testar e estender.
+
+---
+
+## ETAPA 7 — Refinamento
 
 **Status:** PRÓXIMA — só começa a pedido.

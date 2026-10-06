@@ -66,6 +66,28 @@ test("gráficos: teclado, tooltip, tabela equivalente — sem violações de CSP
   expect(problems).toEqual([]);
 });
 
+test("recomendações: resumo no Painel abre a aba; nota com a conta; evidências; filtro", async ({ page }) => {
+  const summary = page.getByTestId("recommendations-summary");
+  await expect(summary).toContainText("Nota de desempenho: 6,4 · Regular");
+  await summary.getByRole("button", { name: /Ver recomendações/ }).click();
+  await expect(tab(page, "Recomendações")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Recomendações")).toBeFocused();
+
+  // 0,35×7,5 + 0,2×7,8 + 0,2×0 + 0,15×10 + 0,1×7,6 = 6,445 ≈ 6,4
+  await expect(page.getByTestId("score-overall")).toContainText("Não é uma nota oficial");
+  await expect(page.getByTestId("score-arithmetic")).toContainText("6,445 ≈ 6,4");
+  await expect(page.getByTestId("score-progress")).toContainText("Estimativa");
+
+  const cards = page.getByTestId("recommendation");
+  await expect(cards).toHaveCount(5);
+  await expect(cards.first()).toContainText("Ritmo abaixo do necessário para o prazo máximo");
+  await expect(cards.first()).toContainText("cerca de 280 h por período");
+  await expect(cards.first()).toContainText("Carga horária pendente: 2.520 h.");
+  await page.getByRole("button", { name: "Ponto forte 3" }).click();
+  await expect(cards).toHaveCount(3);
+  expect(problems).toEqual([]);
+});
+
 test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
   const progress = page.getByTestId("indicator-progress");
   for (const hours of ["3.000 h", "480 h", "2.520 h"]) {
@@ -125,7 +147,9 @@ test("filtro por situação e busca sem acento; filtros sobrevivem à troca de a
 test("abas pelo teclado (← → Home End)", async ({ page }) => {
   await tab(page, "Painel").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(tab(page, /Disciplinas/)).toBeFocused();
+  await expect(tab(page, "Recomendações")).toBeFocused();
+  await expect(tab(page, "Recomendações")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
   await expect(tab(page, /Disciplinas/)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(tab(page, "Dados lidos")).toHaveAttribute("aria-selected", "true");
@@ -160,7 +184,7 @@ test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos 
     await page.emulateMedia({ colorScheme: scheme });
     await tab(page, "Painel").click();
     await axe(`${scheme}/painel`);
-    for (const name of ["Disciplinas", "Dados lidos"]) {
+    for (const name of ["Recomendações", "Disciplinas", "Dados lidos"]) {
       await tab(page, new RegExp(name)).click();
       await axe(`${scheme}/${name}`);
     }
@@ -170,7 +194,7 @@ test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos 
   for (let n = await toggles.count(); n > 0; n--) await toggles.first().click();
   await expect(page.getByRole("button", { name: "Ver gráfico" })).toHaveCount(3);
   await axe("tabelas");
-  for (const t of ["Painel", "Disciplinas", "Dados lidos"]) {
+  for (const t of ["Painel", "Recomendações", "Disciplinas", "Dados lidos"]) {
     await tab(page, new RegExp(t)).click();
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });

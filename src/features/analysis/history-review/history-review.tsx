@@ -2,18 +2,21 @@
 
 import { ArrowLeftRight, BookOpenCheck, RotateCcw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldValue } from "@/components/ui/field-value";
-import type { AcademicHistory, Indicators } from "@/core/domain";
+import type { AcademicHistory, Indicators, PerformanceScore, Recommendation } from "@/core/domain";
 import { useAnalysisSession } from "@/features/session/analysis-session";
 import { formatDecimal } from "@/lib/format";
 import { Tabs } from "@/components/ui/tabs";
 import { DistributionChart, EvolutionChart, OutcomesChart } from "@/features/dashboard/charts";
 import { Insights } from "@/features/dashboard/insights";
 import { Overview } from "@/features/dashboard/overview";
+import { RecommendationsList } from "@/features/recommendations/recommendations-list";
+import { ScorePanel } from "@/features/recommendations/score-panel";
+import { RecommendationsSummary } from "@/features/recommendations/summary-card";
 import { DisciplinesTable } from "./disciplines-table";
 
 function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] }) {
@@ -30,11 +33,27 @@ function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] 
 }
 
 /**
- * Página da análise (dashboard): cabeçalho, avisos e três abas —
- * Painel (visão geral, gráficos, destaques), Disciplinas e Dados lidos.
+ * Página da análise (dashboard): cabeçalho, avisos e quatro abas —
+ * Painel (visão geral, gráficos, destaques), Recomendações (nota + sugestões), Disciplinas e Dados lidos.
  */
-export function HistoryReview({ history, indicators }: { history: AcademicHistory; indicators: Indicators }) {
+export function HistoryReview({
+  history,
+  indicators,
+  score,
+  recommendations,
+}: {
+  history: AcademicHistory;
+  indicators: Indicators;
+  score: PerformanceScore;
+  recommendations: readonly Recommendation[];
+}) {
   const router = useRouter();
+  const [tab, setTab] = useState("painel");
+  const openRecommendations = () => {
+    setTab("recomendacoes");
+    // Leva o foco à aba aberta (quem usa teclado ou leitor de tela percebe a troca).
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+  };
   const { clear } = useAnalysisSession();
   const restart = () => {
     clear();
@@ -74,6 +93,8 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
 
       <Tabs
         label="Seções da análise"
+        value={tab}
+        onValueChange={setTab}
         items={[
           {
             id: "painel",
@@ -81,6 +102,7 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
             content: (
               <div className="flex flex-col gap-8">
                 <Overview indicators={indicators} />
+                <RecommendationsSummary score={score} recommendations={recommendations} onOpen={openRecommendations} />
                 <section aria-labelledby="graficos" className="flex flex-col gap-4">
                   <h2 id="graficos" className="text-lg font-semibold text-text">
                     Gráficos
@@ -92,9 +114,16 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
                   </div>
                 </section>
                 <Insights indicators={indicators} />
-                <Alert tone="info" title="Recomendações em breve">
-                  A avaliação do desempenho e as recomendações personalizadas chegam na próxima versão do aplicativo.
-                </Alert>
+              </div>
+            ),
+          },
+          {
+            id: "recomendacoes",
+            label: "Recomendações",
+            content: (
+              <div className="flex flex-col gap-8">
+                <ScorePanel score={score} />
+                <RecommendationsList items={recommendations} />
               </div>
             ),
           },

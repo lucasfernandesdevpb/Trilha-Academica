@@ -48,7 +48,7 @@ src/
 │   ├── parsing/              #   Texto → AcademicHistory: tabela guiada pelo cabeçalho, rótulos, legenda,
 │   │                         #   totalização, equivalências e validação cruzada
 │   ├── analysis/             #   Indicadores com procedência (oficial/calculado/estimado) — ver docs/METRICS.md
-│   └── recommendations/      #   (Etapa 6) recomendações + nota de desempenho
+│   └── recommendations/      #   Nota de desempenho (5 categorias) + regras de recomendação com evidências
 │
 ├── services/                 # ADAPTADORES
 │   ├── processing/           #   HistoryProcessor (contrato) e LocalHistoryProcessor (costura das etapas).
@@ -58,12 +58,14 @@ src/
 │   ├── upload/               #   Dropzone, lista de etapas, máquina de estados do upload
 │   ├── analysis/             #   Página da análise (abas), tabela de disciplinas, dados lidos
 │   ├── dashboard/            #   Painel: modelo puro + visão geral, gráficos, destaques
+│   ├── recommendations/      #   Aba Recomendações: nota (com a conta), lista filtrável, resumo no Painel
 │   └── session/              #   Sessão da análise (somente memória)
 ├── components/{ui,layout,charts}/ # Componentes visuais reutilizáveis (Button, Card, Tabs, Header, gráficos SVG...)
 └── lib/                      # Utilitários genéricos (cn, formatação)
 ```
 
-**Regra de dependência:** `app → features → services → core`. O `core` não importa nada de fora dele.
+**Regra de dependência:** `app → features → services → core`. O `core` não importa nada de fora dele, e o ESLint
+(`no-restricted-imports` em `src/core/**`) faz essa regra valer: importar `@/lib`, `@/features`, React ou Next no core é erro.
 
 ## Pipeline de processamento
 

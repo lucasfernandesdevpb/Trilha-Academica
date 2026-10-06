@@ -169,14 +169,17 @@ export interface Indicators {
   readonly pace: Metric<Pace>;
 }
 
-export type RecommendationKind = "strength" | "attention" | "organization" | "evolution";
+export type RecommendationKind = "attention" | "organization" | "evolution" | "strength";
+export type RecommendationPriority = "high" | "medium" | "low";
 
 export interface Recommendation {
+  /** Identificador estável da regra (ex.: "unresolved-failures"). */
   readonly id: string;
   readonly kind: RecommendationKind;
+  readonly priority: RecommendationPriority;
   readonly title: string;
   readonly message: string;
-  /** Dados que sustentam a recomendação (rastreabilidade — nunca afirmar sem evidência). */
+  /** Dados do histórico que sustentam a recomendação (rastreabilidade — nunca afirmar sem evidência). */
   readonly evidence: readonly string[];
 }
 
@@ -185,20 +188,29 @@ export type ScoreCategoryId = "performance" | "approval" | "evolution" | "regula
 export interface ScoreCategory {
   readonly id: ScoreCategoryId;
   readonly label: string;
-  readonly score: Field<number>; // 0–10
+  /** Peso na nota geral (soma 1 entre todas as categorias). */
+  readonly weight: number;
+  /** 0–10, arredondada a 1 casa; `missing` com o motivo quando faltam dados. */
+  readonly score: Field<number>;
+  /** Como a nota foi obtida, com os números usados. */
   readonly explanation: string;
+  /** Usa algum dado estimado (CRA estimado, ritmo projetado)? */
+  readonly usesEstimate: boolean;
 }
 
+export type ScoreBand = "excellent" | "good" | "fair" | "attention";
+
 export interface PerformanceScore {
-  readonly overall: Field<number>; // 0–10
+  /** 0–10, média ponderada das categorias disponíveis (pesos renormalizados). Indicador do app, NÃO oficial. */
+  readonly overall: Field<{ readonly value: number; readonly band: ScoreBand; readonly coverage: number }>;
   readonly categories: readonly ScoreCategory[];
 }
 
-/** Resultado consumido pelo dashboard. `score` e `recommendations` chegam na Etapa 6. */
+/** Resultado consumido pelo dashboard. */
 export interface AnalysisResult {
   readonly history: AcademicHistory;
   readonly indicators: Indicators;
-  readonly score?: PerformanceScore;
-  readonly recommendations?: readonly Recommendation[];
+  readonly score: PerformanceScore;
+  readonly recommendations: readonly Recommendation[];
   readonly generatedAt: string; // ISO
 }

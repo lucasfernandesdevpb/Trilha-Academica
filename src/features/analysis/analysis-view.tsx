@@ -9,8 +9,7 @@ import { useAnalysisSession } from "@/features/session/analysis-session";
 import { HistoryReview } from "./history-review/history-review";
 
 /**
- * Ponto de entrada da análise: indicadores + dados lidos, ou o estado vazio.
- * O dashboard visual (gráficos) chega na Etapa 5; recomendações na Etapa 6.
+ * Ponto de entrada da análise: painel, recomendações, disciplinas e dados lidos — ou o estado vazio.
  */
 export function AnalysisView() {
   const session = useAnalysisSession();
@@ -20,7 +19,10 @@ export function AnalysisView() {
     [session.result, session.history],
   );
 
-  if (result) return <HistoryReview history={result.history} indicators={result.indicators} />;
+  if (result)
+    return (
+      <HistoryReview history={result.history} indicators={result.indicators} score={result.score} recommendations={result.recommendations} />
+    );
 
   return (
     <EmptyState

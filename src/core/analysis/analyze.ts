@@ -4,6 +4,7 @@ import { gradeDistribution } from "./distribution";
 import { craConsistency, craRuleOf, resolveCra } from "./cra";
 import { gradedAttempts, mean, round, weightedMean } from "./grades";
 import { bestAndWorst, difficulties } from "./highlights";
+import { assess } from "../recommendations/recommend";
 import { estimatePace } from "./pace";
 import { gradeTrend, performanceByTerm, significantDrops } from "./terms";
 import { courseProgress, workloadMetrics } from "./workload";
@@ -71,5 +72,6 @@ export function computeIndicators(history: AcademicHistory): Indicators {
 }
 
 export function analyzeHistory(history: AcademicHistory, now: Date = new Date()): AnalysisResult {
-  return { history, indicators: computeIndicators(history), generatedAt: now.toISOString() };
+  const indicators = computeIndicators(history);
+  return { history, indicators, ...assess(history, indicators), generatedAt: now.toISOString() };
 }

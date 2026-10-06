@@ -13,8 +13,24 @@ export interface TabItem {
  * Abas acessíveis (padrão WAI-ARIA): ← → Home End movem o foco e ativam a aba.
  * Painéis inativos ficam montados porém ocultos (preservam filtros e medidas).
  */
-export function Tabs({ items, label }: { items: readonly TabItem[]; label: string }) {
-  const [active, setActive] = useState(items[0]?.id ?? "");
+export function Tabs({
+  items,
+  label,
+  value,
+  onValueChange,
+}: {
+  items: readonly TabItem[];
+  label: string;
+  /** Modo controlado (opcional): aba ativa e aviso de troca. */
+  value?: string;
+  onValueChange?: (id: string) => void;
+}) {
+  const [internal, setInternal] = useState(items[0]?.id ?? "");
+  const active = value ?? internal;
+  const setActive = (id: string) => {
+    if (value === undefined) setInternal(id);
+    onValueChange?.(id);
+  };
   const baseId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -34,7 +50,8 @@ export function Tabs({ items, label }: { items: readonly TabItem[]; label: strin
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-border">
+      {/* Celular: grade de 2 colunas (todas as abas visíveis, sem rolagem); a partir de sm: sublinhado. */}
+      <div role="tablist" aria-label={label} className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:overflow-x-auto sm:border-b sm:border-border">
         {items.map((item, i) => {
           const selected = item.id === active;
           return (
@@ -52,8 +69,11 @@ export function Tabs({ items, label }: { items: readonly TabItem[]; label: strin
               onClick={() => setActive(item.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "-mb-px min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium transition-colors sm:px-4",
-                selected ? "border-primary text-primary" : "border-transparent text-text-muted hover:text-text",
+                "min-h-11 shrink-0 rounded-xl border px-3 text-sm font-medium transition-colors",
+                "sm:-mb-px sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-4",
+                selected
+                  ? "border-primary bg-primary-soft text-primary sm:border-primary"
+                  : "border-border text-text-muted hover:text-text sm:border-transparent",
               )}
             >
               {item.label}

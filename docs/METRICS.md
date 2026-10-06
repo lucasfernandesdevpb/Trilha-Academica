@@ -95,3 +95,51 @@ Queda da média ponderada de **≥ 1,5 ponto** entre dois períodos consecutivos
 - **Não considera** pré-requisitos, oferta de turmas nem regras de estágio/TCC.
 
 Os parâmetros (0,15; 1,5; 3; 3) estão em `src/core/analysis/constants.ts`.
+
+# Nota de desempenho (Etapa 6)
+
+Indicador **do aplicativo**, de 0 a 10, que **não é uma nota oficial**. Pesos e fórmulas são convenções documentadas
+aqui e mostradas ao aluno na aba Recomendações, junto com a conta completa (`src/core/recommendations/`).
+
+| Categoria | Peso | Fórmula | Indisponível quando |
+|---|---:|---|---|
+| Desempenho nas notas | 35% | CRA (oficial ou estimado). Sem CRA, a média ponderada; sem ela, a média simples. | Não há nenhuma nota final. |
+| Aprovação | 20% | Taxa de aprovação × 10. | Não há resultado final. |
+| Ritmo de integralização | 20% | Conclusão projetada (estimativa): 10 até o prazo mínimo, cai linearmente até 5 no máximo e continua caindo no mesmo passo depois dele (mínimo 0). Com a CH já integralizada, 10. | O histórico não informa o período atual, a CH ou os prazos. |
+| Evolução | 15% | 7 + 6 × inclinação da tendência (pontos por período). | Há menos de 3 períodos com notas. |
+| Regularidade | 10% | 10 − 2,5 × desvio-padrão das médias por período. | Há menos de 3 períodos com notas. |
+
+- Cada categoria é limitada a 0–10 e arredondada a 1 casa.
+- **Nota geral** = Σ(peso × nota da categoria) ÷ Σ(pesos das categorias disponíveis), calculada sobre as notas **já
+  arredondadas**, para o aluno conseguir refazer a conta. Arredondamento a 1 casa.
+- Quando falta alguma categoria, os pesos são renormalizados e a cobertura aparece na tela. A nota geral fica
+  indisponível sem o desempenho nas notas ou com menos de 3 categorias.
+- Uma categoria que depende de estimativa (CRA estimado, ritmo projetado) recebe o selo "Estimativa".
+- **Faixas:** Excelente ≥ 8,5 · Bom 7,0–8,4 · Regular 5,0–6,9 · Pede atenção < 5,0.
+
+Exemplo (PDF sintético): 0,35×7,5 + 0,20×7,8 + 0,20×0,0 + 0,15×10,0 + 0,10×7,6 = 6,445 ≈ **6,4 (Regular)**.
+
+# Recomendações (Etapa 6)
+
+Regras determinísticas (`src/core/recommendations/rules.ts`). Uma regra só dispara com dados que a sustentem, e cada
+recomendação lista as **evidências**; recomendação sem evidência é descartada. Ordem de exibição: prioridade (alta →
+baixa) e depois tipo (atenção → organização → evolução → ponto forte).
+
+| Regra | Tipo · prioridade | Dispara quando |
+|---|---|---|
+| Reprovação não resolvida | Atenção · alta | Há código reprovado sem aprovação, dispensa, **equivalência** ou nova matrícula. |
+| Reprovação por frequência | Atenção · alta (média se já cumprida depois) | Há situação "reprovada por falta" ou "por nota e falta". |
+| Reprovada em andamento | Atenção · média | Um código reprovado está matriculado agora. |
+| Médias em queda / em alta | Evolução · alta / Ponto forte · baixa | A tendência está em queda ou em alta (mesma regra da Etapa 4). |
+| Queda acentuada | Evolução · média | A média caiu ≥ 1,5 ponto entre períodos seguidos. |
+| Média recente × CRA | Ponto forte · baixa / Evolução · média | A média dos períodos recentes fica ≥ 0,5 acima ou abaixo do CRA. |
+| Ritmo além do máximo | Organização · alta | A projeção passa do prazo máximo; mostra a CH por período necessária para cumpri-lo. |
+| Depois do prazo mínimo | Organização · média | A projeção fica entre o mínimo e o máximo; mostra a CH por período necessária para o mínimo. |
+| Reta final | Organização · baixa | O mínimo já passou e a projeção cabe no máximo; mostra a CH mínima por período. |
+| Ritmo em dia / CH integralizada | Ponto forte · baixa / Organização · baixa | A projeção cabe no prazo mínimo, ou não há CH pendente. |
+| Trancamentos frequentes | Organização · média | Há ≥ 2 disciplinas trancadas. |
+| Pontos fortes | Ponto forte · baixa | Alguma das maiores notas é ≥ 8,0. |
+| Nenhuma reprovação | Ponto forte · baixa | Há ≥ 3 resultados finais e nenhuma reprovação. |
+
+Os textos evitam presumir causas ("se a causa foi…") e não citam serviços que a instituição pode não ter ("se a sua
+instituição oferecer"). As recomendações não substituem a orientação da coordenação do curso, e a tela diz isso.

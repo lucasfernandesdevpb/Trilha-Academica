@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { missing, type AcademicHistory } from "@/core/domain";
-import { computeIndicators } from "@/core/analysis";
+import { analyzeHistory } from "@/core/analysis";
 import { parseHistory } from "@/core/parsing";
 import { recognizeHistory } from "@/core/recognition";
 import { HistoryReview } from "@/features/analysis/history-review/history-review";
@@ -20,12 +20,14 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: ()
 
 const base: AcademicHistory = parseHistory(SIGAA_MINIMAL_DOC, recognizeHistory(SIGAA_MINIMAL_DOC));
 
-const renderReview = (history: AcademicHistory = base) =>
-  render(
+const renderReview = (history: AcademicHistory = base) => {
+  const r = analyzeHistory(history);
+  return render(
     <AnalysisSessionProvider>
-      <HistoryReview history={history} indicators={computeIndicators(history)} />
+      <HistoryReview history={history} indicators={r.indicators} score={r.score} recommendations={r.recommendations} />
     </AnalysisSessionProvider>,
   );
+};
 
 describe("view-model da conferência", () => {
   it("conta por situação na ordem canônica, só as presentes", () => {
