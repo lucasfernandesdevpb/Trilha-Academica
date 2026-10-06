@@ -18,11 +18,16 @@ test("lê o PDF no navegador (Web Worker), reconhece e abre a conferência", asy
 
   await analyze(page, fixturePdf("sigaa-sintetico.pdf"));
   await expectReview(page);
-  await expect(page.getByText(/Emitido em 01\/03\/2026 · 3 páginas · 14 disciplinas identificadas · reconhecimento \d+%/)).toBeVisible();
+  await expect(
+    page.getByText(/Emitido em 01\/03\/2026 · 3 páginas · 14 disciplinas identificadas · reconhecimento \d+%/),
+  ).toBeVisible();
 
   // O Turbopack embrulha o worker do pdf.js no seu carregador ("turbopack-worker").
   expect(workers.length, "pdf.js deve rodar em um Web Worker").toBeGreaterThan(0);
-  expect(workers.every((u) => u.startsWith("http://localhost")), "worker servido pela própria aplicação").toBe(true);
+  expect(
+    workers.every((u) => u.startsWith("http://localhost")),
+    "worker servido pela própria aplicação",
+  ).toBe(true);
   expect(problems).toEqual([]);
 });
 
@@ -63,7 +68,9 @@ for (const [file, title, stage] of FAILURES) {
   });
 }
 
-test("leitor de PDF: não é baixado na página inicial; worker pré-carregado ao selecionar o arquivo", async ({ page }) => {
+test("leitor de PDF: não é baixado na página inicial; worker pré-carregado ao selecionar o arquivo", async ({
+  page,
+}) => {
   const workers: string[] = [];
   page.on("worker", (w) => workers.push(w.url()));
   const scripts: string[] = [];

@@ -4,7 +4,14 @@ import { describe, expect, it } from "vitest";
 import { computeIndicators } from "@/core/analysis";
 import { DistributionChart, EvolutionChart, OutcomesChart } from "@/features/dashboard/charts";
 import { Insights } from "@/features/dashboard/insights";
-import { binLabel, buildEvolution, buildOutcomes, modalBin, progressParts, totalGraded } from "@/features/dashboard/model";
+import {
+  binLabel,
+  buildEvolution,
+  buildOutcomes,
+  modalBin,
+  progressParts,
+  totalGraded,
+} from "@/features/dashboard/model";
 import { Overview } from "@/features/dashboard/overview";
 import { disc, makeHistory } from "../../helpers/history";
 
@@ -64,7 +71,9 @@ describe("modelo do painel", () => {
 
   it("progresso: partes oficiais; pendente deduzido quando ausente; sem exigida → null", () => {
     expect(progressParts(fourTerms())).toEqual({ required: 3000, completed: 180, pending: 2820 });
-    const noPending = computeIndicators(makeHistory([disc("approved", { grade: 8, hours: 60 })], { required: 600, completed: 60 }));
+    const noPending = computeIndicators(
+      makeHistory([disc("approved", { grade: 8, hours: 60 })], { required: 600, completed: 60 }),
+    );
     expect(progressParts(noPending)).toEqual({ required: 600, completed: 60, pending: 540 });
     expect(progressParts(computeIndicators(makeHistory([disc("approved", { grade: 8 })])))).toBeNull();
   });
@@ -93,7 +102,9 @@ describe("<Painel> — dados completos", () => {
     const evo = screen.getByTestId("chart-evolution");
     expect(evo).toHaveTextContent("Maior queda: 4,0 pontos (de 2021.2 para 2022.1).");
     expect(within(evo).getByRole("list", { name: "Legenda" })).toHaveTextContent("CRA acumulado (estimativa)");
-    expect(screen.getByTestId("chart-outcomes")).toHaveTextContent("3 aprovações, 1 reprovação e 1 trancamento no total.");
+    expect(screen.getByTestId("chart-outcomes")).toHaveTextContent(
+      "3 aprovações, 1 reprovação e 1 trancamento no total.",
+    );
     const dist = screen.getByTestId("chart-distribution");
     expect(dist).toHaveTextContent(/4 notas finais; a faixa mais frequente é/);
     expect(within(dist).queryByRole("list", { name: "Legenda" })).not.toBeInTheDocument();
@@ -119,28 +130,38 @@ describe("<Painel> — dados completos", () => {
 
   it("destaques: dificuldades e ritmo (estimativa)", () => {
     render(<Dashboard i={fourTerms()} />);
-    expect(screen.getByTestId("indicator-difficulties")).toHaveTextContent("1 reprovação em 2 tentativas · aprovada depois");
+    expect(screen.getByTestId("indicator-difficulties")).toHaveTextContent(
+      "1 reprovação em 2 tentativas · aprovada depois",
+    );
     expect(screen.getByTestId("indicator-pace")).toHaveTextContent("Estimativa");
   });
 });
 
 describe("<Painel> — dados insuficientes (nada inventado)", () => {
   it("sem carga horária: CRA, médias ponderadas e progresso indisponíveis COM motivo", () => {
-    const i = computeIndicators(makeHistory([disc("approved", { grade: 8, term: "2021.1" }), disc("approved", { grade: 6, term: "2021.2" })]));
+    const i = computeIndicators(
+      makeHistory([disc("approved", { grade: 8, term: "2021.1" }), disc("approved", { grade: 6, term: "2021.2" })]),
+    );
     render(<Dashboard i={i} />);
-    expect(screen.getByTestId("indicator-cra")).toHaveTextContent(/Não disponível: o histórico não informa o CRA nem a carga horária/);
+    expect(screen.getByTestId("indicator-cra")).toHaveTextContent(
+      /Não disponível: o histórico não informa o CRA nem a carga horária/,
+    );
     expect(screen.getByTestId("indicator-wavg")).toHaveTextContent("Não disponível");
     expect(screen.getByTestId("indicator-avg")).toHaveTextContent("7,00");
     expect(screen.getByTestId("indicator-progress")).toHaveTextContent("Não disponível");
     expect(screen.getByTestId("indicator-pace")).toHaveTextContent("Ritmo não estimado");
     expect(screen.getByTestId("indicator-difficulties")).toHaveTextContent("Nenhuma reprovação no histórico.");
-    expect(screen.getByTestId("chart-evolution")).toHaveTextContent("Tendência não calculada: são necessários ao menos 3 períodos com notas.");
+    expect(screen.getByTestId("chart-evolution")).toHaveTextContent(
+      "Tendência não calculada: são necessários ao menos 3 períodos com notas.",
+    );
   });
 
   it("sem notas: gráficos mostram estado vazio explicativo (sem eixos vazios)", () => {
     const i = computeIndicators(makeHistory([disc("pending", { hours: 60 })]));
     render(<Dashboard i={i} />);
-    expect(screen.getByTestId("indicator-approval")).toHaveTextContent("Não disponível: nenhuma disciplina com resultado final.");
+    expect(screen.getByTestId("indicator-approval")).toHaveTextContent(
+      "Não disponível: nenhuma disciplina com resultado final.",
+    );
     expect(screen.getAllByText("Sem dados para o gráfico")).toHaveLength(3);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByTestId("chart-distribution")).toHaveTextContent("Nenhuma nota final no histórico.");

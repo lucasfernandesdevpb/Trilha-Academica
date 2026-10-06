@@ -39,7 +39,15 @@ function CategoryRow({ category }: { category: ScoreCategory }) {
 }
 
 /** A conta exata (peso × nota) para o aluno conferir a nota geral. */
-function Arithmetic({ categories, coverage, result }: { categories: readonly ScoreCategory[]; coverage: number; result: number }) {
+function Arithmetic({
+  categories,
+  coverage,
+  result,
+}: {
+  categories: readonly ScoreCategory[];
+  coverage: number;
+  result: number;
+}) {
   const used = categories.filter((c) => c.score.status === "found");
   const sum = used.reduce((s, c) => s + c.weight * (c.score.status === "found" ? c.score.value : 0), 0);
   const d3 = (v: number) => formatDecimal(v, 3);
@@ -55,7 +63,8 @@ function Arithmetic({ categories, coverage, result }: { categories: readonly Sco
                 {c.label}
               </th>
               <td className="whitespace-nowrap py-0.5 text-right tabular-nums">
-                {formatDecimal(c.weight, 2)} × {c.score.status === "found" ? formatDecimal(c.score.value, 1) : ""} = {d3(c.weight * (c.score.status === "found" ? c.score.value : 0))}
+                {formatDecimal(c.weight, 2)} × {c.score.status === "found" ? formatDecimal(c.score.value, 1) : ""} ={" "}
+                {d3(c.weight * (c.score.status === "found" ? c.score.value : 0))}
               </td>
             </tr>
           ))}
@@ -92,8 +101,8 @@ export function ScorePanel({ score }: { score: PerformanceScore }) {
             <p className="text-sm font-semibold text-text">{scoreBandLabel(overall.value.band)}</p>
             {overall.value.coverage < 1 ? (
               <p className="text-xs text-text-muted">
-                Calculada com {formatPercent(overall.value.coverage)} dos pesos: as categorias sem dados ficaram de fora e
-                os pesos das demais foram reajustados.
+                Calculada com {formatPercent(overall.value.coverage)} dos pesos: as categorias sem dados ficaram de fora
+                e os pesos das demais foram reajustados.
               </p>
             ) : null}
           </>
@@ -105,12 +114,14 @@ export function ScorePanel({ score }: { score: PerformanceScore }) {
             <p className="text-xs text-text-muted">Não disponível: {overall.reason}.</p>
           </>
         )}
-        {overall.status === "found" ? <Arithmetic categories={categories} coverage={overall.value.coverage} result={overall.value.value} /> : null}
+        {overall.status === "found" ? (
+          <Arithmetic categories={categories} coverage={overall.value.coverage} result={overall.value.value} />
+        ) : null}
         <p className="mt-auto flex gap-2 border-t border-border pt-3 text-xs text-text-muted">
           <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
           <span>
-            Indicador do Trilha Acadêmica, calculado a partir do seu histórico. <strong className="font-semibold">Não é uma nota oficial</strong> da
-            instituição.
+            Indicador do Trilha Acadêmica, calculado a partir do seu histórico.{" "}
+            <strong className="font-semibold">Não é uma nota oficial</strong> da instituição.
           </span>
         </p>
       </Card>
@@ -121,7 +132,12 @@ export function ScorePanel({ score }: { score: PerformanceScore }) {
           Média ponderada das categorias abaixo (cada uma de 0 a 10). Faixas:{" "}
           {SCORE_BANDS.map((b, i) => (
             <span key={b.band}>
-              {b.label} {i === 0 ? `≥ ${formatDecimal(b.from, 1)}` : i === SCORE_BANDS.length - 1 ? `< ${formatDecimal(SCORE_BANDS[i - 1]!.from, 1)}` : `${formatDecimal(b.from, 1)}–${formatDecimal(SCORE_BANDS[i - 1]!.from - 0.1, 1)}`}
+              {b.label}{" "}
+              {i === 0
+                ? `≥ ${formatDecimal(b.from, 1)}`
+                : i === SCORE_BANDS.length - 1
+                  ? `< ${formatDecimal(SCORE_BANDS[i - 1]!.from, 1)}`
+                  : `${formatDecimal(b.from, 1)}–${formatDecimal(SCORE_BANDS[i - 1]!.from - 0.1, 1)}`}
               {i < SCORE_BANDS.length - 1 ? " · " : "."}
             </span>
           ))}

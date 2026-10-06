@@ -17,7 +17,17 @@ const Unavailable = ({ reason = "dados insuficientes" }: { reason?: string }) =>
 );
 
 /** Tile de KPI: rótulo, valor (algarismos proporcionais), detalhe, procedência opcional. */
-function StatTile({ label, children, testId, tag }: { label: string; children: ReactNode; testId: string; tag?: ReactNode }) {
+function StatTile({
+  label,
+  children,
+  testId,
+  tag,
+}: {
+  label: string;
+  children: ReactNode;
+  testId: string;
+  tag?: ReactNode;
+}) {
   return (
     <Card className="flex flex-col gap-1 p-4" data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -41,7 +51,9 @@ function CraHero({ indicators }: { indicators: Indicators }) {
       </div>
       {cra.status === "found" ? (
         <>
-          <p className="text-5xl font-bold tracking-tight text-text">{formatDecimal(cra.value.value, cra.value.decimals ?? 2)}</p>
+          <p className="text-5xl font-bold tracking-tight text-text">
+            {formatDecimal(cra.value.value, cra.value.decimals ?? 2)}
+          </p>
           {cra.value.provenance === "official" ? (
             <p className="text-xs text-text-muted">
               Informado pelo próprio histórico.{note ? <span className="mt-1 block">{note}</span> : null}
@@ -61,13 +73,17 @@ function CraHero({ indicators }: { indicators: Indicators }) {
         <div data-testid="indicator-wavg">
           <dt className="text-xs text-text-muted">Média ponderada</dt>
           <dd className="font-semibold tabular-nums text-text">
-            {indicators.weightedAverage.status === "found" ? formatDecimal(indicators.weightedAverage.value.value, 2) : "Não disponível"}
+            {indicators.weightedAverage.status === "found"
+              ? formatDecimal(indicators.weightedAverage.value.value, 2)
+              : "Não disponível"}
           </dd>
         </div>
         <div data-testid="indicator-avg">
           <dt className="text-xs text-text-muted">Média simples</dt>
           <dd className="font-semibold tabular-nums text-text">
-            {indicators.averageGrade.status === "found" ? formatDecimal(indicators.averageGrade.value.value, 2) : "Não disponível"}
+            {indicators.averageGrade.status === "found"
+              ? formatDecimal(indicators.averageGrade.value.value, 2)
+              : "Não disponível"}
           </dd>
         </div>
       </dl>
@@ -159,7 +175,10 @@ export function Overview({ indicators }: { indicators: Indicators }) {
           <p className="text-xs text-text-muted">
             {plural(counts.pending, "disciplina pendente listada", "disciplinas pendentes listadas")},{" "}
             {plural(counts.inProgress, "em andamento", "em andamento")}
-            {workload.pending.status === "found" ? ` · ${formatHours(workload.pending.value.value)} a integralizar` : ""}.
+            {workload.pending.status === "found"
+              ? ` · ${formatHours(workload.pending.value.value)} a integralizar`
+              : ""}
+            .
           </p>
         </StatTile>
       </div>

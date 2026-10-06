@@ -20,7 +20,10 @@ const toGraded = (d: Discipline, grade: number): GradedDiscipline => ({
 });
 
 /** Maiores e menores notas finais (empate: período mais antigo primeiro). Listas sem sobreposição. */
-export function bestAndWorst(disciplines: readonly Discipline[]): { best: GradedDiscipline[]; worst: GradedDiscipline[] } {
+export function bestAndWorst(disciplines: readonly Discipline[]): {
+  best: GradedDiscipline[];
+  worst: GradedDiscipline[];
+} {
   const graded = gradedAttempts(disciplines);
   const n = ANALYSIS_PARAMS.highlightCount;
   const best = [...graded].sort((a, b) => b.grade - a.grade || byTermAsc(a.discipline, b.discipline)).slice(0, n);
@@ -29,7 +32,10 @@ export function bestAndWorst(disciplines: readonly Discipline[]): { best: Graded
     .filter((g) => !bestIds.has(g.discipline.id))
     .sort((a, b) => a.grade - b.grade || byTermAsc(a.discipline, b.discipline))
     .slice(0, n);
-  return { best: best.map((g) => toGraded(g.discipline, g.grade)), worst: worst.map((g) => toGraded(g.discipline, g.grade)) };
+  return {
+    best: best.map((g) => toGraded(g.discipline, g.grade)),
+    worst: worst.map((g) => toGraded(g.discipline, g.grade)),
+  };
 }
 
 /**
@@ -57,5 +63,8 @@ export function difficulties(disciplines: readonly Discipline[]): DifficultyItem
       inProgress: attempts.some((d) => d.status === "in_progress"),
     });
   }
-  return items.sort((a, b) => b.failures - a.failures || Number(a.approvedLater) - Number(b.approvedLater) || a.code.localeCompare(b.code));
+  return items.sort(
+    (a, b) =>
+      b.failures - a.failures || Number(a.approvedLater) - Number(b.approvedLater) || a.code.localeCompare(b.code),
+  );
 }

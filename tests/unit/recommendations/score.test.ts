@@ -5,7 +5,8 @@ import { found } from "@/core/domain";
 import { computeScore, SCORE_WEIGHTS, scoreBand, standardDeviation } from "@/core/recommendations";
 import { disc, makeHistory } from "../../helpers/history";
 
-const one = (grade: number, term: string, status: "approved" | "failed_grade" = "approved") => disc(status, { grade, hours: 60, term });
+const one = (grade: number, term: string, status: "approved" | "failed_grade" = "approved") =>
+  disc(status, { grade, hours: 60, term });
 const cat = (s: ReturnType<typeof computeScore>, id: string) => s.categories.find((c) => c.id === id)!;
 const val = (s: ReturnType<typeof computeScore>, id: string) => {
   const c = cat(s, id).score;
@@ -28,7 +29,9 @@ describe("nota de desempenho — categorias (valores calculados à mão)", () =>
     expect(cat(estimated, "performance").usesEstimate).toBe(true);
 
     // sem carga horária: sem CRA e sem média ponderada → média simples
-    const simple = computeScore(computeIndicators(makeHistory([disc("approved", { grade: 9 }), disc("approved", { grade: 6 })])));
+    const simple = computeScore(
+      computeIndicators(makeHistory([disc("approved", { grade: 9 }), disc("approved", { grade: 6 })])),
+    );
     expect(val(simple, "performance")).toBe(7.5);
     expect(cat(simple, "performance").explanation).toContain("média simples");
 
@@ -37,19 +40,27 @@ describe("nota de desempenho — categorias (valores calculados à mão)", () =>
   });
 
   it("aprovação = taxa × 10: 3 de 4 → 7,5", () => {
-    const s = computeScore(computeIndicators(makeHistory([one(7, "2021.1"), one(8, "2021.1"), one(9, "2021.2"), one(2, "2021.2", "failed_grade")])));
+    const s = computeScore(
+      computeIndicators(
+        makeHistory([one(7, "2021.1"), one(8, "2021.1"), one(9, "2021.2"), one(2, "2021.2", "failed_grade")]),
+      ),
+    );
     expect(val(s, "approval")).toBe(7.5);
     expect(cat(s, "approval").explanation).toContain("75,0%");
   });
 
   it("evolução = 7 + 6 × inclinação, limitada a 0–10", () => {
-    const evo = (grades: number[]) => val(computeScore(computeIndicators(makeHistory(grades.map((g, i) => one(g, `202${i}.1`))))), "evolution");
+    const evo = (grades: number[]) =>
+      val(computeScore(computeIndicators(makeHistory(grades.map((g, i) => one(g, `202${i}.1`))))), "evolution");
     expect(evo([7, 7, 7])).toBe(7);
     expect(evo([8, 7.8, 7.6])).toBe(5.8); // −0,2/período
     expect(evo([6, 7, 8])).toBe(10); // +1 → 13, limitado
     expect(evo([9, 5, 1])).toBe(0); // −4 → −17, limitado
     const short = computeScore(computeIndicators(makeHistory([one(7, "2021.1"), one(8, "2021.2")])));
-    expect(cat(short, "evolution").score).toMatchObject({ status: "missing", reason: expect.stringContaining("3 períodos") });
+    expect(cat(short, "evolution").score).toMatchObject({
+      status: "missing",
+      reason: expect.stringContaining("3 períodos"),
+    });
   });
 
   it("regularidade = 10 − 2,5 × desvio-padrão das médias por período", () => {
@@ -64,7 +75,12 @@ describe("nota de desempenho — categorias (valores calculados à mão)", () =>
     const pace = (completed: number, pending: number) =>
       computeScore(
         computeIndicators(
-          makeHistory([one(7, "2021.1")], { required: completed + pending, completed, pending, period: { current: 4, min: 8, max: 12 } }),
+          makeHistory([one(7, "2021.1")], {
+            required: completed + pending,
+            completed,
+            pending,
+            period: { current: 4, min: 8, max: 12 },
+          }),
         ),
       );
     expect(val(pace(1500, 1500), "progress")).toBe(10); // 375 h/período → 4 restantes → 8º
@@ -74,8 +90,15 @@ describe("nota de desempenho — categorias (valores calculados à mão)", () =>
     expect(val(pace(3000, 0), "progress")).toBe(10);
     expect(cat(pace(1200, 1800), "progress").usesEstimate).toBe(true);
 
-    const noLimits = computeScore(computeIndicators(makeHistory([one(7, "2021.1")], { required: 3000, completed: 300, pending: 2700, period: { current: 2 } })));
-    expect(cat(noLimits, "progress").score).toEqual({ status: "missing", reason: "o histórico não informa os prazos mínimo e máximo do curso" });
+    const noLimits = computeScore(
+      computeIndicators(
+        makeHistory([one(7, "2021.1")], { required: 3000, completed: 300, pending: 2700, period: { current: 2 } }),
+      ),
+    );
+    expect(cat(noLimits, "progress").score).toEqual({
+      status: "missing",
+      reason: "o histórico não informa os prazos mínimo e máximo do curso",
+    });
   });
 });
 
@@ -88,14 +111,33 @@ describe("nota geral", () => {
   });
 
   it("indisponível sem notas ou com menos de 3 categorias — com o motivo", () => {
-    expect(computeScore(computeIndicators(makeHistory([disc("pending")]))).overall).toMatchObject({ status: "missing", reason: expect.stringContaining("sem notas finais") });
+    expect(computeScore(computeIndicators(makeHistory([disc("pending")]))).overall).toMatchObject({
+      status: "missing",
+      reason: expect.stringContaining("sem notas finais"),
+    });
     // sem carga horária: só desempenho (média simples) e aprovação
-    const two = computeScore(computeIndicators(makeHistory([disc("approved", { grade: 8, term: "2021.1" }), disc("approved", { grade: 7, term: "2021.2" })])));
-    expect(two.overall).toEqual({ status: "missing", reason: "só 2 de 5 categorias puderam ser calculadas (mínimo 3)" });
+    const two = computeScore(
+      computeIndicators(
+        makeHistory([disc("approved", { grade: 8, term: "2021.1" }), disc("approved", { grade: 7, term: "2021.2" })]),
+      ),
+    );
+    expect(two.overall).toEqual({
+      status: "missing",
+      reason: "só 2 de 5 categorias puderam ser calculadas (mínimo 3)",
+    });
   });
 
   it("faixas: limites inclusivos", () => {
-    expect([10, 8.5, 8.4, 7, 6.9, 5, 4.9, 0].map(scoreBand)).toEqual(["excellent", "excellent", "good", "good", "fair", "fair", "attention", "attention"]);
+    expect([10, 8.5, 8.4, 7, 6.9, 5, 4.9, 0].map(scoreBand)).toEqual([
+      "excellent",
+      "excellent",
+      "good",
+      "good",
+      "fair",
+      "fair",
+      "attention",
+      "attention",
+    ]);
   });
 
   it("todas as categorias sempre presentes, na ordem dos pesos, com explicação", () => {

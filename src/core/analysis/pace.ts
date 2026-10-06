@@ -1,4 +1,12 @@
-import { found, missing, type AcademicHistory, type Indicators, type Metric, type Pace, type PaceStatus } from "../domain";
+import {
+  found,
+  missing,
+  type AcademicHistory,
+  type Indicators,
+  type Metric,
+  type Pace,
+  type PaceStatus,
+} from "../domain";
 
 /**
  * Ritmo de integralização (ESTIMATIVA). Supõe que o aluno manterá a média de horas
@@ -9,11 +17,13 @@ export function estimatePace(history: AcademicHistory, workload: Indicators["wor
   const progress = history.course.periodProgress;
   const { completed, pending } = workload;
   if (progress.status !== "found") return missing("o histórico não informa o período atual");
-  if (completed.status !== "found" || pending.status !== "found") return missing("requer carga horária integralizada e pendente");
+  if (completed.status !== "found" || pending.status !== "found")
+    return missing("requer carga horária integralizada e pendente");
 
   const hasInProgress = history.disciplines.some((d) => d.status === "in_progress");
   const completedPeriods = Math.max(0, progress.value.current - (hasInProgress ? 1 : 0));
-  if (completedPeriods === 0 || completed.value.value <= 0) return missing("ainda não há períodos concluídos para medir o ritmo");
+  if (completedPeriods === 0 || completed.value.value <= 0)
+    return missing("ainda não há períodos concluídos para medir o ritmo");
 
   const hoursPerPeriod = completed.value.value / completedPeriods;
   const remaining = pending.value.value <= 0 ? 0 : Math.ceil(pending.value.value / hoursPerPeriod);

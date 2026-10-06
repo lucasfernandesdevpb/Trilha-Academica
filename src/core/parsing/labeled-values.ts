@@ -12,7 +12,10 @@ export interface LabelSearchOptions {
 }
 
 const isLabel = (text: string) => /:\s*$/.test(text);
-const foldLabel = (text: string) => foldText(text).replace(/\s*:\s*$/, "").trim();
+const foldLabel = (text: string) =>
+  foldText(text)
+    .replace(/\s*:\s*$/, "")
+    .trim();
 
 /**
  * Busca um valor rotulado ("Rótulo:" seguido do valor). Funciona com:

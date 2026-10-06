@@ -67,11 +67,14 @@ describe("runPipeline", () => {
   });
 
   it("converte erros desconhecidos em UNEXPECTED (a UI nunca quebra)", async () => {
-    const out = await runPipeline<Ctx>({ trail: [] }, {
-      upload: async () => {
-        throw new TypeError("boom");
+    const out = await runPipeline<Ctx>(
+      { trail: [] },
+      {
+        upload: async () => {
+          throw new TypeError("boom");
+        },
       },
-    });
+    );
     expect(out.status === "failed" && out.error.code).toBe("UNEXPECTED");
   });
 

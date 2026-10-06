@@ -58,10 +58,13 @@ export function filterDisciplines(
   return disciplines.filter((d) => {
     if (status !== "all" && d.status !== status) return false;
     if (!q) return true;
-    const haystack = foldText(`${d.code.status === "found" ? d.code.value : ""} ${d.name.status === "found" ? d.name.value : ""}`);
+    const haystack = foldText(
+      `${d.code.status === "found" ? d.code.value : ""} ${d.name.status === "found" ? d.name.value : ""}`,
+    );
     return haystack.includes(q);
   });
 }
 
 /** Indica se o histórico tem algo que o aluno precisa conferir com atenção. */
-export const hasReadingIssues = (history: AcademicHistory) => history.warnings.length > 0 || history.stats.skippedRows > 0;
+export const hasReadingIssues = (history: AcademicHistory) =>
+  history.warnings.length > 0 || history.stats.skippedRows > 0;

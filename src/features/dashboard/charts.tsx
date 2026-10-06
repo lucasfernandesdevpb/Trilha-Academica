@@ -25,7 +25,10 @@ function NoData({ text }: { text: string }) {
 /** Evolução das médias por período + CRA acumulado ESTIMADO (tracejado). Mesmo eixo: ambos são notas 0–10. */
 export function EvolutionChart({ indicators }: { indicators: Indicators }) {
   const model = buildEvolution(indicators.byTerm);
-  const official = indicators.cra.status === "found" && indicators.cra.value.provenance === "official" ? indicators.cra.value.value : null;
+  const official =
+    indicators.cra.status === "found" && indicators.cra.value.provenance === "official"
+      ? indicators.cra.value.value
+      : null;
   const drops = indicators.drops;
   return (
     <ChartFrame
@@ -39,7 +42,11 @@ export function EvolutionChart({ indicators }: { indicators: Indicators }) {
       table={{
         columns: ["Período", "Média do período", "CRA acumulado (estimativa)"],
         numeric: [1, 2],
-        rows: model.terms.map((t, i) => [t, model.average[i] === null ? DASH : grade(model.average[i]!), model.cumulative[i] === null ? DASH : formatDecimal(model.cumulative[i]!, 2)]),
+        rows: model.terms.map((t, i) => [
+          t,
+          model.average[i] === null ? DASH : grade(model.average[i]!),
+          model.cumulative[i] === null ? DASH : formatDecimal(model.cumulative[i]!, 2),
+        ]),
       }}
       notes={
         <>
@@ -59,7 +66,13 @@ export function EvolutionChart({ indicators }: { indicators: Indicators }) {
           ariaLabel={`Evolução das notas em ${plural(model.terms.length, "período", "períodos")}. Use as setas para percorrer os períodos.`}
           series={[
             { id: "avg", label: "Média do período", color: "series-1", values: model.average },
-            { id: "cra", label: "CRA acumulado (estimativa)", color: "series-2", values: model.cumulative, dashed: true },
+            {
+              id: "cra",
+              label: "CRA acumulado (estimativa)",
+              color: "series-2",
+              values: model.cumulative,
+              dashed: true,
+            },
           ]}
         />
       ) : (
@@ -86,7 +99,13 @@ export function OutcomesChart({ indicators }: { indicators: Indicators }) {
       table={{
         columns: ["Período", "Aprovações", "Reprovações", "Trancamentos", "CH aprovada"],
         numeric: [1, 2, 3, 4],
-        rows: model.terms.map((t, i) => [t, model.approved[i]!, model.failed[i]!, model.locked[i]!, formatHours(model.approvedHours[i]!)]),
+        rows: model.terms.map((t, i) => [
+          t,
+          model.approved[i]!,
+          model.failed[i]!,
+          model.locked[i]!,
+          formatHours(model.approvedHours[i]!),
+        ]),
       }}
     >
       {model.terms.length > 0 ? (

@@ -18,8 +18,14 @@ export function RecommendationsSummary({
   const high = recommendations.filter((r) => r.priority === "high").length;
   const top = recommendations[0];
   return (
-    <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center" data-testid="recommendations-summary">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary" aria-hidden>
+    <Card
+      className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center print:hidden"
+      data-testid="recommendations-summary"
+    >
+      <span
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"
+        aria-hidden
+      >
         <Lightbulb className="size-5" />
       </span>
       <div className="min-w-0 flex-1">

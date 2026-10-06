@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, BookOpenCheck, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, BookOpenCheck, Printer, RotateCcw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -49,6 +49,7 @@ export function HistoryReview({
 }) {
   const router = useRouter();
   const [tab, setTab] = useState("painel");
+  const [printedOn] = useState(() => new Date().toLocaleDateString("pt-BR"));
   const openRecommendations = () => {
     setTab("recomendacoes");
     // Leva o foco à aba aberta (quem usa teclado ou leitor de tela percebe a troca).
@@ -70,16 +71,25 @@ export function HistoryReview({
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">Sua análise acadêmica</h1>
           <p className="mt-1 text-sm text-text-muted">
             {history.issuedAt.status === "found" ? `Emitido em ${history.issuedAt.value} · ` : ""}
-            {history.source.pageCount}{" "}
-            {history.source.pageCount === 1 ? "página" : "páginas"} · {history.stats.rows} disciplinas identificadas ·
-            reconhecimento {Math.round(history.source.recognitionConfidence * 100)}%.
+            {history.source.pageCount} {history.source.pageCount === 1 ? "página" : "páginas"} · {history.stats.rows}{" "}
+            disciplinas identificadas · reconhecimento {Math.round(history.source.recognitionConfidence * 100)}%.
           </p>
         </div>
-        <Button variant="secondary" onClick={restart} className="shrink-0">
-          <RotateCcw aria-hidden className="size-4" />
-          Enviar outro histórico
-        </Button>
+        <div className="flex shrink-0 flex-wrap gap-2 print:hidden">
+          <Button variant="secondary" onClick={() => window.print()}>
+            <Printer aria-hidden className="size-4" />
+            Imprimir ou salvar PDF
+          </Button>
+          <Button variant="secondary" onClick={restart}>
+            <RotateCcw aria-hidden className="size-4" />
+            Enviar outro histórico
+          </Button>
+        </div>
       </header>
+      <p className="hidden text-xs text-text-muted print:block">
+        Gerado pelo Trilha Acadêmica em {printedOn} a partir do histórico enviado. Não é um documento oficial: os
+        índices oficiais são os do próprio histórico.
+      </p>
 
       {history.warnings.length > 0 ? (
         <Alert tone="warning" title="Pontos para conferir na leitura">
@@ -130,6 +140,7 @@ export function HistoryReview({
           {
             id: "disciplinas",
             label: `Disciplinas (${history.disciplines.length})`,
+            printTitle: false,
             content: <DisciplinesTable disciplines={history.disciplines} />,
           },
           {
@@ -158,56 +169,56 @@ function HistoryData({ history }: { history: AcademicHistory }) {
   return (
     <>
       <Card className="p-5">
-          <h2 className="mb-4 flex items-center gap-2 font-semibold text-text">
-            <BookOpenCheck aria-hidden className="size-5 text-primary" />
-            Aluno e curso
-          </h2>
-          <InfoGrid
-            items={[
-              ["Nome", <FieldValue key="n" field={student.name} />],
-              ["Matrícula", <FieldValue key="m" field={student.registration} />],
-              ["Curso", <FieldValue key="c" field={course.name} />],
-              ["Campus", <FieldValue key="ca" field={course.campus} />],
-              ["Turno", <FieldValue key="t" field={course.shift} />],
-              ["Modalidade", <FieldValue key="mo" field={course.modality} />],
-              ["Currículo", <FieldValue key="cu" field={course.curriculum} />],
-              [
-                "Ingresso",
-                <span key="i">
-                  <FieldValue field={course.entryTerm} />
-                  {course.entryForm.status === "found" ? ` · ${course.entryForm.value}` : null}
-                </span>,
-              ],
-              ["Situação no curso", <FieldValue key="s" field={course.academicStatus} />],
-              [
-                "Período atual",
-                <FieldValue
-                  key="p"
-                  field={course.periodProgress}
-                  format={(p) =>
-                    `${p.current}º${p.min !== undefined && p.max !== undefined ? ` (mín. ${p.min}, máx. ${p.max})` : ""}`
-                  }
-                />,
-              ],
-              [
-                "Prazo de conclusão",
-                <FieldValue
-                  key="pr"
-                  field={course.completionDeadline}
-                  format={(d) => (d.max ? `${d.expected} (máximo ${d.max})` : d.expected)}
-                />,
-              ],
-              [
-                "Trancamentos",
-                <FieldValue
-                  key="tr"
-                  field={course.lockedTerms}
-                  format={(l) => (l.max !== undefined ? `${l.used} de ${l.max}` : String(l.used))}
-                />,
-              ],
-            ]}
-          />
-        </Card>
+        <h2 className="mb-4 flex items-center gap-2 font-semibold text-text">
+          <BookOpenCheck aria-hidden className="size-5 text-primary" />
+          Aluno e curso
+        </h2>
+        <InfoGrid
+          items={[
+            ["Nome", <FieldValue key="n" field={student.name} />],
+            ["Matrícula", <FieldValue key="m" field={student.registration} />],
+            ["Curso", <FieldValue key="c" field={course.name} />],
+            ["Campus", <FieldValue key="ca" field={course.campus} />],
+            ["Turno", <FieldValue key="t" field={course.shift} />],
+            ["Modalidade", <FieldValue key="mo" field={course.modality} />],
+            ["Currículo", <FieldValue key="cu" field={course.curriculum} />],
+            [
+              "Ingresso",
+              <span key="i">
+                <FieldValue field={course.entryTerm} />
+                {course.entryForm.status === "found" ? ` · ${course.entryForm.value}` : null}
+              </span>,
+            ],
+            ["Situação no curso", <FieldValue key="s" field={course.academicStatus} />],
+            [
+              "Período atual",
+              <FieldValue
+                key="p"
+                field={course.periodProgress}
+                format={(p) =>
+                  `${p.current}º${p.min !== undefined && p.max !== undefined ? ` (mín. ${p.min}, máx. ${p.max})` : ""}`
+                }
+              />,
+            ],
+            [
+              "Prazo de conclusão",
+              <FieldValue
+                key="pr"
+                field={course.completionDeadline}
+                format={(d) => (d.max ? `${d.expected} (máximo ${d.max})` : d.expected)}
+              />,
+            ],
+            [
+              "Trancamentos",
+              <FieldValue
+                key="tr"
+                field={course.lockedTerms}
+                format={(l) => (l.max !== undefined ? `${l.used} de ${l.max}` : String(l.used))}
+              />,
+            ],
+          ]}
+        />
+      </Card>
       {Object.keys(officialIndices.others).length > 0 ? (
         <p className="text-sm text-text-muted">
           Outros índices informados no histórico:{" "}

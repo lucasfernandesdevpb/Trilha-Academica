@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildLines, countVisibleChars, documentText, foldText, normalizeFragmentText, type TextFragment } from "@/core/extraction";
+import {
+  buildLines,
+  countVisibleChars,
+  documentText,
+  foldText,
+  normalizeFragmentText,
+  type TextFragment,
+} from "@/core/extraction";
 
 const frag = (text: string, x: number, y: number, width = text.length * 4, height = 8): TextFragment => ({
   text,
@@ -69,7 +76,14 @@ describe("utilitários de texto", () => {
   it("foldText remove acentos e caixa", () => expect(foldText("SITUAÇÃO Histórico")).toBe("situacao historico"));
   it("normalizeFragmentText colapsa espaços", () => expect(normalizeFragmentText(" a \n b ")).toBe("a b"));
   it("documentText junta páginas", () => {
-    const page = (n: number, text: string) => ({ number: n, width: 1, height: 1, lines: buildLines([frag(text, 0, 0)]) });
-    expect(documentText({ pageCount: 2, pages: [page(1, "um"), page(2, "dois")], info: {}, visibleChars: 5 })).toBe("um\n\ndois");
+    const page = (n: number, text: string) => ({
+      number: n,
+      width: 1,
+      height: 1,
+      lines: buildLines([frag(text, 0, 0)]),
+    });
+    expect(documentText({ pageCount: 2, pages: [page(1, "um"), page(2, "dois")], info: {}, visibleChars: 5 })).toBe(
+      "um\n\ndois",
+    );
   });
 });

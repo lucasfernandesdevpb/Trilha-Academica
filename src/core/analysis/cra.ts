@@ -1,4 +1,13 @@
-import { found, missing, type AcademicHistory, type CraConsistency, type CraRule, type CraValue, type Discipline, type Field } from "../domain";
+import {
+  found,
+  missing,
+  type AcademicHistory,
+  type CraConsistency,
+  type CraRule,
+  type CraValue,
+  type Discipline,
+  type Field,
+} from "../domain";
 import { round, weightedMean } from "./grades";
 
 /** Regra usada quando o histórico não descreve a sua. Sempre rotulada como estimativa. */

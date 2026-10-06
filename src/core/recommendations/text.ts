@@ -10,9 +10,11 @@ export const hours = (value: number) => `${Math.round(value).toLocaleString("pt-
 export const pl = (n: number, one: string, many: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 
 /** "1,5 ponto", "2,1 pontos" — a concordância segue a parte inteira. */
-export const pts = (value: number, digits = 1) => `${dec(value, digits)} ${Math.floor(Math.abs(value)) >= 2 ? "pontos" : "ponto"}`;
+export const pts = (value: number, digits = 1) =>
+  `${dec(value, digits)} ${Math.floor(Math.abs(value)) >= 2 ? "pontos" : "ponto"}`;
 
-export const signed = (value: number, digits = 2) => (value > 0 ? "+" : value < 0 ? "−" : "") + dec(Math.abs(value), digits);
+export const signed = (value: number, digits = 2) =>
+  (value > 0 ? "+" : value < 0 ? "−" : "") + dec(Math.abs(value), digits);
 
 /** "A", "A e B", "A, B e C". */
 export function joinList(items: readonly string[]): string {

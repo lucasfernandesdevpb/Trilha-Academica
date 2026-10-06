@@ -13,9 +13,9 @@
 | 4 — Análise (CRA, estatísticas, evolução) | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
 | 5 — Dashboard (cards, gráficos, tabelas) | ✅ **CONCLUÍDA** (2 rodadas) | **9,97** |
 | 6 — Recomendações e nota de desempenho | ✅ **CONCLUÍDA** (2 rodadas) | **9,98** |
-| 7 — Refinamento | ⏭️ **PRÓXIMA** | — |
+| 7 — Refinamento e auditoria final | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
 
-**Suíte atual:** 390 testes unitários/componentes · 105 E2E (desktop + celular) · cobertura 97,8% das linhas
+**Suíte atual:** 400 testes unitários/componentes · 107 E2E (desktop + celular) · cobertura 97,9% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -66,6 +66,8 @@ Todos corrigidos e cobertos por testes (detalhes no histórico do Git).
 - **Dependência de desenvolvimento** `braces@3.0.3` (alerta GHSA-vfj7-8cjw-p6xm), sem correção publicada; só é usada
   pelo ESLint em padrões de arquivo do próprio projeto. Reavaliar quando o `eslint-config-next` atualizar.
 - **Renderização dinâmica** de todas as páginas (exigência do nonce de CSP): pequeno custo de servidor por requisição.
+  Também impede o cache de voltar/avançar do navegador (`no-store`), o que é aceitável e até desejável numa página
+  com dados pessoais.
 
 ---
 
@@ -489,6 +491,88 @@ ignora pré-requisitos, oferta de turmas e estágio/TCC. É rotulada como estima
 
 ---
 
-## ETAPA 7 — Refinamento
+## ETAPA 7 — Refinamento e auditoria final
 
-**Status:** PRÓXIMA — só começa a pedido.
+**Status:** CONCLUÍDA · **Média final:** 9,96/10 (rodada 1: 9,52)
+
+### Como o refinamento foi escolhido
+
+Os itens vieram de evidência, não de impressão:
+- os riscos residuais registrados nas etapas anteriores;
+- uma auditoria nova do app inteiro (Lighthouse nas 3 páginas, tamanho dos pacotes, dependências, código sem uso,
+  revisão visual de todas as telas e estados);
+- um teste de robustez criado nesta etapa.
+
+### Implementado
+
+- **Imprimir ou salvar em PDF** (novo). A análise some ao recarregar, e antes não havia como guardá-la.
+  - O botão usa a impressão do próprio navegador; nada é enviado.
+  - As 4 abas saem em sequência, cada uma com título.
+  - Saem da impressão: menu, rodapé, abas, filtros e botões.
+  - Tema claro mesmo com o sistema em modo escuro, e as cores dos gráficos são preservadas.
+  - Os gráficos são **redesenhados na largura do papel** (texto legível), em vez de encolher o desenho da tela.
+  - O cabeçalho impresso diz "não é um documento oficial", com a data. Se a lista de disciplinas estiver filtrada, o
+    papel avisa.
+  - A página de privacidade explica que o PDF gerado contém nome e matrícula.
+- **Teste de robustez:** 420 documentos corrompidos com semente fixa (linhas removidas, duplicadas ou embaralhadas;
+  textos trocados por lixo como "NaN", "1e309", "∞" e números negativos), a partir de 6 fixtures e do histórico real.
+  - Cada um precisa ser recusado com erro controlado ou analisado sem número inválido e sem texto gerado quebrado.
+  - Não apareceu nenhuma exceção inesperada.
+  - O teste foi validado com um defeito plantado (`NaN h` numa recomendação), que ele pegou.
+- **Formatação:** Prettier configurado (`.prettierrc.json`), código formatado e `format:check` incluído no `verify`.
+- **Tooltip do gráfico de evolução** (residual da Etapa 5): fica na metade oposta ao ponto ativo e nunca cobre o ponto
+  em leitura.
+- **Limpeza:** removidos a mensagem "próximas etapas em desenvolvimento", o código de erro `STAGE_UNAVAILABLE` (sem
+  uso) e comentários que tratavam etapas prontas como futuras.
+- **README final:** o que o app faz, privacidade, como rodar em produção, verificação de saúde e limitações conhecidas.
+
+### Auditoria do app inteiro
+
+| Área | Resultado |
+|---|---|
+| Lighthouse (simulado, celular) | Desempenho 93–96 · Acessibilidade 100 · Boas práticas 100 · SEO 100 (60 em `/analise`, que não é indexada de propósito por ser página pessoal) |
+| LCP | 3 s no modo simulado. Investigado com limitação real: **1,6 s** (igual ao FCP), nota 98. A diferença é artefato do modelo de simulação |
+| JavaScript inicial | Base do Next/React; o pdf.js (~380 kB gzip) só é baixado quando o aluno escolhe o arquivo |
+| Dependências | 0 vulnerabilidades em produção. Desenvolvimento: `braces` via `eslint-config-next`, sem versão corrigida publicada (risco aceito, já registrado) |
+| Código sem uso (knip) | Nenhum arquivo sem uso. As exportações sem consumidor são a API pública dos módulos (tipos e constantes), mantidas de propósito |
+| Revisão visual | Início (vazio, arquivo escolhido, erro), privacidade, 404, análise vazia, 4 abas (claro, escuro, 320/375/1280 px) e PDF impresso página a página |
+
+### Notas finais por funcionalidade (app completo)
+
+| Funcionalidade | Rodada 1 | Rodada 2 | Observação |
+|---|---:|---:|---|
+| Upload e leitura do PDF | 10,0 | 10,0 | — |
+| Interpretação do histórico (parser) | 9,9 | 9,9 | Residual: outras instalações do SIGAA podem exigir ajustes (documentado) |
+| Análise e indicadores | 10,0 | 10,0 | — |
+| Painel e gráficos | 9,8 | 10,0 | Tooltip agora na metade oposta ao ponto ativo |
+| Nota e recomendações | 9,9 | 9,9 | Residual: pesos e regras são convenções do app (documentadas e mostradas na tela) |
+| Imprimir ou salvar PDF | 8,0 | 10,0 | Na 1ª versão só a aba ativa saía (cascata de camadas do CSS), os gráficos ficavam com texto de ~7 px e o título "Disciplinas" saía duplicado |
+| Robustez | 9,0 | 10,0 | Não havia teste com entradas corrompidas; agora são 420 casos, sem nenhuma falha |
+| Desempenho | 9,8 | 9,8 | Residual: sem cache de voltar/avançar (`no-store`, consequência da CSP com nonce) |
+| Acessibilidade | 10,0 | 10,0 | — |
+| Segurança e privacidade | 9,8 | 9,9 | Residual: alerta só de desenvolvimento (`braces`), sem correção publicada |
+| Qualidade de código | 9,0 | 10,0 | Prettier instalado mas sem uso (91 arquivos fora do padrão); restos de etapas anteriores |
+| Documentação | 9,0 | 10,0 | README sem produção, privacidade nem limitações |
+| **Média** | **9,52** | **9,96** | |
+
+### Problemas encontrados → corrigidos (rodada 1)
+
+1. **Impressão só da aba ativa:** o preflight do Tailwind esconde `[hidden]` com `!important` dentro de `@layer base`,
+   e um `!important` em camada vence um `!important` fora dela. A regra de impressão foi para a mesma camada, com
+   especificidade maior.
+2. **Gráficos ilegíveis no papel:** eram desenhados na largura da tela e encolhidos. Agora são redesenhados em 660 px
+   nos eventos `beforeprint` e `matchMedia('print')` (com `flushSync`, para ficarem prontos antes da paginação).
+3. **Título duplicado** na impressão da aba Disciplinas: cada aba pode dispensar o título de impressão.
+4. **Prettier sem configuração nem uso:** configurado, aplicado e verificado no `verify`.
+5. **Restos de etapas anteriores** (mensagem, código de erro sem uso, comentários desatualizados).
+6. **README incompleto.**
+
+Falso positivo investigado e descartado: o LCP de 3 s do Lighthouse simulado (com limitação real, 1,6 s).
+
+---
+
+## Encerramento
+
+As 7 etapas estão concluídas, todas com média ≥ 9,0 após auditoria. Para evoluir o app, os pontos de extensão
+planejados (conta e histórico salvo, OCR, outros sistemas acadêmicos, simulação de CRA, relatórios) estão em
+`docs/ARCHITECTURE.md`.

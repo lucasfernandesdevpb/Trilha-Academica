@@ -36,7 +36,8 @@ function checkInvariants(i: Indicators, disciplinesWithoutTerm: number) {
     expect(p).toBeLessThanOrEqual(1);
   }
   // Melhores ≥ menores; sem sobreposição.
-  if (i.best.length && i.worst.length) expect(Math.min(...i.best.map((b) => b.grade))).toBeGreaterThanOrEqual(Math.max(...i.worst.map((w) => w.grade)));
+  if (i.best.length && i.worst.length)
+    expect(Math.min(...i.best.map((b) => b.grade))).toBeGreaterThanOrEqual(Math.max(...i.worst.map((w) => w.grade)));
   expect(i.best.filter((b) => i.worst.some((w) => w.disciplineId === b.disciplineId))).toEqual([]);
   // Todas as dificuldades têm reprovação.
   for (const d of i.difficulties) expect(d.failures).toBeGreaterThan(0);
@@ -47,11 +48,23 @@ describe("histórico sintético — valores calculados à mão", async () => {
 
   it("CRA oficial (7,45) tem prioridade; recálculo genérico 6,92 e diferença −0,53 informados", () => {
     expect(i.cra).toEqual({ status: "found", value: { value: 7.45, provenance: "official", decimals: 2 } });
-    expect(i.craConsistency).toMatchObject({ value: { official: 7.45, recalculated: 6.92, difference: -0.53, rule: { source: "generic" } } });
+    expect(i.craConsistency).toMatchObject({
+      value: { official: 7.45, recalculated: 6.92, difference: -0.53, rule: { source: "generic" } },
+    });
   });
   it("contagens, médias e taxas", () => {
     expect(i.counts).toEqual({
-      attempts: 9, approved: 7, failed: 2, failedByGrade: 1, failedByAttendance: 1, inProgress: 1, pending: 2, locked: 1, exempted: 1, other: 0, completedComponents: 8, // 7 códigos aprovados distintos + 1 dispensada
+      attempts: 9,
+      approved: 7,
+      failed: 2,
+      failedByGrade: 1,
+      failedByAttendance: 1,
+      inProgress: 1,
+      pending: 2,
+      locked: 1,
+      exempted: 1,
+      other: 0,
+      completedComponents: 8, // 7 códigos aprovados distintos + 1 dispensada
     });
     expect(value(i.averageGrade)).toBe(7.08); // 63,7 / 9
     expect(value(i.weightedAverage)).toBe(6.92); // 4152 / 600
@@ -62,7 +75,13 @@ describe("histórico sintético — valores calculados à mão", async () => {
     expect(value(i.courseProgress)).toBeCloseTo(0.16, 10);
   });
   it("por período: médias ponderadas e CRA acumulado estimado", () => {
-    expect(i.byTerm.map((t) => [t.term, t.weightedAverage.status === "found" ? t.weightedAverage.value : null, t.cumulativeCraEstimate.status === "found" ? t.cumulativeCraEstimate.value : null])).toEqual([
+    expect(
+      i.byTerm.map((t) => [
+        t.term,
+        t.weightedAverage.status === "found" ? t.weightedAverage.value : null,
+        t.cumulativeCraEstimate.status === "found" ? t.cumulativeCraEstimate.value : null,
+      ]),
+    ).toEqual([
       ["2021.1", 6.23, 6.23], // 1308/210
       ["2021.2", 6.37, 6.3], // 1338/210 ; 2646/420
       ["2022.1", 8.37, 6.92], // 1506/180 ; 4152/600
@@ -74,13 +93,42 @@ describe("histórico sintético — valores calculados à mão", async () => {
     expect(i.drops).toEqual([]);
   });
   it("destaques e reprovações", () => {
-    expect(i.best.map((b) => [b.code, b.grade])).toEqual([["EX0303", 9.5], ["EX0201", 9.1], ["EX0101", 8.5]]);
-    expect(i.worst.map((b) => [b.code, b.grade])).toEqual([["EX0202", 3], ["EX0102", 4.2], ["EX0102", 6.8]]);
-    expect(i.difficulties.map((d) => [d.code, d.failures, d.attempts, d.approvedLater])).toEqual([["EX0102", 1, 2, true], ["EX0202", 1, 2, true]]);
+    expect(i.best.map((b) => [b.code, b.grade])).toEqual([
+      ["EX0303", 9.5],
+      ["EX0201", 9.1],
+      ["EX0101", 8.5],
+    ]);
+    expect(i.worst.map((b) => [b.code, b.grade])).toEqual([
+      ["EX0202", 3],
+      ["EX0102", 4.2],
+      ["EX0102", 6.8],
+    ]);
+    expect(i.difficulties.map((d) => [d.code, d.failures, d.attempts, d.approvedLater])).toEqual([
+      ["EX0102", 1, 2, true],
+      ["EX0202", 1, 2, true],
+    ]);
   });
   it("ritmo: 480 h / 3 períodos = 160 h; ⌈2520/160⌉ = 16 → 19º, além do máximo (12)", () =>
-    expect(i.pace).toMatchObject({ value: { value: { completedPeriods: 3, hoursPerPeriod: 160, projectedRemainingPeriods: 16, projectedFinalPeriod: 19, status: "beyond_max" } } }));
-  it("invariantes", () => checkInvariants(i, history.disciplines.filter((d) => d.term.status !== "found" && ["approved", "failed_grade", "failed_attendance", "failed_both"].includes(d.status)).length));
+    expect(i.pace).toMatchObject({
+      value: {
+        value: {
+          completedPeriods: 3,
+          hoursPerPeriod: 160,
+          projectedRemainingPeriods: 16,
+          projectedFinalPeriod: 19,
+          status: "beyond_max",
+        },
+      },
+    }));
+  it("invariantes", () =>
+    checkInvariants(
+      i,
+      history.disciplines.filter(
+        (d) =>
+          d.term.status !== "found" &&
+          ["approved", "failed_grade", "failed_attendance", "failed_both"].includes(d.status),
+      ).length,
+    ));
   it("analyzeHistory: resultado completo com data", () => {
     const r = analyzeHistory(history, new Date("2026-03-01T12:00:00Z"));
     expect(r.generatedAt).toBe("2026-03-01T12:00:00.000Z");
@@ -106,7 +154,9 @@ describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))("histórico real (privado)
   const { history, i } = await indicatorsOf(PRIVATE_REAL_HISTORY);
   it("usa o CRA oficial e a regra impressa no documento", () => {
     expect(i.cra.status === "found" && i.cra.value.provenance).toBe("official");
-    expect(history.officialIndices.craRule.status === "found" && history.officialIndices.craRule.value.source).toBe("document");
+    expect(history.officialIndices.craRule.status === "found" && history.officialIndices.craRule.value.source).toBe(
+      "document",
+    );
   });
   it("recálculo pela regra impressa fica próximo, mas NÃO igual ao oficial (evidência documentada)", () => {
     expect(i.craConsistency.status).toBe("found");

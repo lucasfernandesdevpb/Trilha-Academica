@@ -14,7 +14,10 @@ const STATUS_RULES: readonly (readonly [RegExp, DisciplineStatus])[] = [
   [/^(matr|matriculad[oa]|em andamento|cursando|em curso)$/, "in_progress"],
   [/^(pendente|a cursar|nao cursad[oa])$/, "pending"],
   [/^(tranc|trancad[oa]|trancamento)$/, "locked"],
-  [/^(disp|dispensad[oa]|aproveitad[oa]|aproveitamento|equivalencia|cump|cumpriu|cumprido|incorp|incorporad[oa])$/, "exempted"],
+  [
+    /^(disp|dispensad[oa]|aproveitad[oa]|aproveitamento|equivalencia|cump|cumpriu|cumprido|incorp|incorporad[oa])$/,
+    "exempted",
+  ],
 ];
 
 /** Normaliza o texto de situação. Desconhecida → "other" (nunca adivinha). */

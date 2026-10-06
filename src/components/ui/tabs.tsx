@@ -7,6 +7,8 @@ export interface TabItem {
   readonly id: string;
   readonly label: string;
   readonly content: ReactNode;
+  /** Título impresso antes do conteúdo (todas as abas saem na impressão). `false` se o conteúdo já tem o seu. */
+  readonly printTitle?: false;
 }
 
 /**
@@ -51,7 +53,11 @@ export function Tabs({
   return (
     <div className="flex flex-col gap-6">
       {/* Celular: grade de 2 colunas (todas as abas visíveis, sem rolagem); a partir de sm: sublinhado. */}
-      <div role="tablist" aria-label={label} className="grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:overflow-x-auto sm:border-b sm:border-border">
+      <div
+        role="tablist"
+        aria-label={label}
+        className="print:hidden grid grid-cols-2 gap-2 sm:flex sm:gap-1 sm:overflow-x-auto sm:border-b sm:border-border"
+      >
         {items.map((item, i) => {
           const selected = item.id === active;
           return (
@@ -91,6 +97,12 @@ export function Tabs({
           tabIndex={0}
           className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
+          {/* Na impressão todas as abas saem em sequência: o nome da aba vira o título da seção. */}
+          {item.printTitle === false ? null : (
+            <p className="mb-4 hidden border-b border-border pb-2 text-xl font-bold text-text print:block" aria-hidden>
+              {item.label}
+            </p>
+          )}
           {item.content}
         </div>
       ))}

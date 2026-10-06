@@ -47,7 +47,8 @@ export const unresolvedFailures: Rule = ({ history, indicators }) => {
       "monitoria ou atendimento do professor." +
       (repeated ? " Onde já houve mais de uma reprovação, esse apoio faz ainda mais diferença." : ""),
     evidence: open.map(
-      (d) => `${label(d.name, d.code)}: ${pl(d.failures, "reprovação", "reprovações")} em ${pl(d.attempts, "tentativa", "tentativas")}, ainda sem aprovação.`,
+      (d) =>
+        `${label(d.name, d.code)}: ${pl(d.failures, "reprovação", "reprovações")} em ${pl(d.attempts, "tentativa", "tentativas")}, ainda sem aprovação.`,
     ),
   };
 };
@@ -63,7 +64,10 @@ export const retakeInProgress: Rule = ({ history, indicators }) => {
     priority: "medium",
     title: now.length === 1 ? "Disciplina reprovada em andamento" : "Disciplinas reprovadas em andamento",
     message: `Você está cursando de novo ${joinList(now.map((d) => d.name))}. Acompanhe de perto desde o início: frequência, avaliações parciais e, se precisar, apoio extra.`,
-    evidence: now.map((d) => `${label(d.name, d.code)}: ${pl(d.failures, "reprovação anterior", "reprovações anteriores")}; matriculada agora.`),
+    evidence: now.map(
+      (d) =>
+        `${label(d.name, d.code)}: ${pl(d.failures, "reprovação anterior", "reprovações anteriores")}; matriculada agora.`,
+    ),
   };
 };
 
@@ -175,7 +179,8 @@ export const pace: Rule = ({ indicators }) => {
     `Carga horária pendente: ${hours(pending)}.`,
     `Média atual: ${hours(p.hoursPerPeriod)} por período em ${pl(p.completedPeriods, "período concluído", "períodos concluídos")}.`,
   ];
-  const needed = (limit: number) => (limit > p.completedPeriods ? Math.ceil(pending / (limit - p.completedPeriods)) : null);
+  const needed = (limit: number) =>
+    limit > p.completedPeriods ? Math.ceil(pending / (limit - p.completedPeriods)) : null;
 
   if (p.projectedRemainingPeriods === 0)
     return {
@@ -183,7 +188,8 @@ export const pace: Rule = ({ indicators }) => {
       kind: "organization",
       priority: "low",
       title: "Carga horária integralizada",
-      message: "A carga horária exigida já está integralizada. Confira com a coordenação do curso se resta algum outro requisito para a conclusão.",
+      message:
+        "A carga horária exigida já está integralizada. Confira com a coordenação do curso se resta algum outro requisito para a conclusão.",
       evidence: [`Carga horária pendente: ${hours(pending)}.`],
     };
 
@@ -200,7 +206,11 @@ export const pace: Rule = ({ indicators }) => {
           ? `Para terminar até o ${p.maxPeriods}º período, seria preciso integralizar cerca de ${hours(n)} por período. `
           : "O prazo máximo já foi alcançado. ") +
         "Converse com a coordenação do curso para planejar as próximas matrículas.",
-      evidence: [...base, `Prazos do curso: mínimo ${p.minPeriods ?? "não informado"}, máximo ${p.maxPeriods} períodos.`, caveat],
+      evidence: [
+        ...base,
+        `Prazos do curso: mínimo ${p.minPeriods ?? "não informado"}, máximo ${p.maxPeriods} períodos.`,
+        caveat,
+      ],
     };
   }
   if (p.status === "within_max" && p.minPeriods !== undefined && p.maxPeriods !== undefined) {
@@ -215,7 +225,9 @@ export const pace: Rule = ({ indicators }) => {
         title: "Reta final dentro do prazo máximo",
         message:
           `Faltam ${hours(pending)}. Mantendo a média atual, você concluiria por volta do ${p.projectedFinalPeriod}º período, dentro do prazo máximo (${p.maxPeriods}).` +
-          (nMax !== null ? ` Para garantir o prazo, basta integralizar ao menos cerca de ${hours(nMax)} por período.` : ""),
+          (nMax !== null
+            ? ` Para garantir o prazo, basta integralizar ao menos cerca de ${hours(nMax)} por período.`
+            : ""),
         evidence: [...base, `Prazos do curso: mínimo ${p.minPeriods}, máximo ${p.maxPeriods} períodos.`, caveat],
       };
     }
@@ -266,7 +278,10 @@ export const strengths: Rule = ({ indicators }) => {
     priority: "low",
     title: "Seus pontos fortes",
     message: `Suas melhores notas foram em ${joinList(top.map((b) => b.name))}. Esses temas podem orientar a escolha de optativas, monitorias ou projetos.`,
-    evidence: top.map((b) => `${label(b.name, b.code === "—" ? null : b.code)}: nota ${dec(b.grade, 1)}${b.term ? ` em ${b.term}` : ""}.`),
+    evidence: top.map(
+      (b) =>
+        `${label(b.name, b.code === "—" ? null : b.code)}: nota ${dec(b.grade, 1)}${b.term ? ` em ${b.term}` : ""}.`,
+    ),
   };
 };
 
@@ -278,7 +293,9 @@ export const noFailures: Rule = ({ indicators: { counts, approvalRate } }) =>
         priority: "low",
         title: "Nenhuma reprovação",
         message: `Todas as ${counts.attempts} disciplinas com resultado final foram aprovadas. Continue assim.`,
-        evidence: [`${pl(counts.approved, "aprovação", "aprovações")} em ${pl(counts.attempts, "disciplina com resultado final", "disciplinas com resultado final")} (${pct(approvalRate.value.value)}).`],
+        evidence: [
+          `${pl(counts.approved, "aprovação", "aprovações")} em ${pl(counts.attempts, "disciplina com resultado final", "disciplinas com resultado final")} (${pct(approvalRate.value.value)}).`,
+        ],
       }
     : null;
 

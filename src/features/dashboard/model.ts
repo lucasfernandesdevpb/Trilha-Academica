@@ -19,7 +19,9 @@ export function buildEvolution(byTerm: Indicators["byTerm"]): EvolutionModel {
   return {
     terms: withGrades.map((t) => t.term),
     average: withGrades.map((t) => (t.weightedAverage.status === "found" ? t.weightedAverage.value : null)),
-    cumulative: withGrades.map((t) => (t.cumulativeCraEstimate.status === "found" ? t.cumulativeCraEstimate.value : null)),
+    cumulative: withGrades.map((t) =>
+      t.cumulativeCraEstimate.status === "found" ? t.cumulativeCraEstimate.value : null,
+    ),
   };
 }
 
@@ -62,6 +64,7 @@ export function progressParts(indicators: Indicators): { completed: number; pend
   return {
     required: required.value.value,
     completed: completed.value.value,
-    pending: pending.status === "found" ? pending.value.value : Math.max(0, required.value.value - completed.value.value),
+    pending:
+      pending.status === "found" ? pending.value.value : Math.max(0, required.value.value - completed.value.value),
   };
 }

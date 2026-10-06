@@ -144,6 +144,16 @@ ExtractedDocument ──► parseNatureLegend ─┐
 | Assistente com IA | `services/ai/` isolado, opt-in, documentado aqui |
 | Relatórios exportáveis | `features/reports/` consumindo `AnalysisResult` |
 
+## Impressão / salvar em PDF
+
+- O botão usa `window.print()`; o PDF é gerado pelo navegador, no dispositivo.
+- `@media print` em `globals.css`: tokens sempre claros (o tema escuro só vale para `screen`) e todas as abas visíveis.
+  Essa regra fica em `@layer base`, porque o preflight do Tailwind esconde `[hidden]` com `!important` nessa camada.
+  Cada aba começa numa página nova.
+- Somem na impressão (`print:hidden`): menu, rodapé, abas, filtros, botões e o resumo duplicado.
+- `useElementWidth` redesenha os gráficos em `PRINT_WIDTH` (660 px, largura útil de um A4) nos eventos `beforeprint`
+  e `matchMedia('print')`. O `viewBox` faz o ajuste fino à página.
+
 ## Segurança e privacidade
 
 - Sem armazenamento: nem servidor, nem cookies, nem localStorage (testado em E2E).

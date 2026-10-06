@@ -44,11 +44,16 @@ export function SiteHeader() {
   const linkClass = (href: string) =>
     cn(
       "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-      isActive(pathname, href) ? "bg-primary-soft text-primary" : "text-text-muted hover:bg-surface-muted hover:text-text",
+      isActive(pathname, href)
+        ? "bg-primary-soft text-primary"
+        : "text-text-muted hover:bg-surface-muted hover:text-text",
     );
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
+    <header
+      ref={headerRef}
+      className="print:hidden sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70"
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 rounded-lg font-semibold text-text">
           <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-fg">

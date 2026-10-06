@@ -21,7 +21,12 @@ export function AnalysisView() {
 
   if (result)
     return (
-      <HistoryReview history={result.history} indicators={result.indicators} score={result.score} recommendations={result.recommendations} />
+      <HistoryReview
+        history={result.history}
+        indicators={result.indicators}
+        score={result.score}
+        recommendations={result.recommendations}
+      />
     );
 
   return (

@@ -39,23 +39,31 @@ test("fluxo completo: seleção → processamento (5 etapas visíveis) → confe
 
 test("rejeita imagem com mensagem clara", async ({ page }) => {
   await fileInput(page).setInputFiles(pdfPayload(Buffer.from("x"), "foto.png", "image/png"));
-  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText("Formato não suportado");
+  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText(
+    "Formato não suportado",
+  );
 });
 
 test("rejeita arquivo vazio", async ({ page }) => {
   await fileInput(page).setInputFiles(pdfPayload(Buffer.alloc(0)));
-  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText("O arquivo está vazio");
+  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText(
+    "O arquivo está vazio",
+  );
 });
 
 test("rejeita arquivo acima de 10 MB", async ({ page }) => {
   await fileInput(page).setInputFiles(pdfPayload(Buffer.alloc(10 * 1024 * 1024 + 1, 0x25)));
-  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText("Arquivo muito grande");
+  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText(
+    "Arquivo muito grande",
+  );
 });
 
 test("rejeita .pdf corrompido/falso após análise do conteúdo", async ({ page }) => {
   await fileInput(page).setInputFiles(pdfPayload(Buffer.from(NOT_A_PDF_CONTENT)));
   await page.getByRole("button", { name: /analisar histórico/i }).click();
-  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText("Este arquivo não é um PDF válido");
+  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText(
+    "Este arquivo não é um PDF válido",
+  );
   await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-status", "error");
   await expect(page.locator('[data-stage="extraction"]')).toHaveAttribute("data-status", "skipped");
   await page.getByRole("button", { name: /escolher outro arquivo/i }).click();
@@ -92,7 +100,9 @@ test("arrastar dois arquivos pede apenas um", async ({ page }) => {
     return dt;
   }, buildMinimalPdf());
   await page.getByTestId("dropzone").dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText("Envie apenas um arquivo");
+  await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toContainText(
+    "Envie apenas um arquivo",
+  );
 });
 
 test("upload é operável só com teclado", async ({ page, isMobile }) => {

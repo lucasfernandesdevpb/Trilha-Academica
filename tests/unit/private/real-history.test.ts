@@ -41,23 +41,26 @@ describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))("histórico real (privado)
   });
 });
 
-describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))("histórico real (privado) — nota e recomendações (só invariantes, nenhum valor)", () => {
-  it("nota geral disponível, categorias em 0–10, recomendações com evidência e sem marcadores perdidos", async () => {
-    const { analyzeHistory } = await import("@/core/analysis");
-    const { parseHistory } = await import("@/core/parsing");
-    const doc = await extractFixture(PRIVATE_REAL_HISTORY);
-    const r = analyzeHistory(parseHistory(doc, recognizeHistory(doc)));
-    expect(r.score.overall.status).toBe("found");
-    for (const c of r.score.categories) {
-      if (c.score.status === "found") {
-        expect(c.score.value).toBeGreaterThanOrEqual(0);
-        expect(c.score.value).toBeLessThanOrEqual(10);
+describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))(
+  "histórico real (privado) — nota e recomendações (só invariantes, nenhum valor)",
+  () => {
+    it("nota geral disponível, categorias em 0–10, recomendações com evidência e sem marcadores perdidos", async () => {
+      const { analyzeHistory } = await import("@/core/analysis");
+      const { parseHistory } = await import("@/core/parsing");
+      const doc = await extractFixture(PRIVATE_REAL_HISTORY);
+      const r = analyzeHistory(parseHistory(doc, recognizeHistory(doc)));
+      expect(r.score.overall.status).toBe("found");
+      for (const c of r.score.categories) {
+        if (c.score.status === "found") {
+          expect(c.score.value).toBeGreaterThanOrEqual(0);
+          expect(c.score.value).toBeLessThanOrEqual(10);
+        }
       }
-    }
-    expect(r.recommendations.length).toBeGreaterThan(0);
-    for (const x of r.recommendations) {
-      expect(x.evidence.length).toBeGreaterThan(0);
-      expect(`${x.title} ${x.message} ${x.evidence.join(" ")}`).not.toMatch(/undefined|NaN|null|\[object/);
-    }
-  });
-});
+      expect(r.recommendations.length).toBeGreaterThan(0);
+      for (const x of r.recommendations) {
+        expect(x.evidence.length).toBeGreaterThan(0);
+        expect(`${x.title} ${x.message} ${x.evidence.join(" ")}`).not.toMatch(/undefined|NaN|null|\[object/);
+      }
+    });
+  },
+);

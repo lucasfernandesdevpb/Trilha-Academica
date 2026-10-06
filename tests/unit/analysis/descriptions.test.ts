@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { gradeTrend } from "@/core/analysis";
 import { found, missing, type Pace, type TermPerformance } from "@/core/domain";
-import { describeCraConsistency, describePace, describeTrend, points, TREND_LABEL } from "@/features/analysis/indicators/descriptions";
+import {
+  describeCraConsistency,
+  describePace,
+  describeTrend,
+  points,
+  TREND_LABEL,
+} from "@/features/analysis/indicators/descriptions";
 import { formatPercent, formatSigned, plural } from "@/lib/format";
 
 const terms = (values: number[]): TermPerformance[] =>
@@ -35,13 +41,24 @@ describe("tendência: classificação coerente com o valor exibido", () => {
   });
   it("janela de 1 período quando há só 3 pontos", () =>
     expect(describeTrend(gradeTrend(terms([6, 7, 8])))).toContain("média 6,00 no primeiro período e 8,00 no último"));
-  it("indisponível → explica o motivo", () => expect(describeTrend(missing("poucos períodos"))).toBe("Tendência não calculada: poucos períodos."));
+  it("indisponível → explica o motivo", () =>
+    expect(describeTrend(missing("poucos períodos"))).toBe("Tendência não calculada: poucos períodos."));
 });
 
 describe("ritmo e consistência do CRA", () => {
   const pace = (p: Partial<Pace>) =>
     found({
-      value: { currentPeriod: 10, completedPeriods: 9, hoursPerPeriod: 287, projectedRemainingPeriods: 2, projectedFinalPeriod: 11, status: "within_max" as const, minPeriods: 8, maxPeriods: 12, ...p },
+      value: {
+        currentPeriod: 10,
+        completedPeriods: 9,
+        hoursPerPeriod: 287,
+        projectedRemainingPeriods: 2,
+        projectedFinalPeriod: 11,
+        status: "within_max" as const,
+        minPeriods: 8,
+        maxPeriods: 12,
+        ...p,
+      },
       provenance: "estimated" as const,
       basis: "",
     });
@@ -49,7 +66,10 @@ describe("ritmo e consistência do CRA", () => {
     expect(describePace(pace({}))).toBe(
       "Mantendo o ritmo atual, a conclusão seria por volta do 11º período — depois do prazo mínimo, mas dentro do prazo máximo (mínimo 8, máximo 12).",
     ));
-  it("já integralizado", () => expect(describePace(pace({ projectedRemainingPeriods: 0 }))).toBe("A carga horária exigida já está integralizada."));
+  it("já integralizado", () =>
+    expect(describePace(pace({ projectedRemainingPeriods: 0 }))).toBe(
+      "A carga horária exigida já está integralizada.",
+    ));
   it("aviso de consistência só quando há diferença", () => {
     const rule = { formula: "", statuses: [], weight: "workload" as const, source: "document" as const };
     expect(describeCraConsistency(found({ official: 7.1, recalculated: 7.25, difference: 0.15, rule }))).toContain(
@@ -66,7 +86,8 @@ describe("concordância", () => {
     expect(points(2.1)).toBe("2,1 pontos");
     expect(points(0.5)).toBe("0,5 ponto");
   });
-  it("rótulos concordam com 'médias'", () => expect(Object.values(TREND_LABEL)).toEqual(["em alta", "em queda", "estáveis"]));
+  it("rótulos concordam com 'médias'", () =>
+    expect(Object.values(TREND_LABEL)).toEqual(["em alta", "em queda", "estáveis"]));
 });
 
 describe("formatação", () => {

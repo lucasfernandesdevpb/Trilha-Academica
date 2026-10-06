@@ -44,7 +44,9 @@ export function UploadDropzone({ onFiles, disabled, errorId }: UploadDropzonePro
       className={cn(
         "group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors sm:py-14",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-        dragging ? "border-primary bg-primary-soft" : "border-border-strong bg-surface-muted/50 hover:border-primary hover:bg-primary-soft/60",
+        dragging
+          ? "border-primary bg-primary-soft"
+          : "border-border-strong bg-surface-muted/50 hover:border-primary hover:bg-primary-soft/60",
         disabled && "pointer-events-none opacity-60",
       )}
     >

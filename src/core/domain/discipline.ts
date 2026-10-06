@@ -39,7 +39,14 @@ export const DISCIPLINE_STATUS_LABEL: Record<DisciplineStatus, string> = {
  * Natureza do componente. Só é atribuída quando o PRÓPRIO documento explica a sigla
  * (seção de legendas); caso contrário fica "unknown" e a sigla original é preservada em `typeCode`.
  */
-export const DISCIPLINE_NATURES = ["mandatory", "elective", "flexible", "equivalent", "extracurricular", "unknown"] as const;
+export const DISCIPLINE_NATURES = [
+  "mandatory",
+  "elective",
+  "flexible",
+  "equivalent",
+  "extracurricular",
+  "unknown",
+] as const;
 export type DisciplineNature = (typeof DISCIPLINE_NATURES)[number];
 
 export const DISCIPLINE_NATURE_LABEL: Record<DisciplineNature, string> = {

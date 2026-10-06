@@ -18,18 +18,27 @@ export function workloadMetrics(history: AcademicHistory): Indicators["workload"
   const hasHours = history.disciplines.some((d) => d.workloadHours.status === "found");
   const completedMetric: Metric =
     completed.status === "found"
-      ? found({ value: completed.value, provenance: "official", basis: "Carga horária integralizada informada no histórico." })
+      ? found({
+          value: completed.value,
+          provenance: "official",
+          basis: "Carga horária integralizada informada no histórico.",
+        })
       : hasHours
         ? found({
             value: sumCompletedWorkload(history.disciplines),
             provenance: "calculated",
-            basis: "Soma da carga horária das disciplinas aprovadas e dispensadas (sem contar equivalentes e extracurriculares).",
+            basis:
+              "Soma da carga horária das disciplinas aprovadas e dispensadas (sem contar equivalentes e extracurriculares).",
           })
         : missing("o histórico não informa carga horária");
 
   let pendingMetric: Metric;
   if (pending.status === "found") {
-    pendingMetric = found({ value: pending.value, provenance: "official", basis: "Carga horária pendente informada no histórico." });
+    pendingMetric = found({
+      value: pending.value,
+      provenance: "official",
+      basis: "Carga horária pendente informada no histórico.",
+    });
   } else if (requiredMetric.status === "found" && completedMetric.status === "found") {
     const value = Math.max(0, requiredMetric.value.value - completedMetric.value.value);
     pendingMetric = found({

@@ -1,4 +1,4 @@
-import { Cpu, EyeOff, FileX2, RefreshCw, ScanSearch, ScrollText, ServerOff } from "lucide-react";
+import { Cpu, EyeOff, FileX2, Printer, RefreshCw, ScanSearch, ScrollText, ServerOff } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,6 +21,11 @@ const ITEMS = [
     icon: RefreshCw,
     title: "A análise some ao recarregar",
     text: "Os resultados ficam apenas na memória desta aba. Ao recarregar ou fechar a página, eles são descartados.",
+  },
+  {
+    icon: Printer,
+    title: "Imprimir ou salvar em PDF",
+    text: "Se você quiser guardar a análise, o botão “Imprimir ou salvar PDF” usa a impressão do seu próprio navegador: o arquivo é gerado no seu dispositivo e nada é enviado. O arquivo inclui seu nome e matrícula (seção Dados lidos) — guarde-o com o mesmo cuidado que o histórico.",
   },
   {
     icon: ScanSearch,
@@ -49,8 +54,8 @@ export default function PrivacyPage() {
     <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight text-text">Privacidade e seus dados</h1>
       <p className="mt-3 text-text-muted text-pretty">
-        Seu histórico acadêmico contém informações pessoais. Por isso, o aplicativo foi projetado para precisar do mínimo
-        possível delas.
+        Seu histórico acadêmico contém informações pessoais. Por isso, o aplicativo foi projetado para precisar do
+        mínimo possível delas.
       </p>
       <ul className="mt-8 flex flex-col gap-4">
         {ITEMS.map(({ icon: Icon, title, text }) => (

@@ -11,14 +11,19 @@ import { countByStatus, filterDisciplines, groupBySection, type StatusFilter } f
 
 const NO_VALUE = (
   <>
-    <span aria-hidden className="text-text-muted">—</span>
+    <span aria-hidden className="text-text-muted">
+      —
+    </span>
     <span className="sr-only">não informado</span>
   </>
 );
 
 /** Detalhes que, no celular, vão abaixo do nome (só o que existe). */
 const mobileDetails = (d: Discipline) =>
-  [d.term.status === "found" ? d.term.value : null, d.workloadHours.status === "found" ? `${d.workloadHours.value} h` : null]
+  [
+    d.term.status === "found" ? d.term.value : null,
+    d.workloadHours.status === "found" ? `${d.workloadHours.value} h` : null,
+  ]
     .filter(Boolean)
     .map((part) => ` · ${part}`)
     .join("");
@@ -38,11 +43,14 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
         <h2 id="disciplinas-titulo" className="text-lg font-semibold text-text">
           Disciplinas <span className="text-text-muted">({disciplines.length})</span>
         </h2>
-        <div className="relative sm:w-72">
+        <div className="relative sm:w-72 print:hidden">
           <label htmlFor={searchId} className="sr-only">
             Buscar disciplina por nome ou código
           </label>
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted"
+          />
           <input
             id={searchId}
             type="search"
@@ -54,7 +62,7 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
         </div>
       </div>
 
-      <div role="group" aria-label="Filtrar por situação" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filtrar por situação" className="flex flex-wrap gap-2 print:hidden">
         {[{ status: "all" as const, label: "Todas", count: disciplines.length }, ...counts].map((c) => (
           <button
             key={c.status}
@@ -77,6 +85,14 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
       <p aria-live="polite" className="sr-only">
         {plural(visible.length, "disciplina exibida", "disciplinas exibidas")}
       </p>
+      {/* Na impressão os filtros somem: avisa quando a lista impressa está filtrada. */}
+      {status !== "all" || query.trim() ? (
+        <p className="hidden text-xs text-text-muted print:block">
+          Lista filtrada ({plural(visible.length, "de", "de")} {disciplines.length}):
+          {status !== "all" ? ` situação “${counts.find((c) => c.status === status)?.label ?? status}”` : ""}
+          {query.trim() ? ` · busca “${query.trim()}”` : ""}. Para imprimir todas, escolha “Todas” e limpe a busca.
+        </p>
+      ) : null}
 
       {groups.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border-strong p-6 text-center text-sm text-text-muted">
@@ -117,17 +133,33 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
               </caption>
               <thead>
                 <tr className="border-b border-border text-xs text-text-muted">
-                  <th scope="col" className="px-4 py-2 font-medium">Componente</th>
-                  <th scope="col" className="w-20 px-2 py-2 font-medium">Período</th>
-                  <th scope="col" className="w-14 px-2 py-2 text-right font-medium">CH</th>
-                  <th scope="col" className="hidden w-28 px-2 py-2 font-medium md:table-cell">Natureza</th>
-                  <th scope="col" className="w-14 px-2 py-2 text-right font-medium">Nota</th>
-                  <th scope="col" className="w-48 px-4 py-2 text-right font-medium">Situação</th>
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    Componente
+                  </th>
+                  <th scope="col" className="w-20 px-2 py-2 font-medium">
+                    Período
+                  </th>
+                  <th scope="col" className="w-14 px-2 py-2 text-right font-medium">
+                    CH
+                  </th>
+                  <th scope="col" className="hidden w-28 px-2 py-2 font-medium md:table-cell">
+                    Natureza
+                  </th>
+                  <th scope="col" className="w-14 px-2 py-2 text-right font-medium">
+                    Nota
+                  </th>
+                  <th scope="col" className="w-48 px-4 py-2 text-right font-medium">
+                    Situação
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {group.disciplines.map((d) => (
-                  <tr key={d.id} data-testid="discipline-row" className="border-b border-border last:border-0 align-top">
+                  <tr
+                    key={d.id}
+                    data-testid="discipline-row"
+                    className="border-b border-border last:border-0 align-top"
+                  >
                     <td className="px-4 py-2.5">
                       <p className="font-medium text-text break-words">
                         <FieldValue field={d.name} />
@@ -136,7 +168,9 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
                         <FieldValue field={d.code} compact />
                       </p>
                     </td>
-                    <td className="px-2 py-2.5 tabular-nums text-text">{d.term.status === "found" ? d.term.value : NO_VALUE}</td>
+                    <td className="px-2 py-2.5 tabular-nums text-text">
+                      {d.term.status === "found" ? d.term.value : NO_VALUE}
+                    </td>
                     <td className="px-2 py-2.5 text-right tabular-nums text-text">
                       {d.workloadHours.status === "found" ? d.workloadHours.value : NO_VALUE}
                     </td>

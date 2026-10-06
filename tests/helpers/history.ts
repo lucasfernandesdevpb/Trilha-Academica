@@ -14,7 +14,15 @@ let seq = 0;
 /** Disciplina de teste: só o que importa para a análise; o resto com padrões neutros. */
 export function disc(
   status: DisciplineStatus,
-  opts: { grade?: number; hours?: number; credits?: number; term?: string; code?: string; name?: string; nature?: Discipline["nature"] } = {},
+  opts: {
+    grade?: number;
+    hours?: number;
+    credits?: number;
+    term?: string;
+    code?: string;
+    name?: string;
+    nature?: Discipline["nature"];
+  } = {},
 ): Discipline {
   seq += 1;
   const code = opts.code ?? `T${String(seq).padStart(4, "0")}`;
@@ -37,7 +45,7 @@ export function disc(
   };
 }
 
-const f = <T,>(v: T | undefined): Field<T> => (v === undefined ? missing() : found(v));
+const f = <T>(v: T | undefined): Field<T> => (v === undefined ? missing() : found(v));
 
 /** Histórico de teste com padrões neutros. */
 export function makeHistory(

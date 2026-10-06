@@ -19,20 +19,37 @@ describe("LocalHistoryProcessor (pipeline completo, pdf.js real)", () => {
     expect(out.context.recognition?.format).toBe("sigaa");
     expect(out.context.history?.stats.rows).toBe(14);
     expect(stages).toEqual([
-      "upload:running", "upload:done",
-      "extraction:running", "extraction:done",
-      "validation:running", "validation:done",
-      "parsing:running", "parsing:done",
-      "analysis:running", "analysis:done",
+      "upload:running",
+      "upload:done",
+      "extraction:running",
+      "extraction:done",
+      "validation:running",
+      "validation:done",
+      "parsing:running",
+      "parsing:done",
+      "analysis:running",
+      "analysis:done",
     ]);
   });
 
   it.each([
-    ["arquivo que não é PDF", new File([NOT_A_PDF_CONTENT], "h.pdf", { type: "application/pdf" }), "upload", "FILE_NOT_PDF"],
+    [
+      "arquivo que não é PDF",
+      new File([NOT_A_PDF_CONTENT], "h.pdf", { type: "application/pdf" }),
+      "upload",
+      "FILE_NOT_PDF",
+    ],
     ["PDF sem texto", fixtureFile("sem-texto.pdf"), "extraction", "PDF_NO_TEXT"],
     ["PDF protegido", fixtureFile("protegido.pdf"), "extraction", "PDF_ENCRYPTED"],
     ["PDF corrompido", fixtureFile("corrompido.pdf"), "extraction", "PDF_CORRUPTED"],
-    ["PDF mínimo sem conteúdo acadêmico", new File([buildMinimalPdf("Teste de documento qualquer com texto suficiente para leitura")], "h.pdf", { type: "application/pdf" }), "validation", "HISTORY_UNRECOGNIZED"],
+    [
+      "PDF mínimo sem conteúdo acadêmico",
+      new File([buildMinimalPdf("Teste de documento qualquer com texto suficiente para leitura")], "h.pdf", {
+        type: "application/pdf",
+      }),
+      "validation",
+      "HISTORY_UNRECOGNIZED",
+    ],
     ["outro sistema", fixtureFile("outro-sistema.pdf"), "validation", "HISTORY_OTHER_SYSTEM"],
     ["incompleto", fixtureFile("sigaa-incompleto.pdf"), "validation", "HISTORY_INCOMPLETE"],
     ["SIGAA sem tabela legível", fixtureFile("sigaa-sem-tabela.pdf"), "parsing", "HISTORY_PARSE_FAILED"],

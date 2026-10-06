@@ -55,7 +55,9 @@ describe("reconhecimento — fixtures em PDF", () => {
 
 describe("reconhecimento — regras", () => {
   it("histórico acadêmico com 'sigaa' no rodapé é SIGAA", () => {
-    const doc = docFrom([[...ACADEMIC_BODY, "Verificar autenticidade em https://sigaa.x.br. Código de verificação: 1"]]);
+    const doc = docFrom([
+      [...ACADEMIC_BODY, "Verificar autenticidade em https://sigaa.x.br. Código de verificação: 1"],
+    ]);
     expect(recognizeHistory(doc).format).toBe("sigaa");
   });
 
@@ -74,12 +76,21 @@ describe("reconhecimento — regras", () => {
   });
 
   it("exige evidência de disciplinas cursadas (situações), não só palavras-chave", () => {
-    const doc = docFrom([["Histórico Escolar", "Componente Curricular CH Situação Nota", "Matrícula: 1", "CRA", "SIGAA"]]);
+    const doc = docFrom([
+      ["Histórico Escolar", "Componente Curricular CH Situação Nota", "Matrícula: 1", "CRA", "SIGAA"],
+    ]);
     expect(codeOf(() => recognizeHistory(doc))).toBe("HISTORY_UNRECOGNIZED");
   });
 
   it("não depende de acentos nem de caixa", () => {
-    const doc = docFrom([ACADEMIC_BODY.map((l) => l.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()).concat("sigaa")]);
+    const doc = docFrom([
+      ACADEMIC_BODY.map((l) =>
+        l
+          .normalize("NFD")
+          .replace(/\p{Diacritic}/gu, "")
+          .toLowerCase(),
+      ).concat("sigaa"),
+    ]);
     expect(recognizeHistory(doc).format).toBe("sigaa");
   });
 });
@@ -108,6 +119,9 @@ describe("checkCompleteness", () => {
     expect(checkCompleteness(doc)).toEqual({ declaredTotal: { status: "found", value: 2 }, missingPages: [] });
   });
   it("sem marcadores: total desconhecido e nada bloqueado", () => {
-    expect(checkCompleteness(docFrom([["texto"]]))).toMatchObject({ declaredTotal: { status: "missing" }, missingPages: [] });
+    expect(checkCompleteness(docFrom([["texto"]]))).toMatchObject({
+      declaredTotal: { status: "missing" },
+      missingPages: [],
+    });
   });
 });

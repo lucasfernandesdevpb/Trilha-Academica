@@ -17,21 +17,36 @@ import { docFrom, docFromCells } from "../../helpers/documents";
 describe("findLabeledValue", () => {
   const doc = docFromCells([
     [
-      [["Matrícula:", 34, 35], ["20200000001", 136]],
-      [["Status:", 34, 25], ["ATIVO", 136], ["Período Letivo Atual:", 324, 74], ["4 (Mínimo: 8 , Máximo: 12) de 10", 402]],
+      [
+        ["Matrícula:", 34, 35],
+        ["20200000001", 136],
+      ],
+      [
+        ["Status:", 34, 25],
+        ["ATIVO", 136],
+        ["Período Letivo Atual:", 324, 74],
+        ["4 (Mínimo: 8 , Máximo: 12) de 10", 402],
+      ],
       [["Turno: Noturno", 34]],
       [["CRA:", 379, 19]],
       [["7.45", 464, 35]],
-      [["Componente Curricular", 153], ["Situação", 518]],
+      [
+        ["Componente Curricular", 153],
+        ["Situação", 518],
+      ],
     ],
   ]);
-  it("valor no fragmento seguinte", () => expect(findLabeledValue(doc, /^matricula$/)).toMatchObject({ value: "20200000001" }));
+  it("valor no fragmento seguinte", () =>
+    expect(findLabeledValue(doc, /^matricula$/)).toMatchObject({ value: "20200000001" }));
   it("não pega o próximo rótulo como valor", () =>
     expect(findLabeledValue(doc, /^status$/)).toMatchObject({ value: "ATIVO" }));
-  it("rótulo e valor no mesmo fragmento", () => expect(findLabeledValue(doc, /^turno$/)).toMatchObject({ value: "Noturno" }));
+  it("rótulo e valor no mesmo fragmento", () =>
+    expect(findLabeledValue(doc, /^turno$/)).toMatchObject({ value: "Noturno" }));
   it("valor logo abaixo (CRA em destaque), só com searchBelow e validação", () => {
     expect(findLabeledValue(doc, /^cra$/).status).toBe("missing");
-    expect(findLabeledValue(doc, /^cra$/, { searchBelow: 4, validate: (t) => /^\d/.test(t) })).toMatchObject({ value: "7.45" });
+    expect(findLabeledValue(doc, /^cra$/, { searchBelow: 4, validate: (t) => /^\d/.test(t) })).toMatchObject({
+      value: "7.45",
+    });
   });
   it("ignora cabeçalhos de tabela sem ':'", () => expect(findLabeledValue(doc, /^situacao$/).status).toBe("missing"));
   it("ausente → missing com motivo", () =>
@@ -40,7 +55,11 @@ describe("findLabeledValue", () => {
 
 describe("splitCourseLine", () => {
   it("formato completo do SIGAA", () =>
-    expect(splitCourseLine("ENGENHARIA DE EXEMPLO (BACHARELADO) - Campus Litoral/Cidade Exemplo - Matutino e Vespertino - Presencial")).toMatchObject({
+    expect(
+      splitCourseLine(
+        "ENGENHARIA DE EXEMPLO (BACHARELADO) - Campus Litoral/Cidade Exemplo - Matutino e Vespertino - Presencial",
+      ),
+    ).toMatchObject({
       name: { value: "ENGENHARIA DE EXEMPLO (BACHARELADO)" },
       campus: { value: "Campus Litoral/Cidade Exemplo" },
       shift: { value: "Matutino e Vespertino" },
@@ -81,13 +100,37 @@ describe("formatos auxiliares", () => {
 
 describe("índices oficiais", () => {
   it("CRA abaixo do rótulo e outros índices separados (IRA não é CRA)", () => {
-    const doc = docFromCells([[[["CRA:", 379, 19]], [["7.32", 464, 35]], [["IRA:", 34, 15], ["6,8", 110]], [["MC:", 34, 12], ["7,10", 110]]]]);
+    const doc = docFromCells([
+      [
+        [["CRA:", 379, 19]],
+        [["7.32", 464, 35]],
+        [
+          ["IRA:", 34, 15],
+          ["6,8", 110],
+        ],
+        [
+          ["MC:", 34, 12],
+          ["7,10", 110],
+        ],
+      ],
+    ]);
     const r = parseOfficialIndices(doc);
     expect(r.cra).toMatchObject({ status: "found", value: 7.32 });
     expect(r.others).toEqual({ IRA: 6.8, MC: 7.1 });
   });
   it("sem CRA → missing (não calcula aqui)", () =>
-    expect(parseOfficialIndices(docFromCells([[[["IRA:", 34, 15], ["6,8", 110]]]])).cra.status).toBe("missing"));
+    expect(
+      parseOfficialIndices(
+        docFromCells([
+          [
+            [
+              ["IRA:", 34, 15],
+              ["6,8", 110],
+            ],
+          ],
+        ]),
+      ).cra.status,
+    ).toBe("missing"));
 });
 
 describe("totalização de carga horária", () => {
@@ -95,9 +138,30 @@ describe("totalização de carga horária", () => {
     const warnings: string[] = [];
     const doc = docFromCells([
       [
-        [["Exigido", 34], ["2000", 134], ["900", 239], ["200", 346], ["100", 462], ["3200", 535]],
-        [["Integralizado", 34], ["1500", 134], ["600", 239], ["200", 346], ["50", 462], ["2350", 535]],
-        [["Pendente", 34], ["500", 136], ["300", 239], ["0", 351], ["50", 464], ["850", 537]],
+        [
+          ["Exigido", 34],
+          ["2000", 134],
+          ["900", 239],
+          ["200", 346],
+          ["100", 462],
+          ["3200", 535],
+        ],
+        [
+          ["Integralizado", 34],
+          ["1500", 134],
+          ["600", 239],
+          ["200", 346],
+          ["50", 462],
+          ["2350", 535],
+        ],
+        [
+          ["Pendente", 34],
+          ["500", 136],
+          ["300", 239],
+          ["0", 351],
+          ["50", 464],
+          ["850", 537],
+        ],
       ],
     ]);
     expect(parseWorkload(doc, warnings)).toMatchObject({
@@ -109,31 +173,82 @@ describe("totalização de carga horária", () => {
   });
   it("não aceita total que não fecha com a soma (avisa)", () => {
     const warnings: string[] = [];
-    const r = parseWorkload(docFromCells([[[["Exigido", 34], ["100", 134], ["200", 239], ["999", 535]]]]), warnings);
+    const r = parseWorkload(
+      docFromCells([
+        [
+          [
+            ["Exigido", 34],
+            ["100", 134],
+            ["200", 239],
+            ["999", 535],
+          ],
+        ],
+      ]),
+      warnings,
+    );
     expect(r.required.status).toBe("missing");
     expect(warnings).toHaveLength(1);
   });
   it("formato rotulado: 'Carga Horária Integralizada: 390 h'", () =>
-    expect(parseWorkload(docFromCells([[[["Carga Horária Integralizada:", 34], ["390 h", 160]]]]), []).completed).toMatchObject({
+    expect(
+      parseWorkload(
+        docFromCells([
+          [
+            [
+              ["Carga Horária Integralizada:", 34],
+              ["390 h", 160],
+            ],
+          ],
+        ]),
+        [],
+      ).completed,
+    ).toMatchObject({
       value: 390,
     }));
   it("'PENDENTE' como situação de disciplina não é confundido com a linha de totalização", () =>
-    expect(parseWorkload(docFromCells([[[["EX0401", 45], ["TCC", 90], ["60", 368], ["PENDENTE", 466]]]]), []).pending.status).toBe(
-      "missing",
-    ));
+    expect(
+      parseWorkload(
+        docFromCells([
+          [
+            [
+              ["EX0401", 45],
+              ["TCC", 90],
+              ["60", 368],
+              ["PENDENTE", 466],
+            ],
+          ],
+        ]),
+        [],
+      ).pending.status,
+    ).toBe("missing"));
 });
 
 describe("equivalências", () => {
   it("lê 'Cumpriu (X) A através de B (Y)' preservando acentos", () => {
     expect(
-      parseEquivalences(docFrom([["Cumpriu (EX0144) ÁLGEBRA LINEAR E GEOMETRIA através de ÁLGEBRA LINEAR (EX0135)", "Outra linha"]])),
-    ).toEqual([{ fulfilledCode: "EX0144", fulfilledName: "ÁLGEBRA LINEAR E GEOMETRIA", viaName: "ÁLGEBRA LINEAR", viaCode: "EX0135" }]);
+      parseEquivalences(
+        docFrom([["Cumpriu (EX0144) ÁLGEBRA LINEAR E GEOMETRIA através de ÁLGEBRA LINEAR (EX0135)", "Outra linha"]]),
+      ),
+    ).toEqual([
+      {
+        fulfilledCode: "EX0144",
+        fulfilledName: "ÁLGEBRA LINEAR E GEOMETRIA",
+        viaName: "ÁLGEBRA LINEAR",
+        viaCode: "EX0135",
+      },
+    ]);
   });
 });
 
 describe("validação cruzada", () => {
   const d = (status: string, ch: number, nature = "mandatory") =>
-    ({ status, nature, workloadHours: { status: "found", value: ch }, code: { status: "missing" }, term: { status: "missing" } }) as never;
+    ({
+      status,
+      nature,
+      workloadHours: { status: "found", value: ch },
+      code: { status: "missing" },
+      term: { status: "missing" },
+    }) as never;
   const history = (completed: number, disciplines: unknown[], required = 100, pending = 100 - completed) =>
     ({
       workload: {
@@ -145,12 +260,22 @@ describe("validação cruzada", () => {
     }) as unknown as AcademicHistory;
 
   it("soma só aprovadas/dispensadas que não são equivalentes/extracurriculares", () =>
-    expect(sumCompletedWorkload([d("approved", 60), d("exempted", 30), d("failed_grade", 60), d("approved", 60, "equivalent")])).toBe(90));
-  it("sem avisos quando tudo confere", () => expect(checkConsistency(history(90, [d("approved", 60), d("exempted", 30)]), true)).toEqual([]));
+    expect(
+      sumCompletedWorkload([
+        d("approved", 60),
+        d("exempted", 30),
+        d("failed_grade", 60),
+        d("approved", 60, "equivalent"),
+      ]),
+    ).toBe(90));
+  it("sem avisos quando tudo confere", () =>
+    expect(checkConsistency(history(90, [d("approved", 60), d("exempted", 30)]), true)).toEqual([]));
   it("avisa quando a soma difere do integralizado (com legenda)", () =>
     expect(checkConsistency(history(120, [d("approved", 60)]), true)[0]).toMatch(/60 h.*120 h/));
   it("sem legenda não compara a soma (não daria para excluir equivalentes)", () =>
     expect(checkConsistency(history(120, [d("approved", 60)]), false)).toEqual([]));
   it("avisa quando exigido ≠ integralizado + pendente", () =>
-    expect(checkConsistency(history(60, [d("approved", 60)], 100, 10), true)).toContainEqual(expect.stringMatching(/não fecham/)));
+    expect(checkConsistency(history(60, [d("approved", 60)], 100, 10), true)).toContainEqual(
+      expect.stringMatching(/não fecham/),
+    ));
 });

@@ -20,8 +20,12 @@ fs.mkdirSync(OUT, { recursive: true });
 
 // Gerador pseudoaleatório determinístico (fixtures idênticas a cada execução).
 let seed = 42;
-const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
-const shuffle = (arr) => arr.map((v) => [random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+const random = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+const shuffle = (arr) =>
+  arr
+    .map((v) => [random(), v])
+    .sort((a, b) => a[0] - b[0])
+    .map(([, v]) => v);
 
 async function newDoc(meta = {}) {
   const doc = await PDFDocument.create();
@@ -37,7 +41,13 @@ async function newDoc(meta = {}) {
 /** Desenha uma lista de textos {t, x, y, size?, bold?} em ordem embaralhada. */
 function drawShuffled(page, items, fonts) {
   for (const it of shuffle(items)) {
-    page.drawText(it.t, { x: it.x, y: it.y, size: it.size ?? 8, font: it.bold ? fonts.bold : fonts.font, color: rgb(0, 0, 0) });
+    page.drawText(it.t, {
+      x: it.x,
+      y: it.y,
+      size: it.size ?? 8,
+      font: it.bold ? fonts.bold : fonts.font,
+      color: rgb(0, 0, 0),
+    });
   }
 }
 
@@ -73,7 +83,17 @@ const TERMS = [
       ["EX0202", "ÁLGEBRA LINEAR", "60", "OB", "2022.1", "01", "7.6", "APROVADO"],
       ["EX0301", "BANCO DE DADOS", "60", "OB", "2022.1", "01", "8.0", "APROVADO"],
       ["EX0302", "REDES DE COMPUTADORES", "60", "OB", "2026.1", "01", "---", "MATRICULADO"],
-      ["EX0303", "TÓPICOS ESPECIAIS EM ENGENHARIA DE", "60", "OP", "2022.1", "01", "9,5", "APROVADO", "SOFTWARE E SISTEMAS"],
+      [
+        "EX0303",
+        "TÓPICOS ESPECIAIS EM ENGENHARIA DE",
+        "60",
+        "OP",
+        "2022.1",
+        "01",
+        "9,5",
+        "APROVADO",
+        "SOFTWARE E SISTEMAS",
+      ],
     ],
   },
 ];
@@ -89,11 +109,21 @@ function header(items, issued) {
     { t: "PRG - Pró-Reitoria de Graduação", x: 228, y: 803 },
     { t: "Cidade Exemplo - EX - Cep: 00000-000", x: 225, y: 793, size: 7 },
   );
-  if (issued) items.push({ t: "Histórico Escolar", x: 255, y: 768, size: 10, bold: true }, { t: "Emitido em", x: 448, y: 768.6, size: 7 }, { t: "01/03/2026 às 10:00h", x: 490, y: 768.6, size: 7 });
+  if (issued)
+    items.push(
+      { t: "Histórico Escolar", x: 255, y: 768, size: 10, bold: true },
+      { t: "Emitido em", x: 448, y: 768.6, size: 7 },
+      { t: "01/03/2026 às 10:00h", x: 490, y: 768.6, size: 7 },
+    );
 }
 function footer(items, n, total) {
   items.push(
-    { t: "Verificar autenticidade em https://sigaa.ufex.edu.br/sigaa/documentos. Código de verificação: 0000000000", x: 31, y: 60.5, size: 7 },
+    {
+      t: "Verificar autenticidade em https://sigaa.ufex.edu.br/sigaa/documentos. Código de verificação: 0000000000",
+      x: 31,
+      y: 60.5,
+      size: 7,
+    },
     { t: "Página", x: 470, y: 58.5 },
     { t: String(n), x: 510, y: 58.5 },
     { t: "de", x: 525, y: 58.5 },
@@ -110,7 +140,13 @@ function table(items, title, rows, startY, pending = false) {
     y -= 11;
     if (pending) {
       const [code, name, ch, type, status] = row;
-      [[code, 34], [name, 90], [ch, 360], [type, 395], [status, 470]].forEach(([t, x]) => items.push({ t, x, y }));
+      [
+        [code, 34],
+        [name, 90],
+        [ch, 360],
+        [type, 395],
+        [status, 470],
+      ].forEach(([t, x]) => items.push({ t, x, y }));
     } else {
       row.slice(0, 8).forEach((t, i) => items.push({ t, x: COLS[i], y }));
       if (row[8]) {
@@ -145,7 +181,10 @@ async function sigaaSynthetic({ pages = [1, 2, 3] } = {}) {
         ["Prazo p/ Conclusão:", "2025.1 / 2027.1", 516],
       ];
       for (const [k, v, y] of acad) it.push({ t: k, x: 34, y }, { t: v, x: 136, y: y + 0.9 });
-      it.push({ t: "Período Letivo Atual:", x: 324, y: 544 }, { t: "4 (Mínimo: 8 , Máximo: 12) de 10", x: 402, y: 544 });
+      it.push(
+        { t: "Período Letivo Atual:", x: 324, y: 544 },
+        { t: "4 (Mínimo: 8 , Máximo: 12) de 10", x: 402, y: 544 },
+      );
       it.push({ t: "Trancamentos:", x: 345, y: 558 }, { t: "1 / 4", x: 402, y: 558 });
       it.push({ t: "CRA:", x: 379, y: 496 }, { t: "7.45", x: 464, y: 478, size: 18, bold: true });
       footer(it, 1, 3);
@@ -155,7 +194,12 @@ async function sigaaSynthetic({ pages = [1, 2, 3] } = {}) {
       const it = [];
       header(it, false);
       it.push({ t: "Histórico Escolar - Emitido 01/03/2026 às 10:00h", x: 34, y: 740 });
-      it.push({ t: "Nome:", x: 33, y: 726 }, { t: STUDENT.name, x: 58, y: 726 }, { t: "Matrícula:", x: 459, y: 726 }, { t: STUDENT.registration, x: 500, y: 726 });
+      it.push(
+        { t: "Nome:", x: 33, y: 726 },
+        { t: STUDENT.name, x: 58, y: 726 },
+        { t: "Matrícula:", x: 459, y: 726 },
+        { t: STUDENT.registration, x: 500, y: 726 },
+      );
       let y = 700;
       for (const term of TERMS) y = table(it, term.title, term.rows, y);
       footer(it, 2, 3);
@@ -171,9 +215,13 @@ async function sigaaSynthetic({ pages = [1, 2, 3] } = {}) {
       it.push({ t: "Pendente", x: 34, y: y - 38 }, { t: "2520", x: 520, y: y - 38 });
       y -= 70;
       it.push({ t: "LEGENDAS", x: 270, y, bold: true });
-      [["OB", "COMPONENTE CURRICULAR OBRIGATÓRIO"], ["OP", "COMPONENTE CURRICULAR OPTATIVO"], ["CO", "COMPONENTE CURRICULAR COMPLEMENTAR OBRIGATÓRIO"], ["CH", "CARGA HORÁRIA"], ["CRA", "COEFICIENTE DE RENDIMENTO ACADÊMICO"]].forEach(([k, v], i) =>
-        it.push({ t: k, x: 60, y: y - 12 * (i + 1) }, { t: v, x: 120, y: y - 12 * (i + 1) }),
-      );
+      [
+        ["OB", "COMPONENTE CURRICULAR OBRIGATÓRIO"],
+        ["OP", "COMPONENTE CURRICULAR OPTATIVO"],
+        ["CO", "COMPONENTE CURRICULAR COMPLEMENTAR OBRIGATÓRIO"],
+        ["CH", "CARGA HORÁRIA"],
+        ["CRA", "COEFICIENTE DE RENDIMENTO ACADÊMICO"],
+      ].forEach(([k, v], i) => it.push({ t: k, x: 60, y: y - 12 * (i + 1) }, { t: v, x: 120, y: y - 12 * (i + 1) }));
       footer(it, 3, 3);
       return it;
     },
@@ -213,10 +261,17 @@ async function sigaaAlternative() {
       ["Ano/Período", "Componente Curricular", "Turma", "Freq %", "Média", "Situação"].forEach((t, i) =>
         it.push({ t, x: [34, 95, 330, 370, 420, 470][i], y: 700, bold: true }),
       );
-      rows.forEach((r, ri) => r.forEach((t, i) => it.push({ t, x: [34, 95, 330, 370, 420, 470][i], y: 686 - 12 * ri })));
+      rows.forEach((r, ri) =>
+        r.forEach((t, i) => it.push({ t, x: [34, 95, 330, 370, 420, 470][i], y: 686 - 12 * ri })),
+      );
       it.push({ t: "Carga Horária Integralizada:", x: 34, y: 600 }, { t: "390 h", x: 160, y: 600 });
     } else {
-      it.push({ t: "Legenda: APR - Aprovado, REP - Reprovado, REPF - Reprovado por Falta, TRANC - Trancado, MATR - Matriculado", x: 34, y: 760, size: 7 });
+      it.push({
+        t: "Legenda: APR - Aprovado, REP - Reprovado, REPF - Reprovado por Falta, TRANC - Trancado, MATR - Matriculado",
+        x: 34,
+        y: 760,
+        size: 7,
+      });
     }
     drawShuffled(page, it, fonts);
   }
@@ -240,10 +295,16 @@ async function otherSystem() {
     { t: "Situação", x: 420, y: 730, bold: true },
     { t: "Semestre", x: 500, y: 730, bold: true },
   ];
-  [["ALGORITMOS", "80", "7,5", "Aprovado", "2022.1"], ["CÁLCULO", "80", "3,5", "Reprovado", "2022.1"], ["CÁLCULO", "80", "6,0", "Aprovado", "2022.2"], ["FÍSICA", "60", "5,0", "Aprovado", "2022.2"]].forEach((r, ri) =>
-    r.forEach((t, i) => it.push({ t, x: [34, 300, 350, 420, 500][i], y: 716 - 12 * ri })),
+  [
+    ["ALGORITMOS", "80", "7,5", "Aprovado", "2022.1"],
+    ["CÁLCULO", "80", "3,5", "Reprovado", "2022.1"],
+    ["CÁLCULO", "80", "6,0", "Aprovado", "2022.2"],
+    ["FÍSICA", "60", "5,0", "Aprovado", "2022.2"],
+  ].forEach((r, ri) => r.forEach((t, i) => it.push({ t, x: [34, 300, 350, 420, 500][i], y: 716 - 12 * ri })));
+  it.push(
+    { t: "Coeficiente de Rendimento: 6,2", x: 34, y: 640 },
+    { t: "Documento emitido pelo Sistema Acadêmico Exemplo", x: 34, y: 40, size: 7 },
   );
-  it.push({ t: "Coeficiente de Rendimento: 6,2", x: 34, y: 640 }, { t: "Documento emitido pelo Sistema Acadêmico Exemplo", x: 34, y: 40, size: 7 });
   drawShuffled(page, it, fonts);
   return fonts.doc;
 }
@@ -261,7 +322,9 @@ async function commonDocument() {
     "As próximas etapas incluem a reunião com fornecedores e a entrega do inventário.",
     "Responsável: Setor Administrativo Fictício",
   ];
-  lines.forEach((t, i) => page.drawText(t, { x: 50, y: 780 - 18 * i, size: i === 0 ? 14 : 10, font: i === 0 ? fonts.bold : fonts.font }));
+  lines.forEach((t, i) =>
+    page.drawText(t, { x: 50, y: 780 - 18 * i, size: i === 0 ? 14 : 10, font: i === 0 ? fonts.bold : fonts.font }),
+  );
   return fonts.doc;
 }
 
@@ -271,7 +334,8 @@ async function commonDocument() {
 async function noText() {
   const { doc } = await newDoc();
   const page = doc.addPage([595, 842]);
-  for (let i = 0; i < 30; i++) page.drawRectangle({ x: 40, y: 780 - i * 22, width: 300 + (i % 5) * 40, height: 8, color: rgb(0.2, 0.2, 0.2) });
+  for (let i = 0; i < 30; i++)
+    page.drawRectangle({ x: 40, y: 780 - i * 22, width: 300 + (i % 5) * 40, height: 8, color: rgb(0.2, 0.2, 0.2) });
   return doc;
 }
 
@@ -282,7 +346,12 @@ async function manyPages(count) {
   const fonts = await newDoc();
   for (let i = 1; i <= count; i++) {
     const page = fonts.doc.addPage([595, 842]);
-    page.drawText(`Página ${i} de um documento longo de exemplo, sem relação com histórico.`, { x: 50, y: 780, size: 10, font: fonts.font });
+    page.drawText(`Página ${i} de um documento longo de exemplo, sem relação com histórico.`, {
+      x: 50,
+      y: 780,
+      size: 10,
+      font: fonts.font,
+    });
   }
   return fonts.doc;
 }
@@ -318,10 +387,24 @@ await save("muitas-paginas.pdf", await manyPages(41));
 
 const full = fs.readFileSync(path.join(OUT, "sigaa-sintetico.pdf"));
 fs.writeFileSync(path.join(OUT, "truncado.pdf"), full.subarray(0, Math.floor(full.length * 0.5)));
-fs.writeFileSync(path.join(OUT, "corrompido.pdf"), Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.from(Array.from({ length: 2000 }, () => Math.floor(random() * 256)))]));
+fs.writeFileSync(
+  path.join(OUT, "corrompido.pdf"),
+  Buffer.concat([
+    Buffer.from("%PDF-1.4\n"),
+    Buffer.from(Array.from({ length: 2000 }, () => Math.floor(random() * 256))),
+  ]),
+);
 
 try {
-  execFileSync("qpdf", ["--encrypt", "senha-ficticia", "senha-dono", "256", "--", path.join(OUT, "sigaa-sintetico.pdf"), path.join(OUT, "protegido.pdf")]);
+  execFileSync("qpdf", [
+    "--encrypt",
+    "senha-ficticia",
+    "senha-dono",
+    "256",
+    "--",
+    path.join(OUT, "sigaa-sintetico.pdf"),
+    path.join(OUT, "protegido.pdf"),
+  ]);
 } catch {
   console.warn("qpdf indisponível: mantendo protegido.pdf existente.");
 }

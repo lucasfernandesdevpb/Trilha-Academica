@@ -30,13 +30,19 @@ function RecommendationCard({ item }: { item: Recommendation }) {
   return (
     <li>
       <Card className="flex gap-4 p-4 sm:p-5" data-testid="recommendation" data-id={item.id}>
-        <span className={cn("hidden size-9 shrink-0 items-center justify-center rounded-xl sm:flex", ui.tone)} aria-hidden>
+        <span
+          className={cn("hidden size-9 shrink-0 items-center justify-center rounded-xl sm:flex", ui.tone)}
+          aria-hidden
+        >
           <Icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
             {/* No celular o ícone vai para a linha do tipo, liberando largura para o texto. */}
-            <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-lg sm:hidden", ui.tone)} aria-hidden>
+            <span
+              className={cn("flex size-6 shrink-0 items-center justify-center rounded-lg sm:hidden", ui.tone)}
+              aria-hidden
+            >
               <Icon className="size-3.5" />
             </span>
             {ui.label} · {PRIORITY_LABEL[item.priority]}
@@ -72,8 +78,8 @@ export function RecommendationsList({ items }: { items: readonly Recommendation[
           Recomendações
         </h2>
         <p className="mt-1 text-sm text-text-muted">
-          Sugestões automáticas a partir dos dados do seu histórico, das mais urgentes para as demais. Cada uma mostra os
-          dados em que se baseia. Não substituem a orientação da coordenação do seu curso.
+          Sugestões automáticas a partir dos dados do seu histórico, das mais urgentes para as demais. Cada uma mostra
+          os dados em que se baseia. Não substituem a orientação da coordenação do seu curso.
         </p>
       </div>
 
@@ -88,7 +94,7 @@ export function RecommendationsList({ items }: { items: readonly Recommendation[
       ) : (
         <>
           {present.length > 1 ? (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar recomendações por tipo">
+            <div className="flex flex-wrap gap-2 print:hidden" role="group" aria-label="Filtrar recomendações por tipo">
               {(["all", ...present] as const).map((k) => {
                 const count = k === "all" ? items.length : items.filter((i) => i.kind === k).length;
                 const selected = kind === k;
@@ -100,11 +106,12 @@ export function RecommendationsList({ items }: { items: readonly Recommendation[
                     onClick={() => setKind(k)}
                     className={cn(
                       "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors sm:min-h-9",
-                      selected ? "border-primary bg-primary-soft text-primary" : "border-border text-text-muted hover:bg-surface-muted hover:text-text",
+                      selected
+                        ? "border-primary bg-primary-soft text-primary"
+                        : "border-border text-text-muted hover:bg-surface-muted hover:text-text",
                     )}
                   >
-                    {k === "all" ? "Todas" : KIND_UI[k].label}{" "}
-                    <span className="tabular-nums">{count}</span>
+                    {k === "all" ? "Todas" : KIND_UI[k].label} <span className="tabular-nums">{count}</span>
                   </button>
                 );
               })}

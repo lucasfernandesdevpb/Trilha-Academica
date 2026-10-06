@@ -83,12 +83,20 @@ describe("<ColumnChart>", () => {
     // 2 segmentos na 1ª coluna + 1 na 2ª
     expect(container.querySelectorAll("svg rect, svg path")).toHaveLength(3);
     await user.tab();
-    expect(container.querySelector("[aria-live]")).toHaveTextContent("2021.2: Aprovações 2; Reprovações 0; Disciplinas 2");
+    expect(container.querySelector("[aria-live]")).toHaveTextContent(
+      "2021.2: Aprovações 2; Reprovações 0; Disciplinas 2",
+    );
   });
 
   it("série única com valores no topo (sem tooltip de total)", () => {
     const { container } = render(
-      <ColumnChart categories={["0–1", "1–2"]} format={(v) => String(v)} ariaLabel="Distribuição" showTotals series={[{ id: "n", label: "Notas", color: "series-1", values: [4, 0] }]} />,
+      <ColumnChart
+        categories={["0–1", "1–2"]}
+        format={(v) => String(v)}
+        ariaLabel="Distribuição"
+        showTotals
+        series={[{ id: "n", label: "Notas", color: "series-1", values: [4, 0] }]}
+      />,
     );
     // rótulos centrados = valores no topo + categorias; coluna zero não ganha "0"
     const centered = [...container.querySelectorAll('text[text-anchor="middle"]')].map((t) => t.textContent);
@@ -122,7 +130,11 @@ describe("<ChartFrame>", () => {
     expect(screen.queryByText("gráfico")).not.toBeInTheDocument();
 
     rerender(
-      <ChartFrame title="Única" legend={[{ label: "A", color: "series-1", kind: "rect" }]} table={{ columns: ["x"], rows: [] }}>
+      <ChartFrame
+        title="Única"
+        legend={[{ label: "A", color: "series-1", kind: "rect" }]}
+        table={{ columns: ["x"], rows: [] }}
+      >
         <p>g</p>
       </ChartFrame>,
     );
@@ -164,5 +176,41 @@ describe("<Meter> e <Tabs>", () => {
     await user.keyboard("{ArrowLeft}{Home}");
     expect(um).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel")).toHaveAccessibleName("Um");
+  });
+});
+
+describe("impressão", () => {
+  it("o gráfico é redesenhado na largura de papel ao imprimir e volta depois", async () => {
+    const { act } = await import("@testing-library/react");
+    const { PRINT_WIDTH } = await import("@/components/charts/use-element-width");
+    render(
+      <LineChart
+        categories={["a", "b"]}
+        format={fmt}
+        ariaLabel="G"
+        series={[{ id: "s", label: "S", color: "series-1", values: [1, 2] }]}
+      />,
+    );
+    const svg = screen.getByRole("img");
+    const screenWidth = svg.getAttribute("width");
+    act(() => void window.dispatchEvent(new Event("beforeprint")));
+    expect(svg).toHaveAttribute("width", String(PRINT_WIDTH));
+    expect(svg.getAttribute("viewBox")).toMatch(new RegExp(`^0 0 ${PRINT_WIDTH} `));
+    act(() => void window.dispatchEvent(new Event("afterprint")));
+    expect(svg).toHaveAttribute("width", screenWidth);
+  });
+
+  it("abas: título de impressão por aba, que pode ser desligado", () => {
+    render(
+      <Tabs
+        label="S"
+        items={[
+          { id: "a", label: "Com título", content: <p>1</p> },
+          { id: "b", label: "Sem título", content: <p>2</p>, printTitle: false },
+        ]}
+      />,
+    );
+    const titles = [...document.querySelectorAll("[role=tabpanel] > p.print\\:block")].map((p) => p.textContent);
+    expect(titles).toEqual(["Com título"]);
   });
 });

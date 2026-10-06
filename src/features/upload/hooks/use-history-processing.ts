@@ -21,7 +21,7 @@ export type ProcessingState =
       readonly phase: "done";
       readonly file: File;
       readonly stages: StageStatusMap;
-      /** Resultado parcial (ex.: reconhecimento do formato) enquanto as próximas etapas não existem. */
+      /** Resultado parcial do processamento (ex.: reconhecimento do formato). */
       readonly context: ProcessingContext;
     }
   | { readonly phase: "failed"; readonly file: File; readonly stages: StageStatusMap; readonly error: AppError };
@@ -80,18 +80,21 @@ export function useHistoryProcessing({ processor, onCompleted, onHistoryParsed }
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  const selectFiles = useCallback((files: ArrayLike<File> | null | undefined) => {
-    try {
-      const file = pickSingleFile(files);
-      validateFileMetadata(file); // feedback imediato; assinatura é checada no pipeline
-      dispatch({ type: "select", file });
-      processor.warmUp?.(); // começa a carregar o leitor de PDF enquanto o aluno confere o arquivo
-    } catch (raw) {
-      const error = toAppError(raw);
-      logEvent("info", "upload.selection_rejected", { code: error.code });
-      dispatch({ type: "selectError", error });
-    }
-  }, [processor]);
+  const selectFiles = useCallback(
+    (files: ArrayLike<File> | null | undefined) => {
+      try {
+        const file = pickSingleFile(files);
+        validateFileMetadata(file); // feedback imediato; assinatura é checada no pipeline
+        dispatch({ type: "select", file });
+        processor.warmUp?.(); // começa a carregar o leitor de PDF enquanto o aluno confere o arquivo
+      } catch (raw) {
+        const error = toAppError(raw);
+        logEvent("info", "upload.selection_rejected", { code: error.code });
+        dispatch({ type: "selectError", error });
+      }
+    },
+    [processor],
+  );
 
   const start = useCallback(async () => {
     if (state.phase !== "ready" && state.phase !== "failed" && state.phase !== "done") return;

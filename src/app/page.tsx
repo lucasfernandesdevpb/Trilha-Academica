@@ -34,7 +34,10 @@ export default function HomePage() {
               <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
               <span>
                 Nada é presumido: dados ausentes são sinalizados.{" "}
-                <Link href="/privacidade" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
+                <Link
+                  href="/privacidade"
+                  className="font-medium text-primary underline underline-offset-4 hover:no-underline"
+                >
                   Como tratamos seus dados
                 </Link>
               </span>

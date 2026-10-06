@@ -35,7 +35,7 @@ function GradeList({ items, empty }: { items: readonly GradedDiscipline[]; empty
   );
 }
 
-/** Destaques factuais: maiores/menores notas, reprovações e ritmo (avaliações ficam para a Etapa 6). */
+/** Destaques factuais: maiores/menores notas, reprovações e ritmo (avaliações ficam na aba Recomendações). */
 export function Insights({ indicators }: { indicators: Indicators }) {
   return (
     <section aria-labelledby="destaques" className="flex flex-col gap-4">
@@ -61,8 +61,8 @@ export function Insights({ indicators }: { indicators: Indicators }) {
                 <li key={d.code}>
                   <span className="font-medium text-text">{d.name}</span>
                   <span className="block text-xs text-text-muted">
-                    {plural(d.failures, "reprovação", "reprovações")} em {plural(d.attempts, "tentativa", "tentativas")} ·{" "}
-                    {d.approvedLater ? "aprovada depois" : d.inProgress ? "cursando novamente" : "ainda não aprovada"}
+                    {plural(d.failures, "reprovação", "reprovações")} em {plural(d.attempts, "tentativa", "tentativas")}{" "}
+                    · {d.approvedLater ? "aprovada depois" : d.inProgress ? "cursando novamente" : "ainda não aprovada"}
                   </span>
                 </li>
               ))}
@@ -76,7 +76,9 @@ export function Insights({ indicators }: { indicators: Indicators }) {
           {indicators.pace.status === "found" ? <ProvenanceTag provenance="estimated" /> : null}
         </div>
         <p className="mt-2 text-sm text-text">{describePace(indicators.pace)}</p>
-        {indicators.pace.status === "found" ? <p className="mt-1 text-xs text-text-muted">{indicators.pace.value.basis}</p> : null}
+        {indicators.pace.status === "found" ? (
+          <p className="mt-1 text-xs text-text-muted">{indicators.pace.value.basis}</p>
+        ) : null}
       </Card>
     </section>
   );

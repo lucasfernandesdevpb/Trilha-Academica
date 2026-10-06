@@ -22,7 +22,9 @@ async function readFile(file: File): Promise<ArrayBuffer> {
 export function createLocalStageHandlers(extractor: PdfTextExtractor): StageHandlers<ProcessingContext> {
   return {
     upload: async (ctx) => ({ validatedFile: await validateFile(ctx.file) }),
-    extraction: async (ctx, { signal }) => ({ document: await extractor.extract(await readFile(ctx.file), { signal }) }),
+    extraction: async (ctx, { signal }) => ({
+      document: await extractor.extract(await readFile(ctx.file), { signal }),
+    }),
     validation: async (ctx) => {
       if (!ctx.document) throw new AppError("UNEXPECTED", { details: { reason: "document ausente" } });
       return { recognition: recognizeHistory(ctx.document) };

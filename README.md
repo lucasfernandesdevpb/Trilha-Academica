@@ -1,9 +1,33 @@
 # Trilha Acadêmica
 
-Analise seu desempenho acadêmico a partir do histórico do **SIGAA** em PDF: indicadores, gráficos e
-recomendações — com o arquivo processado **no seu navegador**, sem envio a servidores.
+Analise seu desempenho acadêmico a partir do histórico do **SIGAA** em PDF: indicadores, gráficos, uma nota de
+desempenho explicada e recomendações com evidências — com o arquivo processado **no seu navegador**, sem envio a
+servidores.
 
-> Ferramenta independente, sem vínculo oficial com o SIGAA ou com instituições de ensino.
+> Ferramenta independente, sem vínculo oficial com o SIGAA ou com instituições de ensino. Os índices oficiais são
+> sempre os do próprio histórico.
+
+## O que o aplicativo faz
+
+1. **Lê o PDF no navegador** (pdf.js num Web Worker), confere se é um histórico do SIGAA completo e recusa, com uma
+   mensagem clara, arquivos protegidos, corrompidos, sem texto, de outro sistema ou incompletos.
+2. **Interpreta os dados**: curso, períodos, disciplinas, notas, situações, carga horária, equivalências e o CRA
+   oficial. O que não está no documento aparece como "não encontrado" — nada é presumido.
+3. **Calcula indicadores** com procedência explícita (**Oficial**, **Calculado** ou **Estimativa**): CRA, médias,
+   aprovação, progresso, evolução por período, tendência, quedas, dificuldades e ritmo de integralização.
+4. **Mostra um painel** com gráficos acessíveis (cada um com tabela equivalente e navegação por teclado).
+5. **Avalia e recomenda**: nota de desempenho de 0 a 10 em cinco categorias, com a conta à vista, e recomendações
+   ordenadas por prioridade, cada uma com os dados do histórico que a sustentam.
+6. **Imprime ou salva em PDF** a análise inteira (tema claro, sem controles), pela impressão do próprio navegador.
+
+## Privacidade
+
+- O arquivo e os dados extraídos **não saem do navegador** e **não são armazenados** (nem servidor, nem cookies, nem
+  armazenamento local). A análise some ao recarregar a página.
+- Registros técnicos contêm só códigos de erro e tempos — nunca nome, matrícula, notas ou conteúdo do histórico.
+- CSP estrita com nonce por requisição; demais cabeçalhos de segurança em `next.config.ts`.
+
+Detalhes: página `/privacidade` do app e [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#segurança-e-privacidade).
 
 ## Requisitos
 
@@ -13,23 +37,47 @@ recomendações — com o arquivo processado **no seu navegador**, sem envio a s
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev          # desenvolvimento: http://localhost:3000
 ```
+
+Produção:
+
+```bash
+npm run build
+npm start            # porta 3000 (ou: npm start -- -p 8080)
+```
+
+O app precisa de um **servidor Node** (não é exportável como site estático): o nonce da CSP é gerado por requisição
+em `src/proxy.ts`. Não há variáveis de ambiente obrigatórias. `GET /api/health` responde com `"status": "ok"` para
+verificações de saúde.
 
 ## Qualidade
 
 ```bash
-npm run verify       # typecheck + lint + testes + build + E2E
+npm run verify       # typecheck + lint + formatação + testes + auditoria de dependências + build + E2E
+npm run format       # aplica a formatação (Prettier)
+npm run test:coverage
 ```
 
 Para os testes E2E na primeira vez: `npx playwright install chromium`.
 
 Para testar com o seu próprio histórico sem versioná-lo, copie o PDF para
-`tests/fixtures/private/historico-real.pdf` (a pasta é ignorada pelo Git).
+`tests/fixtures/private/historico-real.pdf` (a pasta é ignorada pelo Git). Um teste de guarda falha se qualquer
+arquivo versionado contiver dados pessoais desse histórico.
+
+## Limitações conhecidas
+
+- Validado com o layout do SIGAA de uma instituição real e com layouts fictícios variados; outras instalações do SIGAA
+  podem exigir ajustes no parser (veja "Novas instalações do SIGAA" em `docs/ARCHITECTURE.md`).
+- PDFs digitalizados (imagem, sem texto) não são suportados.
+- O recálculo do CRA pode diferir do oficial, porque o SIGAA usa critérios que não aparecem no documento; por isso o
+  valor oficial sempre tem prioridade (`docs/METRICS.md`).
+- A nota de desempenho e as recomendações seguem regras fixas e documentadas do aplicativo. Não são avaliações
+  oficiais nem substituem a orientação da coordenação do curso.
 
 ## Documentação
 
 - [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — andamento, notas de cada etapa, problemas e correções
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — stack, camadas, decisões e pontos de extensão
 - [`docs/TESTING.md`](docs/TESTING.md) — processo de testes e critérios objetivos de nota
-- [`docs/METRICS.md`](docs/METRICS.md) — definição de cada indicador (CRA, médias, tendência, ritmo...)
+- [`docs/METRICS.md`](docs/METRICS.md) — definição de cada indicador, da nota de desempenho e das recomendações

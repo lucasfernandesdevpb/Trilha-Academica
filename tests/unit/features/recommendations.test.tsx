@@ -23,7 +23,9 @@ describe("<ScorePanel>", () => {
     expect(overall).toHaveTextContent("Bom");
     expect(overall).toHaveTextContent("Não é uma nota oficial");
     expect(overall).toHaveTextContent("Calculada com 80% dos pesos");
-    const math = within(screen.getByTestId("score-arithmetic")).getAllByRole("row").map((r) => r.textContent);
+    const math = within(screen.getByTestId("score-arithmetic"))
+      .getAllByRole("row")
+      .map((r) => r.textContent);
     expect(math).toEqual([
       "Desempenho nas notas0,35 × 7,0 = 2,450",
       "Aprovação0,20 × 10,0 = 2,000",
@@ -61,7 +63,11 @@ const rec = (id: string, kind: Recommendation["kind"], priority: Recommendation[
 describe("<RecommendationsList>", () => {
   it("tipo e prioridade em texto, evidências visíveis, filtro por tipo com aria-pressed", async () => {
     const user = userEvent.setup();
-    render(<RecommendationsList items={[rec("a", "attention", "high"), rec("b", "strength", "low"), rec("c", "strength", "low")]} />);
+    render(
+      <RecommendationsList
+        items={[rec("a", "attention", "high"), rec("b", "strength", "low"), rec("c", "strength", "low")]}
+      />,
+    );
     const cards = screen.getAllByTestId("recommendation");
     expect(cards).toHaveLength(3);
     expect(cards[0]).toHaveTextContent("Atenção · Prioridade alta");
@@ -88,7 +94,12 @@ describe("Painel → Recomendações", () => {
     const r = analyzeHistory(history);
     render(
       <AnalysisSessionProvider>
-        <HistoryReview history={history} indicators={r.indicators} score={r.score} recommendations={r.recommendations} />
+        <HistoryReview
+          history={history}
+          indicators={r.indicators}
+          score={r.score}
+          recommendations={r.recommendations}
+        />
       </AnalysisSessionProvider>,
     );
     const summary = screen.getByTestId("recommendations-summary");

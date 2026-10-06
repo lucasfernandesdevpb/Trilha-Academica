@@ -47,7 +47,14 @@ export const ACADEMIC_SIGNALS: readonly Signal[] = [
     description: "Tabela com carga horária, nota/média e situação",
     weight: 2,
     test: (t) =>
-      t.split("\n").some((line) => /\b(ch|c\.h\.|carga horaria)\b/.test(line) && /situacao|resultado/.test(line) && /nota|media|ano\/(sem|per)/.test(line)),
+      t
+        .split("\n")
+        .some(
+          (line) =>
+            /\b(ch|c\.h\.|carga horaria)\b/.test(line) &&
+            /situacao|resultado/.test(line) &&
+            /nota|media|ano\/(sem|per)/.test(line),
+        ),
   },
   {
     id: "status_words",

@@ -44,7 +44,13 @@ describe("UploadPanel", () => {
     expect(analyze).toHaveFocus();
     await user.click(analyze);
     expect(await screen.findByText("Análise concluída")).toBeInTheDocument();
-    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico", "Leitura dos dados acadêmicos", "Análise do desempenho"]) {
+    for (const stage of [
+      "Arquivo recebido",
+      "Extração do texto",
+      "Validação do histórico",
+      "Leitura dos dados acadêmicos",
+      "Análise do desempenho",
+    ]) {
       expect(screen.getByText(stage).closest("li")).toHaveAttribute("data-status", "done");
     }
     expect(screen.queryByRole("button", { name: /cancelar/i })).not.toBeInTheDocument();
@@ -105,7 +111,10 @@ describe("UploadPanel", () => {
   });
 
   it("permite cancelar durante o processamento e volta ao arquivo selecionado", async () => {
-    const slow = createLocalHistoryProcessor({ extractor: fakeExtractor(SIGAA_MINIMAL_DOC), minStageDurationMs: 5_000 });
+    const slow = createLocalHistoryProcessor({
+      extractor: fakeExtractor(SIGAA_MINIMAL_DOC),
+      minStageDurationMs: 5_000,
+    });
     const { user, input } = setup(slow);
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
@@ -147,7 +156,9 @@ describe("UploadPanel", () => {
 
   it("mostra erro claro quando a extração falha (ex.: PDF protegido)", async () => {
     const { AppError } = await import("@/core/errors");
-    const { user, input } = setup(createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_ENCRYPTED")) }));
+    const { user, input } = setup(
+      createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_ENCRYPTED")) }),
+    );
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("O PDF está protegido por senha");
@@ -157,7 +168,9 @@ describe("UploadPanel", () => {
 
   it("oferece 'Tentar novamente' quando a leitura excede o tempo", async () => {
     const { AppError } = await import("@/core/errors");
-    const { user, input } = setup(createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_TIMEOUT")) }));
+    const { user, input } = setup(
+      createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_TIMEOUT")) }),
+    );
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
     expect(await screen.findByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();

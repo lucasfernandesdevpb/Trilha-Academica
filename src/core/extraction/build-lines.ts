@@ -14,8 +14,7 @@ export const LINE_BUILDING = {
 } as const;
 
 /** Normaliza o texto de um fragmento: Unicode NFC e espaços colapsados. */
-export const normalizeFragmentText = (text: string): string =>
-  text.normalize("NFC").replace(/\s+/g, " ").trim();
+export const normalizeFragmentText = (text: string): string => text.normalize("NFC").replace(/\s+/g, " ").trim();
 
 interface MutableLine {
   ySum: number;

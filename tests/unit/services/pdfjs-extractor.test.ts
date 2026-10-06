@@ -43,14 +43,16 @@ describe("extração com pdf.js (fixtures sintéticas)", () => {
   it("respeita cancelamento antes de começar", async () => {
     const controller = new AbortController();
     controller.abort();
-    expect(await errorCodeOf(nodeExtractor().extract(readPdf("sigaa-sintetico.pdf"), { signal: controller.signal }))).toBe(
-      "PROCESSING_ABORTED",
-    );
+    expect(
+      await errorCodeOf(nodeExtractor().extract(readPdf("sigaa-sintetico.pdf"), { signal: controller.signal })),
+    ).toBe("PROCESSING_ABORTED");
   });
 
   it("respeita cancelamento durante a leitura", async () => {
     const controller = new AbortController();
-    const promise = nodeExtractor({ maxPages: 100 }).extract(readPdf("muitas-paginas.pdf"), { signal: controller.signal });
+    const promise = nodeExtractor({ maxPages: 100 }).extract(readPdf("muitas-paginas.pdf"), {
+      signal: controller.signal,
+    });
     queueMicrotask(() => controller.abort());
     expect(await errorCodeOf(promise)).toBe("PROCESSING_ABORTED");
   });

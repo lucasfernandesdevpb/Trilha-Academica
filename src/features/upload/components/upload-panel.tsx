@@ -50,7 +50,11 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
     },
     [router, setHistory],
   );
-  const { state, selectFiles, start, cancel, reset } = useHistoryProcessing({ processor, onCompleted, onHistoryParsed });
+  const { state, selectFiles, start, cancel, reset } = useHistoryProcessing({
+    processor,
+    onCompleted,
+    onHistoryParsed,
+  });
 
   const errorId = useId();
   const analyzeRef = useRef<HTMLButtonElement>(null);
@@ -143,7 +147,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
               >
                 {state.context.history
                   ? `${state.context.history.stats.rows} disciplinas identificadas. Abrindo a sua análise…`
-                  : "As próximas etapas da análise estão em desenvolvimento."}
+                  : "O arquivo foi processado, mas não gerou dados para exibir. Tente enviar o histórico novamente."}
               </Alert>
             </div>
           ) : null}

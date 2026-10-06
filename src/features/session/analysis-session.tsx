@@ -12,9 +12,9 @@ import type { AcademicHistory, AnalysisResult } from "@/core/domain";
  * (com consentimento) sem mudar os componentes que a consomem.
  */
 interface AnalysisSession {
-  /** Histórico interpretado (Etapa 3). */
+  /** Histórico interpretado. */
   readonly history: AcademicHistory | null;
-  /** Análise completa (Etapa 4+). */
+  /** Análise completa: indicadores, nota e recomendações. */
   readonly result: AnalysisResult | null;
   readonly setHistory: (history: AcademicHistory) => void;
   readonly setResult: (result: AnalysisResult) => void;

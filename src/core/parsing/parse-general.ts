@@ -62,7 +62,10 @@ const MODALITY = /\b(presencial|a distancia|ead|semipresencial)\b/;
  * atribuída se for reconhecível; o que não puder ser determinado fica "missing".
  */
 export function splitCourseLine(raw: string): Pick<Course, "name" | "campus" | "shift" | "modality"> {
-  const parts = raw.split(/\s+[-–]\s+/).map((p) => p.trim()).filter(Boolean);
+  const parts = raw
+    .split(/\s+[-–]\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   const [name, ...rest] = parts;
   const shift = rest.find((p) => SHIFT.test(foldText(p)));
   const modality = rest.find((p) => MODALITY.test(foldText(p)) && p !== shift);

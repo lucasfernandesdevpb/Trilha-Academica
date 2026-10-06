@@ -36,7 +36,11 @@ export function ChartTooltip({ x, y, containerWidth, title, rows }: ChartTooltip
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
           <li key={row.label} className="flex items-start gap-2">
-            {row.color ? <span className="mt-1.5 flex shrink-0"><SeriesKey color={row.color} kind={row.kind ?? "line"} /></span> : null}
+            {row.color ? (
+              <span className="mt-1.5 flex shrink-0">
+                <SeriesKey color={row.color} kind={row.kind ?? "line"} />
+              </span>
+            ) : null}
             <span className="font-semibold tabular-nums text-text">{row.value}</span>
             <span className="min-w-0 text-text-muted">{row.label}</span>
           </li>

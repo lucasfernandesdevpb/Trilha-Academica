@@ -19,7 +19,9 @@ export function FieldValue<T>({
   if (compact) {
     return (
       <span title={field.reason}>
-        <span aria-hidden className="text-text-muted">—</span>
+        <span aria-hidden className="text-text-muted">
+          —
+        </span>
         <span className="sr-only">não encontrado</span>
       </span>
     );

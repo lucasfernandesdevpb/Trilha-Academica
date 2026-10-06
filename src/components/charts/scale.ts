@@ -20,7 +20,12 @@ export function niceStep(span: number, count: number): number {
 }
 
 /** Marcas de eixo arredondadas cobrindo [min, max]. Também devolve o domínio expandido até as marcas. */
-export function niceTicks(min: number, max: number, count = 5, integer = false): { ticks: number[]; domain: [number, number] } {
+export function niceTicks(
+  min: number,
+  max: number,
+  count = 5,
+  integer = false,
+): { ticks: number[]; domain: [number, number] } {
   if (max < min) [min, max] = [max, min];
   if (max === min) max = min + 1;
   let step = niceStep(max - min, count);

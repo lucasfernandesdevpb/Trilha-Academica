@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { compareTerms, found, isFound, missing, parseTermId, valueOr, DISCIPLINE_STATUSES, DISCIPLINE_STATUS_LABEL } from "@/core/domain";
+import {
+  compareTerms,
+  found,
+  isFound,
+  missing,
+  parseTermId,
+  valueOr,
+  DISCIPLINE_STATUSES,
+  DISCIPLINE_STATUS_LABEL,
+} from "@/core/domain";
 import { AppError, ERROR_CODES, getUserMessage, toAppError, USER_MESSAGES } from "@/core/errors";
 import { logEvent, sanitizeMeta, setLogSink } from "@/core/logging/logger";
 import { formatBytes } from "@/lib/format";

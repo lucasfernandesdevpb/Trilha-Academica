@@ -104,9 +104,7 @@ export function assignCells(line: TextLine, layout: ColumnLayout): RowCells {
     const byDistance = [...layout.columns].sort(
       (a, b) => Math.abs(a.center - center(fragment)) - Math.abs(b.center - center(fragment)),
     );
-    const target = byDistance.find(
-      (col) => VALIDATORS[col.key](fragment.text) && (multi(col.key) || !cells[col.key]),
-    );
+    const target = byDistance.find((col) => VALIDATORS[col.key](fragment.text) && (multi(col.key) || !cells[col.key]));
     if (!target) continue; // fragmento que não cabe em nenhuma coluna é ignorado
     (cells[target.key] ??= []).push(fragment);
   }
@@ -115,5 +113,10 @@ export function assignCells(line: TextLine, layout: ColumnLayout): RowCells {
 
 export const cellText = (cells: RowCells, key: ColumnKey): string | undefined => {
   const fragments = cells[key];
-  return fragments && fragments.length > 0 ? fragments.map((f) => f.text).join(" ").trim() : undefined;
+  return fragments && fragments.length > 0
+    ? fragments
+        .map((f) => f.text)
+        .join(" ")
+        .trim()
+    : undefined;
 };

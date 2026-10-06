@@ -67,7 +67,9 @@ export function slope(values: readonly number[]): number {
 }
 
 const averagesOf = (byTerm: readonly TermPerformance[]) =>
-  byTerm.flatMap((t) => (t.weightedAverage.status === "found" ? [{ term: t.term, value: t.weightedAverage.value }] : []));
+  byTerm.flatMap((t) =>
+    t.weightedAverage.status === "found" ? [{ term: t.term, value: t.weightedAverage.value }] : [],
+  );
 
 /**
  * Tendência das médias ponderadas por período (reta de mínimos quadrados).
@@ -80,7 +82,8 @@ export function gradeTrend(byTerm: readonly TermPerformance[]): Field<Trend> {
   }
   // Classifica pelo MESMO valor exibido (2 casas): evita "em alta: +0,15" com faixa estável de ±0,15.
   const s = round(slope(points.map((p) => p.value)), 2);
-  const direction = s > ANALYSIS_PARAMS.stableSlopeBand ? "up" : s < -ANALYSIS_PARAMS.stableSlopeBand ? "down" : "stable";
+  const direction =
+    s > ANALYSIS_PARAMS.stableSlopeBand ? "up" : s < -ANALYSIS_PARAMS.stableSlopeBand ? "down" : "stable";
   const windowSize = Math.max(1, Math.ceil(points.length / 3));
   const avg = (xs: typeof points) => round(xs.reduce((sum, p) => sum + p.value, 0) / xs.length, 2);
   return found({

@@ -6,7 +6,10 @@ const problems: string[] = [];
 
 test.beforeEach(async ({ page }) => {
   problems.length = 0;
-  page.on("console", (m) => (m.type() === "error" || /Content Security Policy/i.test(m.text())) && problems.push(m.text()));
+  page.on(
+    "console",
+    (m) => (m.type() === "error" || /Content Security Policy/i.test(m.text())) && problems.push(m.text()),
+  );
   page.on("pageerror", (e) => problems.push(e.message));
   await page.goto("/");
   await analyze(page, fixturePdf("sigaa-sintetico.pdf"));
@@ -36,7 +39,9 @@ test("gráficos: teclado, tooltip, tabela equivalente — sem violações de CSP
   const svg = evo.getByRole("img");
   await svg.focus();
   // Foco ativa o último período com nota (2022.1); setas percorrem; anúncio para leitor de tela.
-  await expect(evo.locator("[aria-live]")).toContainText("2022.1: Média do período 8,4; CRA acumulado (estimativa) 6,9");
+  await expect(evo.locator("[aria-live]")).toContainText(
+    "2022.1: Média do período 8,4; CRA acumulado (estimativa) 6,9",
+  );
   await page.keyboard.press("Home");
   await expect(evo.locator("[aria-live]")).toContainText("2021.1: Média do período 6,2");
   // Tooltip visível (posicionado via CSSOM — permitido pela CSP).
@@ -88,6 +93,37 @@ test("recomendações: resumo no Painel abre a aba; nota com a conta; evidência
   expect(problems).toEqual([]);
 });
 
+test("impressão: as 4 abas saem em sequência, sem controles, tema claro e gráficos na largura do papel", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("tab", { name: /Disciplinas/ }).click();
+  await page.getByRole("button", { name: /Reprovada por nota/ }).click();
+  await page.emulateMedia({ media: "print", colorScheme: "dark" });
+
+  const panels = page.getByRole("tabpanel", { includeHidden: true });
+  await expect(panels).toHaveCount(4);
+  for (const panel of await panels.all()) await expect(panel).toBeVisible();
+  for (const hidden of [
+    page.getByRole("banner"),
+    page.getByRole("contentinfo"),
+    page.getByRole("tablist"),
+    page.getByRole("button", { name: "Imprimir ou salvar PDF" }),
+  ])
+    await expect(hidden).toBeHidden();
+  await expect(page.getByText(/Gerado pelo Trilha Acadêmica em .* Não é um documento oficial/)).toBeVisible();
+  // Filtro ativo é avisado no papel.
+  await expect(page.getByText(/Lista filtrada \(1 de 14\): situação “Reprovada por nota”/)).toBeVisible();
+  // Tema claro mesmo com o sistema em modo escuro.
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(255, 255, 255)");
+  // Gráficos redesenhados na largura de papel (texto legível), não encolhidos.
+  for (const id of ["chart-evolution", "chart-outcomes", "chart-distribution"])
+    await expect(page.getByTestId(id).getByRole("img")).toHaveAttribute("width", "660");
+  const pdf = await page.pdf({ format: "A4", printBackground: true });
+  expect(pdf.byteLength).toBeGreaterThan(20_000);
+  expect(problems).toEqual([]);
+});
+
 test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
   const progress = page.getByTestId("indicator-progress");
   for (const hours of ["3.000 h", "480 h", "2.520 h"]) {
@@ -121,7 +157,9 @@ test("tabela/lista: seções, notas em pt-BR, situações e nome quebrado unido"
   const row = rows(page).filter({ hasText: "TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E SISTEMAS" });
   await expect(row).toContainText("9,5");
   await expect(row).toContainText("Aprovada");
-  await expect(rows(page).filter({ hasText: "ÁLGEBRA LINEAR" }).filter({ hasText: "Reprovada por frequência" })).toHaveCount(1);
+  await expect(
+    rows(page).filter({ hasText: "ÁLGEBRA LINEAR" }).filter({ hasText: "Reprovada por frequência" }),
+  ).toHaveCount(1);
   // Pendente: sem período e sem nota, exibidos como "—" (nada inventado).
   const pending = rows(page).filter({ hasText: "ESTÁGIO SUPERVISIONADO" });
   await expect(pending).toContainText("Pendente");
@@ -170,12 +208,17 @@ test("dados ficam só na aba: recarregar apaga; 'Enviar outro histórico' limpa 
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await page.getByRole("navigation", { name: /móvel/ }).getByRole("link", { name: "Minha análise" }).click();
   } else {
-    await page.getByRole("navigation", { name: "Principal", exact: true }).getByRole("link", { name: "Minha análise" }).click();
+    await page
+      .getByRole("navigation", { name: "Principal", exact: true })
+      .getByRole("link", { name: "Minha análise" })
+      .click();
   }
   await expect(page.getByRole("heading", { name: /nenhuma análise/i })).toBeVisible();
 });
 
-test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos gráficos; sem rolagem horizontal", async ({ page }) => {
+test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos gráficos; sem rolagem horizontal", async ({
+  page,
+}) => {
   const axe = async (label: string) => {
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);

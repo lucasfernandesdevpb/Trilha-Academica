@@ -23,7 +23,6 @@ export const ERROR_CODES = [
   "HISTORY_OTHER_SYSTEM",
   "HISTORY_PARSE_FAILED",
   // Pipeline
-  "STAGE_UNAVAILABLE",
   "PROCESSING_ABORTED",
   "UNEXPECTED",
 ] as const;

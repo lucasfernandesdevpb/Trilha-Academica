@@ -14,17 +14,53 @@ const legend = new Map([
 describe("detectHeader", () => {
   it("reconhece o cabeçalho do SIGAA e ordena as colunas", () => {
     const layout = detectHeader(line(SIGAA_HEADER))!;
-    expect(layout.columns.map((c) => c.key)).toEqual(["component", "workload", "type", "term", "classGroup", "grade", "status"]);
+    expect(layout.columns.map((c) => c.key)).toEqual([
+      "component",
+      "workload",
+      "type",
+      "term",
+      "classGroup",
+      "grade",
+      "status",
+    ]);
   });
   it("reconhece layout com colunas em outra ordem e frequência", () => {
     const layout = detectHeader(
-      line([["Ano/Período", 34], ["Componente Curricular", 95], ["Turma", 330], ["Freq %", 370], ["Média", 420], ["Situação", 470]]),
+      line([
+        ["Ano/Período", 34],
+        ["Componente Curricular", 95],
+        ["Turma", 330],
+        ["Freq %", 370],
+        ["Média", 420],
+        ["Situação", 470],
+      ]),
     )!;
-    expect(layout.columns.map((c) => c.key)).toEqual(["term", "component", "classGroup", "attendance", "grade", "status"]);
+    expect(layout.columns.map((c) => c.key)).toEqual([
+      "term",
+      "component",
+      "classGroup",
+      "attendance",
+      "grade",
+      "status",
+    ]);
   });
   it("não confunde linhas comuns com cabeçalho", () => {
-    expect(detectHeader(line([["Situação:", 34], ["ATIVO", 136]]))).toBeNull();
-    expect(detectHeader(line([["Nota", 10], ["Situação", 60]]))).toBeNull(); // sem identificação do componente
+    expect(
+      detectHeader(
+        line([
+          ["Situação:", 34],
+          ["ATIVO", 136],
+        ]),
+      ),
+    ).toBeNull();
+    expect(
+      detectHeader(
+        line([
+          ["Nota", 10],
+          ["Situação", 60],
+        ]),
+      ),
+    ).toBeNull(); // sem identificação do componente
   });
 });
 
@@ -33,17 +69,32 @@ describe("assignCells", () => {
   it("distribui uma linha completa", () => {
     const cells = assignCells(line(sigaaRow("EX1105", "INTRODUÇÃO", "60", "OB", "2022.1", "03", "7.9")), layout);
     expect(cellText(cells, "component")).toBe("EX1105 INTRODUÇÃO");
-    expect([cellText(cells, "workload"), cellText(cells, "type"), cellText(cells, "term")]).toEqual(["60", "OB", "2022.1"]);
-    expect([cellText(cells, "classGroup"), cellText(cells, "grade"), cellText(cells, "status")]).toEqual(["03", "7.9", "APROVADO"]);
+    expect([cellText(cells, "workload"), cellText(cells, "type"), cellText(cells, "term")]).toEqual([
+      "60",
+      "OB",
+      "2022.1",
+    ]);
+    expect([cellText(cells, "classGroup"), cellText(cells, "grade"), cellText(cells, "status")]).toEqual([
+      "03",
+      "7.9",
+      "APROVADO",
+    ]);
   });
   it("realoca pelo conteúdo: 'PENDENTE' centralizado sob a Nota vai para Situação", () => {
-    const cells = assignCells(line(sigaaRow("EX1165", "TCC", "60", "CO", undefined, undefined, undefined, "PENDENTE")), layout);
+    const cells = assignCells(
+      line(sigaaRow("EX1165", "TCC", "60", "CO", undefined, undefined, undefined, "PENDENTE")),
+      layout,
+    );
     expect(cellText(cells, "grade")).toBeUndefined();
     expect(cellText(cells, "status")).toBe("PENDENTE");
   });
   it("aceita '---' nas colunas de período, turma e nota", () => {
     const cells = assignCells(line(sigaaRow("EX1138", "POO", "60", "OB", "---", "---", "---", "EQUIVALÊNCIA")), layout);
-    expect([cellText(cells, "term"), cellText(cells, "classGroup"), cellText(cells, "grade")]).toEqual(["---", "---", "---"]);
+    expect([cellText(cells, "term"), cellText(cells, "classGroup"), cellText(cells, "grade")]).toEqual([
+      "---",
+      "---",
+      "---",
+    ]);
     expect(cellText(cells, "status")).toBe("EQUIVALÊNCIA");
   });
 });
@@ -62,7 +113,13 @@ describe("parseDisciplines", () => {
       sigaaRow("EX1216", "ESTÁGIO SUPERVISIONADO", "300", "OB", undefined, undefined, undefined, "PENDENTE"),
       sigaaRow("EX1300", "TÓPICOS AVANÇADOS EM", "60", "OP", "2024.1", "01", "9,5"),
       [["ENGENHARIA DE SOFTWARE", 90]], // continuação do nome
-      [["Verificar autenticidade em https://sigaa.x.br/documentos. Código: 1", 31], ["Página", 470], ["1", 510], ["de", 525], ["1", 545]],
+      [
+        ["Verificar autenticidade em https://sigaa.x.br/documentos. Código: 1", 31],
+        ["Página", 470],
+        ["1", 510],
+        ["de", 525],
+        ["1", 545],
+      ],
     ],
   ]);
   const result = parseDisciplines(doc, legend);
@@ -91,7 +148,11 @@ describe("parseDisciplines", () => {
   });
   it("códigos com letras e nota 10", () => expect(byCode("ABCD00123").grade).toMatchObject({ value: 10 }));
   it("reprovação por falta mantém a nota e o texto original", () =>
-    expect(byCode("EX1109")).toMatchObject({ status: "failed_attendance", rawStatus: "REP. FALTA", grade: { value: 3.6 } }));
+    expect(byCode("EX1109")).toMatchObject({
+      status: "failed_attendance",
+      rawStatus: "REP. FALTA",
+      grade: { value: 3.6 },
+    }));
   it("título de seção logo após a última linha NÃO é colado ao nome (regressão)", () => {
     expect(byCode("EX1231").name).toMatchObject({ value: "ÉTICA PROFISSIONAL" });
     expect(result.disciplines.some((d) => d.name.status === "found" && /PERÍODO/.test(d.name.value))).toBe(false);
@@ -118,7 +179,13 @@ describe("parseDisciplines", () => {
 
   it("descarta nota fora da escala com aviso, e lista situações desconhecidas", () => {
     const odd = parseDisciplines(
-      docFromCells([[SIGAA_HEADER, sigaaRow("1000001", "X", "60", "OB", "2022.1", "01", "85"), sigaaRow("1000002", "Y", "60", "OB", "2022.1", "01", "7.0", "CANCELADO")]]),
+      docFromCells([
+        [
+          SIGAA_HEADER,
+          sigaaRow("1000001", "X", "60", "OB", "2022.1", "01", "85"),
+          sigaaRow("1000002", "Y", "60", "OB", "2022.1", "01", "7.0", "CANCELADO"),
+        ],
+      ]),
       legend,
     );
     expect(odd.disciplines[0]!.grade).toMatchObject({ status: "missing", reason: "nota fora da escala 0–10" });
@@ -128,7 +195,13 @@ describe("parseDisciplines", () => {
 
   it("linha de um só fragmento longe do nome (ex.: 'TOTALIZAÇÃO' centralizado) não é continuação", () => {
     const r = parseDisciplines(
-      docFromCells([[SIGAA_HEADER, sigaaRow("1000001", "ANÁLISE DE SISTEMAS", "60", "OB", "2022.1", "01", "7.0"), [["TOTALIZAÇÃO", 270]]]]),
+      docFromCells([
+        [
+          SIGAA_HEADER,
+          sigaaRow("1000001", "ANÁLISE DE SISTEMAS", "60", "OB", "2022.1", "01", "7.0"),
+          [["TOTALIZAÇÃO", 270]],
+        ],
+      ]),
       legend,
     );
     expect(r.disciplines[0]!.name).toMatchObject({ value: "ANÁLISE DE SISTEMAS" });
@@ -136,14 +209,28 @@ describe("parseDisciplines", () => {
 
   it("continuação alinhada mas distante (outra linha da página) não é colada", () => {
     const r = parseDisciplines(
-      docFromCells([[SIGAA_HEADER, sigaaRow("1000001", "NOME A", "60", "OB", "2022.1", "01", "7.0"), [], [], [["TEXTO SOLTO", 90]]]]),
+      docFromCells([
+        [SIGAA_HEADER, sigaaRow("1000001", "NOME A", "60", "OB", "2022.1", "01", "7.0"), [], [], [["TEXTO SOLTO", 90]]],
+      ]),
       legend,
     );
     expect(r.disciplines[0]!.name).toMatchObject({ value: "NOME A" });
   });
 
   it("conta linhas com cara de disciplina que não puderam ser lidas", () => {
-    const broken = parseDisciplines(docFromCells([[SIGAA_HEADER, [["1000001", 45, 31], ["NOME", 90], ["60", 368, 9]]]]), legend);
+    const broken = parseDisciplines(
+      docFromCells([
+        [
+          SIGAA_HEADER,
+          [
+            ["1000001", 45, 31],
+            ["NOME", 90],
+            ["60", 368, 9],
+          ],
+        ],
+      ]),
+      legend,
+    );
     expect(broken.disciplines).toHaveLength(0);
     expect(broken.skippedRows).toBe(1);
     expect(broken.warnings[0]).toMatch(/1 linha\(s\)/);
@@ -164,9 +251,30 @@ describe("parseDisciplines", () => {
     const alt = parseDisciplines(
       docFromCells([
         [
-          [["Ano/Período", 34], ["Componente Curricular", 95], ["Turma", 330], ["Freq %", 370], ["Média", 420], ["Situação", 470]],
-          [["2020.1", 34], ["EXA0001 - FUNDAMENTOS", 95], ["01", 330], ["90.0", 370], ["6,5", 420], ["APR", 470]],
-          [["2021.1", 34], ["EXA0004 - ESTATÍSTICA", 95], ["01", 330], ["--", 370], ["--", 420], ["TRANC", 470]],
+          [
+            ["Ano/Período", 34],
+            ["Componente Curricular", 95],
+            ["Turma", 330],
+            ["Freq %", 370],
+            ["Média", 420],
+            ["Situação", 470],
+          ],
+          [
+            ["2020.1", 34],
+            ["EXA0001 - FUNDAMENTOS", 95],
+            ["01", 330],
+            ["90.0", 370],
+            ["6,5", 420],
+            ["APR", 470],
+          ],
+          [
+            ["2021.1", 34],
+            ["EXA0004 - ESTATÍSTICA", 95],
+            ["01", 330],
+            ["--", 370],
+            ["--", 420],
+            ["TRANC", 470],
+          ],
         ],
       ]),
       new Map(),

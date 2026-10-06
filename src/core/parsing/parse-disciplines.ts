@@ -49,7 +49,13 @@ function componentOf(cells: RowCells): { code?: string; name?: string } {
   if (code || name) return { code, name };
   const fragments = cells.component ?? [];
   if (fragments.length >= 2 && COMPONENT_CODE.test(fragments[0]!.text)) {
-    return { code: fragments[0]!.text, name: fragments.slice(1).map((f) => f.text).join(" ") };
+    return {
+      code: fragments[0]!.text,
+      name: fragments
+        .slice(1)
+        .map((f) => f.text)
+        .join(" "),
+    };
   }
   const joined = cellText(cells, "component");
   return joined ? splitComponent(joined) : {};
@@ -148,7 +154,9 @@ export function parseDisciplines(
   }
   const unknownStatuses = new Set(disciplines.filter((d) => d.status === "other").map((d) => d.rawStatus));
   if (unknownStatuses.size > 0) {
-    warnings.push(`Situação(ões) não reconhecida(s), mantida(s) como "outra situação": ${[...unknownStatuses].join(", ")}.`);
+    warnings.push(
+      `Situação(ões) não reconhecida(s), mantida(s) como "outra situação": ${[...unknownStatuses].join(", ")}.`,
+    );
   }
   return { disciplines, tables, skippedRows, warnings };
 }

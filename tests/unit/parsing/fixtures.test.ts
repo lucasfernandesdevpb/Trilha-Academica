@@ -40,14 +40,32 @@ describe("histórico SIGAA sintético (PDF)", async () => {
 
   it("CRA oficial e totalização", () => {
     expect(history.officialIndices.cra).toMatchObject({ value: 7.45 });
-    expect(history.workload).toMatchObject({ required: { value: 3000 }, completed: { value: 480 }, pending: { value: 2520 } });
+    expect(history.workload).toMatchObject({
+      required: { value: 3000 },
+      completed: { value: 480 },
+      pending: { value: 2520 },
+    });
   });
 
   it("todas as 14 disciplinas, com situações, seções e naturezas pela legenda", () => {
     expect(history.stats).toEqual({ rows: 14, skippedRows: 0, tables: 4 });
     const count = (s: string) => history.disciplines.filter((d) => d.status === s).length;
-    expect({ approved: count("approved"), failed_grade: count("failed_grade"), failed_attendance: count("failed_attendance"), locked: count("locked"), exempted: count("exempted"), in_progress: count("in_progress"), pending: count("pending") }).toEqual({
-      approved: 7, failed_grade: 1, failed_attendance: 1, locked: 1, exempted: 1, in_progress: 1, pending: 2,
+    expect({
+      approved: count("approved"),
+      failed_grade: count("failed_grade"),
+      failed_attendance: count("failed_attendance"),
+      locked: count("locked"),
+      exempted: count("exempted"),
+      in_progress: count("in_progress"),
+      pending: count("pending"),
+    }).toEqual({
+      approved: 7,
+      failed_grade: 1,
+      failed_attendance: 1,
+      locked: 1,
+      exempted: 1,
+      in_progress: 1,
+      pending: 2,
     });
     expect(new Set(history.disciplines.map((d) => d.section.status === "found" && d.section.value))).toEqual(
       new Set(["PERÍODO 1", "PERÍODO 2", "PERÍODO 3", "PERÍODO 4"]),
@@ -58,26 +76,47 @@ describe("histórico SIGAA sintético (PDF)", async () => {
 
   it("todos os nomes exatamente como no documento (sem títulos de seção colados)", () => {
     expect(history.disciplines.map((d) => d.name.status === "found" && d.name.value)).toEqual([
-      "INTRODUÇÃO À PROGRAMAÇÃO", "CÁLCULO I", "LÓGICA MATEMÁTICA", "INGLÊS INSTRUMENTAL",
-      "CÁLCULO I", "ESTRUTURA DE DADOS", "ÁLGEBRA LINEAR", "METODOLOGIA CIENTÍFICA",
-      "ÁLGEBRA LINEAR", "BANCO DE DADOS", "REDES DE COMPUTADORES", "TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E SISTEMAS",
-      "TRABALHO DE CONCLUSÃO DE CURSO", "ESTÁGIO SUPERVISIONADO",
+      "INTRODUÇÃO À PROGRAMAÇÃO",
+      "CÁLCULO I",
+      "LÓGICA MATEMÁTICA",
+      "INGLÊS INSTRUMENTAL",
+      "CÁLCULO I",
+      "ESTRUTURA DE DADOS",
+      "ÁLGEBRA LINEAR",
+      "METODOLOGIA CIENTÍFICA",
+      "ÁLGEBRA LINEAR",
+      "BANCO DE DADOS",
+      "REDES DE COMPUTADORES",
+      "TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E SISTEMAS",
+      "TRABALHO DE CONCLUSÃO DE CURSO",
+      "ESTÁGIO SUPERVISIONADO",
     ]);
   });
 
   it("nome quebrado em duas linhas e nota com vírgula", () => {
     const d = history.disciplines.find((x) => x.code.status === "found" && x.code.value === "EX0303")!;
-    expect(d).toMatchObject({ name: { value: "TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E SISTEMAS" }, grade: { value: 9.5 } });
+    expect(d).toMatchObject({
+      name: { value: "TÓPICOS ESPECIAIS EM ENGENHARIA DE SOFTWARE E SISTEMAS" },
+      grade: { value: 9.5 },
+    });
   });
 
-  it("validação cruzada confere (soma das cumpridas = integralizado) — sem avisos", () => expect(history.warnings).toEqual([]));
+  it("validação cruzada confere (soma das cumpridas = integralizado) — sem avisos", () =>
+    expect(history.warnings).toEqual([]));
 });
 
 describe("layout alternativo (siglas, IRA, sem legenda)", async () => {
   const { history } = await parse("sigaa-layout-alternativo.pdf");
   it("lê as disciplinas e marca como ausente o que o documento não traz", () => {
     expect(history.stats.rows).toBe(6);
-    expect(history.disciplines.map((d) => d.status)).toEqual(["approved", "failed_attendance", "approved", "failed_grade", "locked", "in_progress"]);
+    expect(history.disciplines.map((d) => d.status)).toEqual([
+      "approved",
+      "failed_attendance",
+      "approved",
+      "failed_grade",
+      "locked",
+      "in_progress",
+    ]);
     expect(history.disciplines.every((d) => d.workloadHours.status === "missing" && d.nature === "unknown")).toBe(true);
     expect(history.disciplines[0]).toMatchObject({ attendancePercent: { value: 90 }, grade: { value: 6.5 } });
     expect(history.officialIndices.cra.status).toBe("missing"); // só há IRA — não é tratado como CRA
@@ -91,7 +130,9 @@ describe("layout alternativo (siglas, IRA, sem legenda)", async () => {
 describe("falhas", () => {
   it("histórico reconhecido sem tabela de disciplinas → HISTORY_PARSE_FAILED", () => {
     const doc = SIGAA_NO_TABLE_DOC; // linhas inteiras, sem colunas: não há tabela legível
-    expect(() => parseHistory(doc, recognizeHistory(doc))).toThrowError(expect.objectContaining({ code: "HISTORY_PARSE_FAILED" }));
+    expect(() => parseHistory(doc, recognizeHistory(doc))).toThrowError(
+      expect.objectContaining({ code: "HISTORY_PARSE_FAILED" }),
+    );
   });
 });
 
@@ -133,7 +174,9 @@ describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))("histórico real (privado)
         expect(d.term.status).toBe("found");
       }
     }
-    expect(DISCIPLINE_STATUSES.reduce((n, s) => n + history.disciplines.filter((d) => d.status === s).length, 0)).toBe(history.stats.rows);
+    expect(DISCIPLINE_STATUSES.reduce((n, s) => n + history.disciplines.filter((d) => d.status === s).length, 0)).toBe(
+      history.stats.rows,
+    );
   });
 
   it("totalização fecha e a soma das cumpridas bate com o integralizado (zero avisos)", () => {

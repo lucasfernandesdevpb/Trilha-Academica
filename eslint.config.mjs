@@ -13,7 +13,10 @@ const eslintConfig = defineConfig([
         "error",
         {
           patterns: [
-            { group: ["@/*", "!@/core", "!@/core/*"], message: "O core não importa nada de fora dele (use caminhos relativos dentro de src/core)." },
+            {
+              group: ["@/*", "!@/core", "!@/core/*"],
+              message: "O core não importa nada de fora dele (use caminhos relativos dentro de src/core).",
+            },
             { group: ["react", "react-dom", "next", "next/*"], message: "O core é independente de framework." },
           ],
         },

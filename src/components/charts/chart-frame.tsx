@@ -46,7 +46,7 @@ export function ChartFrame({ title, description, legend, table, notes, children,
             type="button"
             onClick={() => setAsTable((v) => !v)}
             aria-pressed={asTable}
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text sm:min-h-9 sm:min-w-0"
+            className="print:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text sm:min-h-9 sm:min-w-0"
           >
             {asTable ? <ChartColumnBig aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
             {/* No celular só o ícone (o nome acessível continua completo) para não espremer o título. */}
@@ -72,7 +72,11 @@ export function ChartFrame({ title, description, legend, table, notes, children,
               <thead>
                 <tr className="border-b border-border text-xs text-text-muted">
                   {table.columns.map((c, i) => (
-                    <th key={c} scope="col" className={cn("px-2 py-2 font-medium first:pl-0", table.numeric?.includes(i) && "text-right")}>
+                    <th
+                      key={c}
+                      scope="col"
+                      className={cn("px-2 py-2 font-medium first:pl-0", table.numeric?.includes(i) && "text-right")}
+                    >
                       {c}
                     </th>
                   ))}
@@ -87,7 +91,10 @@ export function ChartFrame({ title, description, legend, table, notes, children,
                           {cell}
                         </th>
                       ) : (
-                        <td key={i} className={cn("px-2 py-2 tabular-nums text-text", table.numeric?.includes(i) && "text-right")}>
+                        <td
+                          key={i}
+                          className={cn("px-2 py-2 tabular-nums text-text", table.numeric?.includes(i) && "text-right")}
+                        >
                           {cell}
                         </td>
                       ),

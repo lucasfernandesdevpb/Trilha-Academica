@@ -59,7 +59,8 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
   },
   PDF_TIMEOUT: {
     title: "A leitura demorou demais",
-    description: "Não conseguimos ler o PDF a tempo. Tente novamente; se persistir, baixe o histórico de novo no SIGAA.",
+    description:
+      "Não conseguimos ler o PDF a tempo. Tente novamente; se persistir, baixe o histórico de novo no SIGAA.",
   },
   HISTORY_UNRECOGNIZED: {
     title: "Não reconhecemos este documento",
@@ -80,10 +81,6 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
     title: "Não conseguimos ler as disciplinas",
     description:
       "Reconhecemos o histórico do SIGAA, mas não encontramos a tabela de disciplinas. Verifique se o PDF é o histórico completo, sem edições.",
-  },
-  STAGE_UNAVAILABLE: {
-    title: "Etapa ainda não disponível",
-    description: "Esta parte da análise ainda está em desenvolvimento.",
   },
   PROCESSING_ABORTED: {
     title: "Processamento cancelado",

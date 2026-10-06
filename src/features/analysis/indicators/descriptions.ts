@@ -2,8 +2,8 @@ import type { Indicators, PaceStatus, TrendDirection } from "@/core/domain";
 import { formatDecimal, formatSigned, plural } from "@/lib/format";
 
 /**
- * Frases descritivas (factuais, sem julgamento) dos indicadores. Recomendações e
- * avaliações ficam para a Etapa 6. Mantidas fora dos componentes para teste.
+ * Frases descritivas (factuais, sem julgamento) dos indicadores. Avaliações e sugestões
+ * ficam em core/recommendations. Mantidas fora dos componentes para teste.
  */
 
 /** Concorda com "médias" (plural feminino). */

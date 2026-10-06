@@ -14,11 +14,23 @@ const TONE: Record<DisciplineStatus, string> = {
 };
 
 /** Selo de situação. Mostra o rótulo normalizado; o texto original vai no `title`. */
-export function StatusBadge({ status, raw, className }: { status: DisciplineStatus; raw?: string; className?: string }) {
+export function StatusBadge({
+  status,
+  raw,
+  className,
+}: {
+  status: DisciplineStatus;
+  raw?: string;
+  className?: string;
+}) {
   return (
     <span
       title={raw && raw !== DISCIPLINE_STATUS_LABEL[status] ? `No histórico: ${raw}` : undefined}
-      className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-center text-xs font-medium leading-tight", TONE[status], className)}
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-center text-xs font-medium leading-tight",
+        TONE[status],
+        className,
+      )}
     >
       {status === "other" && raw ? raw : DISCIPLINE_STATUS_LABEL[status]}
     </span>

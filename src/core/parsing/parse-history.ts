@@ -5,13 +5,7 @@ import type { RecognitionResult } from "../recognition";
 import { checkConsistency } from "./consistency";
 import { parseNatureLegend } from "./legend";
 import { parseDisciplines } from "./parse-disciplines";
-import {
-  parseCourse,
-  parseEquivalences,
-  parseOfficialIndices,
-  parseStudent,
-  parseWorkload,
-} from "./parse-general";
+import { parseCourse, parseEquivalences, parseOfficialIndices, parseStudent, parseWorkload } from "./parse-general";
 
 /**
  * Converte o texto extraído de um histórico do SIGAA (já reconhecido) em `AcademicHistory`.

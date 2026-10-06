@@ -43,11 +43,22 @@ function topRoundedRect(x: number, y: number, w: number, h: number, r: number): 
  * Colunas (simples ou empilhadas) em SVG. Barras ≤ 24 px com ponta arredondada de 4 px e base
  * reta; 2 px de superfície entre segmentos; grade fina; a coluna inteira é o alvo do hover.
  */
-export function ColumnChart({ categories, series, format, ariaLabel, showTotals = false, totalLabel = "Total", height = 200 }: ColumnChartProps) {
+export function ColumnChart({
+  categories,
+  series,
+  format,
+  ariaLabel,
+  showTotals = false,
+  totalLabel = "Total",
+  height = 200,
+}: ColumnChartProps) {
   const { ref, width } = useElementWidth<HTMLDivElement>();
   const plotW = Math.max(0, width - M.left - M.right);
   const plotH = height;
-  const { centers, band } = useMemo(() => bandCenters(categories.length, [M.left, M.left + plotW]), [categories.length, plotW]);
+  const { centers, band } = useMemo(
+    () => bandCenters(categories.length, [M.left, M.left + plotW]),
+    [categories.length, plotW],
+  );
   const nav = useChartNavigation(categories.length, centers);
 
   const totals = categories.map((_, i) => series.reduce((s, ser) => s + (ser.values[i] ?? 0), 0));
@@ -62,7 +73,12 @@ export function ColumnChart({ categories, series, format, ariaLabel, showTotals 
     active === null
       ? []
       : [
-          ...series.map((s) => ({ label: s.label, value: format(s.values[active] ?? 0), color: s.color, kind: "rect" as const })),
+          ...series.map((s) => ({
+            label: s.label,
+            value: format(s.values[active] ?? 0),
+            color: s.color,
+            kind: "rect" as const,
+          })),
           ...(stacked ? [{ label: totalLabel, value: format(totals[active] ?? 0) }] : []),
         ];
 
@@ -72,16 +88,30 @@ export function ColumnChart({ categories, series, format, ariaLabel, showTotals 
         <svg
           width={width}
           height={M.top + plotH + M.bottom}
+          viewBox={`0 0 ${width} ${M.top + plotH + M.bottom}`}
           role="img"
           aria-label={ariaLabel}
           tabIndex={0}
-          className="block touch-pan-y rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="block touch-pan-y rounded-lg outline-none print:h-auto print:w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           {...nav.handlers}
         >
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-border-strong" : "stroke-border"} strokeWidth={1} />
-              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-text-muted text-[11px] tabular-nums">
+              <line
+                x1={M.left}
+                x2={M.left + plotW}
+                y1={y(t)}
+                y2={y(t)}
+                className={t === 0 ? "stroke-border-strong" : "stroke-border"}
+                strokeWidth={1}
+              />
+              <text
+                x={M.left - 8}
+                y={y(t)}
+                dy="0.32em"
+                textAnchor="end"
+                className="fill-text-muted text-[11px] tabular-nums"
+              >
                 {format(t)}
               </text>
             </g>
@@ -102,18 +132,39 @@ export function ColumnChart({ categories, series, format, ariaLabel, showTotals 
                   base = segY;
                   const isTop = visibleSegments.at(-1)?.id === s.id;
                   return isTop ? (
-                    <path key={s.id} d={topRoundedRect(x, segY, barW, segH, RADIUS)} className={SERIES_CLASSES[s.color].fill} />
+                    <path
+                      key={s.id}
+                      d={topRoundedRect(x, segY, barW, segH, RADIUS)}
+                      className={SERIES_CLASSES[s.color].fill}
+                    />
                   ) : (
-                    <rect key={s.id} x={x} y={segY} width={barW} height={segH} className={SERIES_CLASSES[s.color].fill} />
+                    <rect
+                      key={s.id}
+                      x={x}
+                      y={segY}
+                      width={barW}
+                      height={segH}
+                      className={SERIES_CLASSES[s.color].fill}
+                    />
                   );
                 })}
                 {showTotals && !stacked && (totals[i] ?? 0) > 0 ? (
-                  <text x={centers[i]} y={base - 5} textAnchor="middle" className="fill-text-muted text-[11px] tabular-nums">
+                  <text
+                    x={centers[i]}
+                    y={base - 5}
+                    textAnchor="middle"
+                    className="fill-text-muted text-[11px] tabular-nums"
+                  >
                     {format(totals[i]!)}
                   </text>
                 ) : null}
                 {i % stride === 0 || i === categories.length - 1 ? (
-                  <text x={centers[i]} y={M.top + plotH + 18} textAnchor="middle" className="fill-text-muted text-[11px] tabular-nums">
+                  <text
+                    x={centers[i]}
+                    y={M.top + plotH + 18}
+                    textAnchor="middle"
+                    className="fill-text-muted text-[11px] tabular-nums"
+                  >
                     {c}
                   </text>
                 ) : null}
@@ -125,7 +176,13 @@ export function ColumnChart({ categories, series, format, ariaLabel, showTotals 
         <svg width="100%" height={M.top + plotH + M.bottom} aria-hidden className="block" />
       )}
       {active !== null ? (
-        <ChartTooltip x={centers[active]!} y={M.top + 8} containerWidth={width} title={categories[active]!} rows={tooltipRows} />
+        <ChartTooltip
+          x={centers[active]!}
+          y={M.top + 8}
+          containerWidth={width}
+          title={categories[active]!}
+          rows={tooltipRows}
+        />
       ) : null}
       <p aria-live="polite" className="sr-only">
         {active !== null ? `${categories[active]}: ${tooltipRows.map((r) => `${r.label} ${r.value}`).join("; ")}` : ""}

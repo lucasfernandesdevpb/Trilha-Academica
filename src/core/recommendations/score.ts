@@ -1,4 +1,12 @@
-import { found, missing, type Field, type Indicators, type PerformanceScore, type ScoreBand, type ScoreCategory } from "../domain";
+import {
+  found,
+  missing,
+  type Field,
+  type Indicators,
+  type PerformanceScore,
+  type ScoreBand,
+  type ScoreCategory,
+} from "../domain";
 import { SCORE_BANDS, SCORE_PARAMS, SCORE_WEIGHTS } from "./constants";
 import { clamp, dec, pct, round, signed } from "./text";
 
@@ -17,7 +25,11 @@ const ok = (raw: number, explanation: string, usesEstimate = false): Draft => ({
   explanation,
   usesEstimate,
 });
-const unavailable = (reason: string, explanation: string): Draft => ({ score: missing(reason), explanation, usesEstimate: false });
+const unavailable = (reason: string, explanation: string): Draft => ({
+  score: missing(reason),
+  explanation,
+  usesEstimate: false,
+});
 
 /** Desempenho nas notas = CRA (oficial ou estimado); sem CRA, a média ponderada; sem ela, a média simples. */
 export function performanceCategory(i: Indicators): Draft {
@@ -31,9 +43,15 @@ export function performanceCategory(i: Indicators): Draft {
     );
   }
   if (i.weightedAverage.status === "found")
-    return ok(i.weightedAverage.value.value, `O histórico não informa o CRA; usamos a média ponderada das notas finais (${dec(i.weightedAverage.value.value, 2)}).`);
+    return ok(
+      i.weightedAverage.value.value,
+      `O histórico não informa o CRA; usamos a média ponderada das notas finais (${dec(i.weightedAverage.value.value, 2)}).`,
+    );
   if (i.averageGrade.status === "found")
-    return ok(i.averageGrade.value.value, `Sem CRA nem carga horária; usamos a média simples das notas finais (${dec(i.averageGrade.value.value, 2)}).`);
+    return ok(
+      i.averageGrade.value.value,
+      `Sem CRA nem carga horária; usamos a média simples das notas finais (${dec(i.averageGrade.value.value, 2)}).`,
+    );
   return unavailable("nenhuma nota final no histórico", "Baseada no CRA ou, sem ele, na média das notas finais.");
 }
 
@@ -51,7 +69,10 @@ export function evolutionCategory(i: Indicators): Draft {
   const rule = `Parte de ${base} (médias estáveis) e soma ${dec(k / 10, 1)} por décimo de ponto que a média sobe (ou tira, se cai) a cada período`;
   if (i.trend.status !== "found") return unavailable(i.trend.reason ?? "tendência indisponível", `${rule}.`);
   const slope = i.trend.value.slopePerTerm;
-  return ok(base + k * slope, `${rule}: inclinação de ${signed(slope)} ponto por período em ${i.trend.value.termsConsidered} períodos (limitada a 0–10).`);
+  return ok(
+    base + k * slope,
+    `${rule}: inclinação de ${signed(slope)} ponto por período em ${i.trend.value.termsConsidered} períodos (limitada a 0–10).`,
+  );
 }
 
 /** Desvio-padrão populacional. */
@@ -76,16 +97,24 @@ export function regularityCategory(i: Indicators): Draft {
  */
 export function progressCategory(i: Indicators): Draft {
   const rule = `10 até o prazo mínimo, ${SCORE_PARAMS.progressAtMax} no prazo máximo, menos depois dele`;
-  if (i.pace.status !== "found") return unavailable(i.pace.reason ?? "ritmo indisponível", `Conclusão projetada mantendo o ritmo atual: ${rule}.`);
+  if (i.pace.status !== "found")
+    return unavailable(i.pace.reason ?? "ritmo indisponível", `Conclusão projetada mantendo o ritmo atual: ${rule}.`);
   const p = i.pace.value.value;
   if (p.projectedRemainingPeriods === 0) return ok(10, "A carga horária exigida já está integralizada.", true);
   if (p.minPeriods === undefined || p.maxPeriods === undefined)
-    return unavailable("o histórico não informa os prazos mínimo e máximo do curso", `Conclusão projetada mantendo o ritmo atual: ${rule}.`);
+    return unavailable(
+      "o histórico não informa os prazos mínimo e máximo do curso",
+      `Conclusão projetada mantendo o ritmo atual: ${rule}.`,
+    );
   const { minPeriods: min, maxPeriods: max, projectedFinalPeriod: at } = p;
   const span = Math.max(1, max - min);
   const atMax = SCORE_PARAMS.progressAtMax;
   const raw = at <= min ? 10 : 10 - ((10 - atMax) * (at - min)) / span;
-  return ok(raw, `Conclusão projetada no ${at}º período (mínimo ${min}, máximo ${max}), mantendo ${p.hoursPerPeriod} h por período: ${rule}. É uma estimativa.`, true);
+  return ok(
+    raw,
+    `Conclusão projetada no ${at}º período (mínimo ${min}, máximo ${max}), mantendo ${p.hoursPerPeriod} h por período: ${rule}. É uma estimativa.`,
+    true,
+  );
 }
 
 const LABELS: Record<ScoreCategory["id"], string> = {
@@ -122,10 +151,15 @@ export function computeScore(i: Indicators): PerformanceScore {
     return { overall: missing("sem notas finais no histórico não há como avaliar o desempenho"), categories };
   if (available.length < SCORE_PARAMS.minCategoriesForOverall)
     return {
-      overall: missing(`só ${available.length} de 5 categorias puderam ser calculadas (mínimo ${SCORE_PARAMS.minCategoriesForOverall})`),
+      overall: missing(
+        `só ${available.length} de 5 categorias puderam ser calculadas (mínimo ${SCORE_PARAMS.minCategoriesForOverall})`,
+      ),
       categories,
     };
   const weightSum = available.reduce((s, c) => s + c.weight, 0);
-  const value = round(available.reduce((s, c) => s + c.weight * (c.score.status === "found" ? c.score.value : 0), 0) / weightSum, 1);
+  const value = round(
+    available.reduce((s, c) => s + c.weight * (c.score.status === "found" ? c.score.value : 0), 0) / weightSum,
+    1,
+  );
   return { overall: found({ value, band: scoreBand(value), coverage: round(weightSum, 2) }), categories };
 }

@@ -33,7 +33,12 @@ export function ProcessingSteps({ stages }: { stages: StageStatusMap }) {
           >
             <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", ui.className)} />
             <div className="min-w-0 flex-1">
-              <p className={cn("text-sm font-medium", status === "pending" || status === "unavailable" ? "text-text-muted" : "text-text")}>
+              <p
+                className={cn(
+                  "text-sm font-medium",
+                  status === "pending" || status === "unavailable" ? "text-text-muted" : "text-text",
+                )}
+              >
                 {stage.label}
               </p>
               <p className="text-xs text-text-muted">{stage.description}</p>
@@ -44,7 +49,8 @@ export function ProcessingSteps({ stages }: { stages: StageStatusMap }) {
                 status === "done" && "bg-success-soft text-success",
                 status === "error" && "bg-surface text-danger",
                 status === "running" && "bg-surface text-primary",
-                (status === "pending" || status === "skipped" || status === "unavailable") && "bg-surface-muted text-text-muted",
+                (status === "pending" || status === "skipped" || status === "unavailable") &&
+                  "bg-surface-muted text-text-muted",
               )}
             >
               {ui.label}

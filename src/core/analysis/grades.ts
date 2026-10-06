@@ -8,7 +8,11 @@ export const FINAL_STATUSES: ReadonlySet<DisciplineStatus> = new Set([
   "failed_both",
 ]);
 
-export const FAILED_STATUSES: ReadonlySet<DisciplineStatus> = new Set(["failed_grade", "failed_attendance", "failed_both"]);
+export const FAILED_STATUSES: ReadonlySet<DisciplineStatus> = new Set([
+  "failed_grade",
+  "failed_attendance",
+  "failed_both",
+]);
 
 export interface GradedEntry {
   readonly discipline: Discipline;
@@ -21,7 +25,13 @@ export interface GradedEntry {
 export function gradedAttempts(disciplines: readonly Discipline[]): GradedEntry[] {
   return disciplines.flatMap((d) =>
     FINAL_STATUSES.has(d.status) && d.grade.status === "found"
-      ? [{ discipline: d, grade: d.grade.value, hours: d.workloadHours.status === "found" ? d.workloadHours.value : null }]
+      ? [
+          {
+            discipline: d,
+            grade: d.grade.value,
+            hours: d.workloadHours.status === "found" ? d.workloadHours.value : null,
+          },
+        ]
       : [],
   );
 }

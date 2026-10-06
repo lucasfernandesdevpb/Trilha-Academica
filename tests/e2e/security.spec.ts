@@ -16,7 +16,10 @@ test("CSP com nonce único por requisição e sem 'unsafe-inline' em scripts", a
 
 test("nenhuma violação de CSP ou erro de console em nenhuma página", async ({ page }) => {
   const problems: string[] = [];
-  page.on("console", (m) => (m.type() === "error" || /Content Security Policy/i.test(m.text())) && problems.push(m.text()));
+  page.on(
+    "console",
+    (m) => (m.type() === "error" || /Content Security Policy/i.test(m.text())) && problems.push(m.text()),
+  );
   page.on("pageerror", (e) => problems.push(e.message));
   for (const path of ["/", "/analise", "/privacidade"]) {
     await page.goto(path);
@@ -60,9 +63,7 @@ test("página não carrega recursos de terceiros (ex.: fontes do Google)", async
 
 test("nada é gravado em armazenamento do navegador após o upload", async ({ page }) => {
   await page.goto("/");
-  await page
-    .getByLabel(/selecionar histórico/i)
-    .setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
+  await page.getByLabel(/selecionar histórico/i).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await page.getByRole("button", { name: /analisar histórico/i }).click();
   await expectReview(page);
   const storage = await page.evaluate(() => ({

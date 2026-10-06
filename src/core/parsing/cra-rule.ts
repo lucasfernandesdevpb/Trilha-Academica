@@ -19,12 +19,17 @@ const RULE_TERMS: readonly (readonly [RegExp, readonly DisciplineStatus[]])[] = 
 export function parseCraRule(doc: ExtractedDocument): Field<CraRule> {
   const text = documentText(doc);
   const folded = foldText(text).replace(/\s+/g, " ");
-  const statusList = /(?:serao|sao) considerad[oa]s .*?com (?:estado|situacao|situacoes|estados) ([a-z ,]+?)\./.exec(folded)?.[1];
+  const statusList = /(?:serao|sao) considerad[oa]s .*?com (?:estado|situacao|situacoes|estados) ([a-z ,]+?)\./.exec(
+    folded,
+  )?.[1];
   if (!statusList) return missing("regra do CRA não descrita no documento");
 
   const statuses = new Set<DisciplineStatus>();
   const unknownTerms: string[] = [];
-  for (const term of statusList.split(/,| e /).map((t) => t.trim()).filter(Boolean)) {
+  for (const term of statusList
+    .split(/,| e /)
+    .map((t) => t.trim())
+    .filter(Boolean)) {
     const match = RULE_TERMS.find(([pattern]) => pattern.test(term));
     if (match) match[1].forEach((s) => statuses.add(s));
     else unknownTerms.push(term);

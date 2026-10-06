@@ -67,7 +67,10 @@ describe("<HistoryReview>", () => {
   });
 
   it("CRA oficial com as casas decimais como impresso (não arredonda o oficial)", () => {
-    renderReview({ ...base, officialIndices: { cra: { status: "found", value: 7.4521, raw: "7.4521" }, others: {}, craRule: missing() } });
+    renderReview({
+      ...base,
+      officialIndices: { cra: { status: "found", value: 7.4521, raw: "7.4521" }, others: {}, craRule: missing() },
+    });
     const tile = screen.getByTestId("indicator-cra");
     expect(tile).toHaveTextContent("7,4521");
     expect(tile).toHaveTextContent("Oficial");
@@ -84,7 +87,10 @@ describe("<HistoryReview>", () => {
   });
 
   it("CRA oficial ≠ recálculo: avisa que o acumulado por período é aproximado", () => {
-    renderReview({ ...base, officialIndices: { cra: { status: "found", value: 7.5, raw: "7.50" }, others: {}, craRule: missing() } });
+    renderReview({
+      ...base,
+      officialIndices: { cra: { status: "found", value: 7.5, raw: "7.50" }, others: {}, craRule: missing() },
+    });
     expect(screen.getByTestId("indicator-cra")).toHaveTextContent(/chegamos a 6,00, e não a 7,50/);
   });
 
@@ -96,7 +102,10 @@ describe("<HistoryReview>", () => {
   });
 
   it("avisos da leitura aparecem quando existem", () => {
-    renderReview({ ...base, warnings: ["1 linha(s) da tabela de disciplinas não puderam ser lidas e foram ignoradas."] });
+    renderReview({
+      ...base,
+      warnings: ["1 linha(s) da tabela de disciplinas não puderam ser lidas e foram ignoradas."],
+    });
     expect(screen.getByText("Pontos para conferir na leitura")).toBeInTheDocument();
     expect(screen.getByText(/1 linha\(s\)/)).toBeInTheDocument();
   });
@@ -121,6 +130,15 @@ describe("<HistoryReview>", () => {
     expect(screen.getAllByTestId("discipline-row")).toHaveLength(2); // 1 na lista (celular) + 1 na tabela
     await user.type(screen.getByLabelText("Buscar disciplina por nome ou código"), "zzz");
     expect(screen.getByText("Nenhuma disciplina corresponde ao filtro.")).toBeInTheDocument();
+  });
+
+  it("'Imprimir ou salvar PDF' chama a impressão do navegador; cabeçalho de impressão avisa que não é oficial", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    renderReview();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Imprimir ou salvar PDF" }));
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Não é um documento oficial/)).toHaveClass("hidden", "print:block");
+    print.mockRestore();
   });
 
   it("'Enviar outro histórico' limpa e volta ao início", async () => {

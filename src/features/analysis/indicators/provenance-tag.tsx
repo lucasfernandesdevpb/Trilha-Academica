@@ -19,7 +19,10 @@ const UI: Record<Provenance, { label: string; className: string; title: string }
 export function ProvenanceTag({ provenance, className }: { provenance: Provenance; className?: string }) {
   const ui = UI[provenance];
   return (
-    <span title={ui.title} className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", ui.className, className)}>
+    <span
+      title={ui.title}
+      className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", ui.className, className)}
+    >
       {ui.label}
     </span>
   );

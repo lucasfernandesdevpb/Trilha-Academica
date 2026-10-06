@@ -126,7 +126,13 @@ test("alvos de toque têm pelo menos 24px (WCAG 2.5.8)", async ({ page, isMobile
         const style = getComputedStyle(el);
         // Exceção da WCAG 2.5.8: links inline dentro de uma frase.
         const inlineInText = el.tagName === "A" && style.display === "inline";
-        return !inlineInText && r.width > 0 && style.visibility !== "hidden" && !el.classList.contains("sr-only") && (r.height < 24 || r.width < 24);
+        return (
+          !inlineInText &&
+          r.width > 0 &&
+          style.visibility !== "hidden" &&
+          !el.classList.contains("sr-only") &&
+          (r.height < 24 || r.width < 24)
+        );
       })
       .map((el) => el.textContent?.trim() || el.outerHTML.slice(0, 60)),
   );

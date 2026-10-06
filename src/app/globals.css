@@ -32,7 +32,8 @@
   --series-3: #1baf7a;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Só na TELA: a impressão usa sempre os tokens claros (papel branco, tinta escura). */
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #0c111c;
     --surface: #131a28;
@@ -120,5 +121,45 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Impressão / "Salvar como PDF" da análise: todas as abas impressas em sequência, sem controles
+ * (menu, abas, filtros, botões), em tema claro e com as cores dos gráficos preservadas.
+ */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html {
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff;
+    font-size: 12px;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  [role="tabpanel"] + [role="tabpanel"] {
+    break-before: page;
+  }
+  .shadow-card {
+    box-shadow: none !important;
+  }
+}
+
+/*
+ * Abas ocultas aparecem na impressão. Fica em @layer base de propósito: o preflight do Tailwind esconde
+ * [hidden] com !important dentro dessa camada, e um !important em camada vence um !important fora dela.
+ * Na mesma camada, a especificidade maior desta regra decide.
+ */
+@layer base {
+  @media print {
+    [role="tabpanel"][hidden] {
+      display: block !important;
+    }
   }
 }

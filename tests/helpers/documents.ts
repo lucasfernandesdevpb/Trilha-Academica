@@ -6,7 +6,9 @@ export function docFrom(pages: string[][], creator?: string): ExtractedDocument 
     number: i + 1,
     width: 595,
     height: 842,
-    lines: buildLines(lines.map((t, j): TextFragment => ({ text: t, x: 30, y: 800 - j * 12, width: t.length * 4, height: 8 }))),
+    lines: buildLines(
+      lines.map((t, j): TextFragment => ({ text: t, x: 30, y: 800 - j * 12, width: t.length * 4, height: 8 })),
+    ),
   }));
   return { pageCount: pages.length, pages: built, info: { creator }, visibleChars: 1000 };
 }
@@ -22,9 +24,13 @@ export function docFromCells(pages: (readonly CellSpec[])[][], creator?: string)
     height: 842,
     lines: buildLines(
       lines.flatMap((cells, j) =>
-        cells.map(
-          ([text, x, width]): TextFragment => ({ text, x, y: 800 - j * 11, width: width ?? text.length * 4.4, height: 8 }),
-        ),
+        cells.map(([text, x, width]): TextFragment => ({
+          text,
+          x,
+          y: 800 - j * 11,
+          width: width ?? text.length * 4.4,
+          height: 8,
+        })),
       ),
     ),
   }));
@@ -66,15 +72,27 @@ export function sigaaRow(
   return cells;
 }
 
-const FOOTER: CellSpec[] = [["Verificar autenticidade em https://sigaa.ufex.edu.br. Código de verificação: 0", 31], ["Página 1 de 1", 470]];
+const FOOTER: CellSpec[] = [
+  ["Verificar autenticidade em https://sigaa.ufex.edu.br. Código de verificação: 0", 31],
+  ["Página 1 de 1", 470],
+];
 
 /** Histórico SIGAA mínimo (fictício) que passa no reconhecimento E na leitura das disciplinas. */
 export const SIGAA_MINIMAL_DOC = docFromCells([
   [
     [["UFEX - Universidade Federal de Exemplo", 210]],
-    [["Histórico Escolar", 255], ["Emitido em 01/03/2026 às 10:00h", 448]],
-    [["Matrícula:", 34, 35], ["1", 136]],
-    [["CRA:", 379, 19], ["7.0", 464]],
+    [
+      ["Histórico Escolar", 255],
+      ["Emitido em 01/03/2026 às 10:00h", 448],
+    ],
+    [
+      ["Matrícula:", 34, 35],
+      ["1", 136],
+    ],
+    [
+      ["CRA:", 379, 19],
+      ["7.0", 464],
+    ],
     [["PERÍODO 1", 272]],
     SIGAA_HEADER,
     sigaaRow("X0001", "DISCIPLINA A", "60", "OB", "2020.1", "01", "8.0"),
