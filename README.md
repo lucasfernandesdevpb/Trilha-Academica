@@ -7,7 +7,7 @@ recomendações — com o arquivo processado **no seu navegador**, sem envio a s
 
 ## Requisitos
 
-- Node.js 20.9+ (recomendado 22 LTS)
+- Node.js 22.13+ (exigência do pdf.js 6)
 
 ## Como rodar
 
@@ -23,6 +23,9 @@ npm run verify       # typecheck + lint + testes + build + E2E
 ```
 
 Para os testes E2E na primeira vez: `npx playwright install chromium`.
+
+Para testar com o seu próprio histórico sem versioná-lo, copie o PDF para
+`tests/fixtures/private/historico-real.pdf` (a pasta é ignorada pelo Git).
 
 ## Documentação
 

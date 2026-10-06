@@ -6,6 +6,7 @@ import { AnalysisSessionProvider } from "@/features/session/analysis-session";
 import { UploadPanel } from "@/features/upload";
 import { createLocalHistoryProcessor, type HistoryProcessor } from "@/services/processing";
 import { buildMinimalPdf, NOT_A_PDF_CONTENT } from "../../fixtures/files";
+import { fakeExtractor, SIGAA_MINIMAL_DOC } from "../../helpers/documents";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/" }));
@@ -13,7 +14,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: ()
 const pdf = (content = buildMinimalPdf(), name = "historico.pdf", type = "application/pdf") =>
   new File([content], name, { type });
 
-function setup(processor: HistoryProcessor = createLocalHistoryProcessor()) {
+const okProcessor = () => createLocalHistoryProcessor({ extractor: fakeExtractor(SIGAA_MINIMAL_DOC) });
+
+function setup(processor: HistoryProcessor = okProcessor()) {
   const user = userEvent.setup({ applyAccept: false });
   render(
     <AnalysisSessionProvider>
@@ -33,17 +36,23 @@ describe("UploadPanel", () => {
     expect(screen.getByText(/somente pdf · até 10 mb/i)).toBeInTheDocument();
   });
 
-  it("fluxo feliz: seleciona, analisa e informa que a análise completa ainda não está disponível", async () => {
+  it("fluxo feliz: seleciona, analisa e mostra o resumo do reconhecimento (sem dados pessoais)", async () => {
     const { user, input } = setup();
     await user.upload(input(), pdf());
     expect(screen.getByTestId("selected-file-name")).toHaveTextContent("historico.pdf");
     const analyze = screen.getByRole("button", { name: /analisar histórico/i });
     expect(analyze).toHaveFocus();
     await user.click(analyze);
-    expect(await screen.findByText(/arquivo recebido e validado/i)).toBeInTheDocument();
-    const upload = screen.getByText("Arquivo recebido").closest("li")!;
-    expect(upload).toHaveAttribute("data-status", "done");
-    expect(screen.getByText("Extração do texto").closest("li")).toHaveAttribute("data-status", "unavailable");
+    expect(await screen.findByText("Histórico do SIGAA reconhecido")).toBeInTheDocument();
+    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico"]) {
+      expect(screen.getByText(stage).closest("li")).toHaveAttribute("data-status", "done");
+    }
+    expect(screen.getByText("Leitura dos dados acadêmicos").closest("li")).toHaveAttribute("data-status", "unavailable");
+    const summary = screen.getByTestId("recognition-summary");
+    expect(summary).toHaveTextContent("UFEX - Universidade Federal de Exemplo");
+    expect(summary).toHaveTextContent("1 de 1 — completo");
+    expect(summary).toHaveTextContent("01/03/2026");
+    expect(summary).toHaveTextContent(/Alta \(\d+%\)/);
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -91,7 +100,7 @@ describe("UploadPanel", () => {
   });
 
   it("permite cancelar durante o processamento e volta ao arquivo selecionado", async () => {
-    const slow = createLocalHistoryProcessor({ minStageDurationMs: 5_000 });
+    const slow = createLocalHistoryProcessor({ extractor: fakeExtractor(SIGAA_MINIMAL_DOC), minStageDurationMs: 5_000 });
     const { user, input } = setup(slow);
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
@@ -129,5 +138,32 @@ describe("UploadPanel", () => {
     button.click();
     expect(await screen.findByText(/arquivo recebido e validado/i)).toBeInTheDocument();
     expect(calls).toBe(1);
+  });
+
+  it("mostra erro claro quando a extração falha (ex.: PDF protegido)", async () => {
+    const { AppError } = await import("@/core/errors");
+    const { user, input } = setup(createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_ENCRYPTED")) }));
+    await user.upload(input(), pdf());
+    await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("O PDF está protegido por senha");
+    expect(screen.getByText("Extração do texto").closest("li")).toHaveAttribute("data-status", "error");
+    expect(screen.getByText("Validação do histórico").closest("li")).toHaveAttribute("data-status", "skipped");
+  });
+
+  it("oferece 'Tentar novamente' quando a leitura excede o tempo", async () => {
+    const { AppError } = await import("@/core/errors");
+    const { user, input } = setup(createLocalHistoryProcessor({ extractor: fakeExtractor(new AppError("PDF_TIMEOUT")) }));
+    await user.upload(input(), pdf());
+    await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
+    expect(await screen.findByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
+  });
+
+  it("pré-carrega o leitor de PDF ao selecionar o arquivo", async () => {
+    let warmed = 0;
+    const { user, input } = setup(
+      createLocalHistoryProcessor({ extractor: fakeExtractor(SIGAA_MINIMAL_DOC), warmUp: () => (warmed += 1) }),
+    );
+    await user.upload(input(), pdf());
+    expect(warmed).toBe(1);
   });
 });

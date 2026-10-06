@@ -13,10 +13,13 @@ A cada etapa roda-se o **conjunto completo** (testes novos + todos os anteriores
 ```bash
 npm run typecheck   # TypeScript strict
 npm run lint        # ESLint (config Next)
-npm test            # Vitest: unidade + componentes
+npm test            # Vitest: unidade + componentes (+ pdf.js real em Node)
+npm run test:coverage
+npm run audit:prod  # vulnerabilidades em dependências de produção
+npm run fixtures    # regenera os PDFs fictícios de teste
 npm run build       # build de produção
 npm run test:e2e    # Playwright: desktop + celular (Pixel 7), axe, larguras 320→1920
-npm run verify      # tudo acima, em sequência
+npm run verify      # typecheck + lint + test + audit:prod + build + E2E
 ```
 
 ## Camadas de teste
@@ -30,6 +33,13 @@ npm run verify      # tudo acima, em sequência
 | Responsividade | Playwright | sem rolagem horizontal em 320/375/414/768/1024/1280/1920 px; alvos de toque ≥ 24 px |
 | Segurança/privacidade | Playwright | cabeçalhos, nenhum POST, nenhum recurso de terceiros, nada em storage/cookies |
 | Visual | capturas de tela revisadas manualmente | hierarquia, quebras de linha, estados, tema escuro |
+| Extração/reconhecimento | Vitest (Node) + Playwright | pdf.js real com 10 PDFs fictícios; histórico real privado quando presente |
+
+## Fixtures
+
+- `tests/fixtures/pdf/`: PDFs **fictícios** versionados, gerados por `scripts/generate-fixtures.mjs`.
+- `tests/fixtures/private/historico-real.pdf`: histórico **real**, **nunca versionado** (`.gitignore`). Os testes
+  `tests/unit/private/*` e o E2E "histórico REAL" rodam só se o arquivo existir. As asserções não contêm dados pessoais.
 
 ## Critério objetivo de nota (0–10) por funcionalidade
 

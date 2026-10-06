@@ -1,3 +1,4 @@
+import { EXTRACTION_LIMITS } from "../extraction/limits";
 import { UPLOAD_LIMITS } from "../upload/constants";
 import type { ErrorCode } from "./app-error";
 
@@ -52,6 +53,14 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
     description:
       "Parece ser uma imagem digitalizada. Envie o histórico original gerado pelo SIGAA (não uma foto ou digitalização).",
   },
+  PDF_TOO_MANY_PAGES: {
+    title: "O PDF tem páginas demais",
+    description: `Um histórico do SIGAA costuma ter poucas páginas (aceitamos até ${EXTRACTION_LIMITS.maxPages}). Verifique se você enviou o arquivo certo.`,
+  },
+  PDF_TIMEOUT: {
+    title: "A leitura demorou demais",
+    description: "Não conseguimos ler o PDF a tempo. Tente novamente; se persistir, baixe o histórico de novo no SIGAA.",
+  },
   HISTORY_UNRECOGNIZED: {
     title: "Não reconhecemos este documento",
     description:
@@ -59,7 +68,13 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
   },
   HISTORY_INCOMPLETE: {
     title: "Histórico incompleto",
-    description: "Encontramos apenas parte das informações. Verifique se o PDF contém todas as páginas do histórico.",
+    description:
+      "O documento indica mais páginas do que as presentes no arquivo. Envie o PDF completo, exatamente como emitido pelo SIGAA.",
+  },
+  HISTORY_OTHER_SYSTEM: {
+    title: "Histórico de outro sistema acadêmico",
+    description:
+      "Este arquivo parece ser um histórico acadêmico, mas não foi emitido pelo SIGAA. No momento, analisamos apenas históricos do SIGAA.",
   },
   STAGE_UNAVAILABLE: {
     title: "Etapa ainda não disponível",

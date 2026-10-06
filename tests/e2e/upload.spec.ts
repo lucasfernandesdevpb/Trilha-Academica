@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildMinimalPdf, NOT_A_PDF_CONTENT } from "../fixtures/files";
+import { fixturePdf, RECOGNIZED } from "./helpers";
 
 const fileInput = (page: Page) => page.getByLabel(/selecionar histórico/i);
 const pdfPayload = (buffer = Buffer.from(buildMinimalPdf()), name = "historico.pdf", mimeType = "application/pdf") => ({
@@ -12,21 +13,23 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("fluxo completo da Etapa 1: seleção → processamento → validação", async ({ page }) => {
+test("fluxo completo: seleção → processamento → histórico reconhecido", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {
     if (r.method() !== "GET") requests.push(`${r.method()} ${r.url()}`);
   });
 
-  await fileInput(page).setInputFiles(pdfPayload());
-  await expect(page.getByTestId("selected-file-name")).toHaveText("historico.pdf");
+  await fileInput(page).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
+  await expect(page.getByTestId("selected-file-name")).toHaveText("sigaa-sintetico.pdf");
   await page.getByRole("button", { name: /analisar histórico/i }).click();
 
   // Progresso visível durante o processamento.
   await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-status", /running|done/);
-  await expect(page.getByText("Arquivo recebido e validado")).toBeVisible();
-  await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-status", "done");
-  for (const stage of ["extraction", "validation", "parsing", "analysis"]) {
+  await expect(page.getByText(RECOGNIZED)).toBeVisible();
+  for (const stage of ["upload", "extraction", "validation"]) {
+    await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", "done");
+  }
+  for (const stage of ["parsing", "analysis"]) {
     await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", "unavailable");
   }
 
@@ -107,19 +110,21 @@ test("upload é operável só com teclado", async ({ page, isMobile }) => {
   const outline = await page.getByTestId("dropzone").evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).toBe("solid");
 
-  await fileInput(page).setInputFiles(pdfPayload());
+  await fileInput(page).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await expect(page.getByRole("button", { name: /analisar histórico/i })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Arquivo recebido e validado")).toBeVisible();
+  await expect(page.getByText(RECOGNIZED)).toBeVisible();
 });
 
 test("título não 'salta' quando o card cresce durante o processamento (regressão)", async ({ page, isMobile }) => {
   test.skip(isMobile, "layout em duas colunas só no desktop");
   await page.setViewportSize({ width: 1366, height: 900 });
   const heading = page.getByRole("heading", { level: 1 });
-  const before = (await heading.boundingBox())!.y;
-  await fileInput(page).setInputFiles(pdfPayload());
+  // Posição no DOCUMENTO (independe da rolagem causada pelo foco no resultado).
+  const docY = () => heading.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const before = await docY();
+  await fileInput(page).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await page.getByRole("button", { name: /analisar histórico/i }).click();
-  await expect(page.getByText("Arquivo recebido e validado")).toBeVisible();
-  expect((await heading.boundingBox())!.y).toBe(before);
+  await expect(page.getByText(RECOGNIZED)).toBeVisible();
+  expect(await docY()).toBe(before);
 });

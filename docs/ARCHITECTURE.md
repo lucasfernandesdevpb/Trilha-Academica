@@ -9,7 +9,7 @@
 | Estilo | **Tailwind CSS 4** + tokens CSS | Design system com tokens claro/escuro em `globals.css`; nenhum valor de cor solto nos componentes. |
 | Ícones / fontes | lucide-react, Geist **auto-hospedada** | Nenhuma requisição a terceiros (privacidade). |
 | Testes | **Vitest** + Testing Library; **Playwright** + axe-core | Unidade/componente rápidos; E2E em navegador real, desktop e celular, com auditoria de acessibilidade. |
-| Leitura de PDF (Etapa 2) | **pdf.js** (`pdfjs-dist`) em Web Worker | Extrai texto **com coordenadas** no navegador, permitindo reconstruir linhas/colunas sem depender de posições fixas. |
+| Leitura de PDF | **pdf.js 6** (`pdfjs-dist`, build *legacy*) em Web Worker | Extrai texto **com coordenadas** no navegador; *legacy* = compatível com celulares antigos; carregado sob demanda. |
 | Gráficos (Etapa 5) | Recharts (a confirmar na etapa) | Declarativo, responsivo, bom com React. |
 
 ### Decisão principal: processamento no navegador
@@ -26,6 +26,8 @@ O PDF **nunca sai do dispositivo do aluno**. Todo o pipeline roda no cliente.
 
 ```
 src/
+├── proxy.ts                  # Gera o nonce por requisição e aplica a CSP (Next 16 "proxy")
+├── security/csp.ts           # Política de segurança de conteúdo (fonte única, testada)
 ├── app/                      # ROTAS (Next.js). Só composição de páginas; zero regra de negócio.
 │   ├── page.tsx              #   Início + upload
 │   ├── analise/              #   Dashboard (estado vazio na Etapa 1)
@@ -41,13 +43,16 @@ src/
 │   ├── upload/               #   Regras de aceitação (tipo, tamanho, assinatura %PDF-)
 │   ├── pipeline/             #   Etapas do processamento + orquestrador genérico
 │   ├── logging/              #   Logger que bloqueia dados pessoais por construção
-│   ├── extraction/           #   (Etapa 2) PDF → texto estruturado
+│   ├── extraction/           #   Contrato PdfTextExtractor + reconstrução de linhas por coordenadas
+│   ├── recognition/          #   É um histórico? É do SIGAA? Está completo? (sinais ponderados)
 │   ├── parsing/              #   (Etapa 3) texto → AcademicHistory (parser SIGAA)
 │   ├── analysis/             #   (Etapa 4) indicadores, CRA, evolução
 │   └── recommendations/      #   (Etapa 6) recomendações + nota de desempenho
 │
-├── services/processing/      # ADAPTADORES. HistoryProcessor (contrato) e LocalHistoryProcessor.
-│                             #   Futuro: RemoteHistoryProcessor / IA externa — ISOLADOS AQUI.
+├── services/                 # ADAPTADORES
+│   ├── processing/           #   HistoryProcessor (contrato) e LocalHistoryProcessor (costura das etapas).
+│   │                         #   Futuro: RemoteHistoryProcessor / IA externa — ISOLADOS AQUI.
+│   └── pdf/                  #   Implementação do extrator com pdf.js (worker no navegador; Node nos testes)
 ├── features/                 # FUNCIONALIDADES de UI (componentes + hooks por domínio)
 │   ├── upload/               #   Dropzone, lista de etapas, máquina de estados do upload
 │   ├── analysis/             #   Dashboard
@@ -66,9 +71,30 @@ Arquivo recebido → Extração do texto → Validação do histórico → Leitu
 ```
 
 - Cada etapa é um `StageHandler(ctx) → Partial<ctx>` registrado em `services/processing/local-processor.ts`.
+- Etapas ativas: `upload` (tipo/tamanho/assinatura) → `extraction` (pdf.js → `ExtractedDocument`) →
+  `validation` (`recognizeHistory` → `RecognitionResult`). `parsing` e `analysis` chegam nas Etapas 3 e 4.
 - Etapa sem handler aparece como **"Em breve"** (a UI é honesta sobre o que existe).
 - Qualquer erro vira `AppError` com código → mensagem clara; etapas seguintes ficam "Não executada".
 - Cancelamento via `AbortSignal`.
+
+## Extração e reconhecimento (Etapa 2)
+
+**Por que coordenadas?** Históricos do SIGAA são gerados pelo JasperReports, que grava os textos fora da ordem de
+leitura (um rótulo e o seu valor podem estar distantes no fluxo do PDF). `buildLines` agrupa fragmentos pela
+coordenada `y`, com tolerância de 45% da altura da fonte, e ordena por `x`. Cada `TextLine` guarda os fragmentos com
+`x`/`largura`, para que o parser encontre colunas pelo **cabeçalho da tabela da própria página**.
+
+**Reconhecimento por sinais** (`core/recognition/signals.ts`): cada sinal tem id, descrição e peso. Decisão:
+
+1. Pontuação acadêmica ≥ 6 **e** presença de situações de disciplinas; caso contrário, `HISTORY_UNRECOGNIZED`.
+2. Pontuação SIGAA ≥ 3 (menção "sigaa" ou metadado `HistoricoDiscente`); caso contrário, `HISTORY_OTHER_SYSTEM`.
+3. Rodapé "Página X de Y": se faltar página, `HISTORY_INCOMPLETE`. Sem numeração, não bloqueia.
+
+Para suportar um layout novo, acrescente padrões em `signals.ts` e uma fixture; a suíte garante que os layouts antigos
+continuam funcionando.
+
+**Dados de teste:** `scripts/generate-fixtures.mjs` gera PDFs fictícios. Históricos reais só em
+`tests/fixtures/private/` (ignorado pelo Git).
 
 ## Princípios do modelo de dados
 
@@ -93,8 +119,11 @@ Arquivo recebido → Extração do texto → Validação do histórico → Leitu
 ## Segurança e privacidade
 
 - Sem armazenamento: nem servidor, nem cookies, nem localStorage (testado em E2E).
-- Cabeçalhos: CSP restritiva, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`.
+- **CSP com nonce por requisição + `'strict-dynamic'`** (sem `'unsafe-inline'` em scripts), `connect-src 'self'`,
+  `worker-src 'self' blob:`, `frame-ancestors 'none'`; API com `default-src 'none'`. Exige renderização dinâmica.
+- Demais cabeçalhos: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP.
+- pdf.js sem WebAssembly e sem fontes embutidas carregadas (só texto); o pdf.js 6 não usa `eval`.
+- `npm run audit:prod`: 0 vulnerabilidades em dependências de produção (as de desenvolvimento estão no PROJECT_STATUS).
 - `logEvent()` só aceita metadados primitivos e descarta chaves como `name`, `matricula`, `nota`, `file`.
 - Mensagens técnicas de erro nunca são mostradas ao usuário.
-- **Trade-off conhecido:** CSP usa `'unsafe-inline'` em scripts (scripts de hidratação do Next sem nonce).
-  Nonces exigiriam renderização dinâmica; reavaliar quando houver login.
+- Estilos inline: em produção, `style-src` também usa o nonce; em desenvolvimento, `'unsafe-inline'` (exigência do Next em modo dev).

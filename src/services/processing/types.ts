@@ -1,12 +1,15 @@
 import type { AnalysisResult } from "@/core/domain";
+import type { ExtractedDocument } from "@/core/extraction";
 import type { PipelineOutcome, RunPipelineOptions } from "@/core/pipeline";
+import type { RecognitionResult } from "@/core/recognition";
 import type { ValidatedFile } from "@/core/upload";
 
 /** Contexto acumulado ao longo das etapas do processamento. */
 export interface ProcessingContext {
   readonly file: File;
-  readonly validatedFile?: ValidatedFile;
-  // Etapa 2: readonly document?: ExtractedDocument;
+  readonly validatedFile?: ValidatedFile; // etapa "upload"
+  readonly document?: ExtractedDocument; // etapa "extraction"
+  readonly recognition?: RecognitionResult; // etapa "validation"
   // Etapa 3: readonly history?: AcademicHistory;
   readonly result?: AnalysisResult;
 }
@@ -22,4 +25,6 @@ export interface ProcessingContext {
  */
 export interface HistoryProcessor {
   process(file: File, options?: RunPipelineOptions): Promise<PipelineOutcome<ProcessingContext>>;
+  /** Pré-carrega recursos pesados (ex.: leitor de PDF) antes de o aluno clicar em "Analisar". */
+  warmUp?(): void;
 }

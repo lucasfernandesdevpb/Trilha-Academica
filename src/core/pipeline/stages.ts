@@ -7,7 +7,7 @@
 export const PIPELINE_STAGES = [
   { id: "upload", label: "Arquivo recebido", description: "Conferindo tipo, tamanho e integridade do arquivo" },
   { id: "extraction", label: "Extração do texto", description: "Lendo o conteúdo do PDF no seu navegador" },
-  { id: "validation", label: "Validação do histórico", description: "Verificando se é um histórico do SIGAA" },
+  { id: "validation", label: "Validação do histórico", description: "Verificando se é um histórico completo do SIGAA" },
   { id: "parsing", label: "Leitura dos dados acadêmicos", description: "Identificando disciplinas, notas e períodos" },
   { id: "analysis", label: "Análise do desempenho", description: "Calculando indicadores e recomendações" },
 ] as const;

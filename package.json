@@ -11,13 +11,17 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run audit:prod && npm run build && npm run test:e2e",
+    "audit:prod": "npm audit --omit=dev --audit-level=low",
+    "fixtures": "node scripts/generate-fixtures.mjs",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "geist": "^1.7.2",
     "lucide-react": "^1.52.0",
     "next": "16.3.8",
+    "pdfjs-dist": "^6.4.299",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -32,9 +36,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^9",
     "eslint-config-next": "16.3.8",
     "jsdom": "^29.1.1",
+    "pdf-lib": "^1.17.1",
     "prettier": "^3.9.9",
     "tailwindcss": "^4",
     "typescript": "^5",
@@ -42,5 +48,8 @@
   },
   "overrides": {
     "playwright-core": "1.56.1"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { fixturePdf, RECOGNIZED } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = ["/", "/analise", "/privacidade", "/rota-inexistente"] as const;
@@ -44,6 +45,12 @@ test("menu móvel abre, navega, fecha e responde ao Esc", async ({ page, isMobil
   await expect(mobileNav).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(mobileNav).toBeHidden();
+  await expect(toggle).toBeFocused(); // foco volta ao botão
+  // Tocar fora do menu fecha.
+  await toggle.click();
+  await expect(mobileNav).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).tap();
+  await expect(mobileNav).toBeHidden();
   await toggle.click();
   await mobileNav.getByRole("link", { name: "Privacidade" }).click();
   await expect(page).toHaveURL(/privacidade/);
@@ -82,10 +89,15 @@ for (const scheme of ["light", "dark"] as const) {
     await input.setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("x") });
     await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toBeVisible();
     await expectNoAxeViolations(page);
-    const { buildMinimalPdf } = await import("../fixtures/files");
-    await input.setInputFiles({ name: "h.pdf", mimeType: "application/pdf", buffer: Buffer.from(buildMinimalPdf()) });
+    await input.setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
     await page.getByRole("button", { name: /analisar histórico/i }).click();
-    await expect(page.getByText("Arquivo recebido e validado")).toBeVisible();
+    await expect(page.getByText(RECOGNIZED)).toBeVisible();
+    await expectNoAxeViolations(page);
+    // Estado de erro da extração/validação também é acessível.
+    await page.getByRole("button", { name: /enviar outro arquivo/i }).click();
+    await input.setInputFiles(fixturePdf("outro-sistema.pdf"));
+    await page.getByRole("button", { name: /analisar histórico/i }).click();
+    await expect(page.getByText("Histórico de outro sistema acadêmico")).toBeVisible();
     await expectNoAxeViolations(page);
   });
 }
@@ -118,4 +130,12 @@ test("alvos de toque têm pelo menos 24px (WCAG 2.5.8)", async ({ page, isMobile
       .map((el) => el.textContent?.trim() || el.outerHTML.slice(0, 60)),
   );
   expect(small).toEqual([]);
+});
+
+test("ajuda 'Como baixar meu histórico' abre e mostra os passos", async ({ page }) => {
+  await page.goto("/");
+  const summary = page.getByText("Como baixar meu histórico no SIGAA?");
+  await expect(page.getByText(/Ensino → Emitir Histórico/)).toBeHidden();
+  await summary.click();
+  await expect(page.getByText(/Ensino → Emitir Histórico/)).toBeVisible();
 });

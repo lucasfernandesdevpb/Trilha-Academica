@@ -10,14 +10,17 @@ import { getUserMessage, type ErrorCode } from "@/core/errors";
 import { PIPELINE_STAGES } from "@/core/pipeline";
 import type { AnalysisResult } from "@/core/domain";
 import { useAnalysisSession } from "@/features/session/analysis-session";
+import { browserPdfExtractor, preloadPdfEngine } from "@/services/pdf/browser-extractor";
 import { createLocalHistoryProcessor, type HistoryProcessor } from "@/services/processing";
 import { useHistoryProcessing } from "../hooks/use-history-processing";
+import { HowToDownload } from "./how-to-download";
 import { ProcessingSteps } from "./processing-steps";
+import { RecognitionSummary } from "./recognition-summary";
 import { SelectedFile } from "./selected-file";
 import { UploadDropzone } from "./upload-dropzone";
 
 /** Erros transitórios: faz sentido tentar de novo com o mesmo arquivo. */
-const RETRYABLE: ReadonlySet<ErrorCode> = new Set(["FILE_READ_FAILED", "UNEXPECTED"]);
+const RETRYABLE: ReadonlySet<ErrorCode> = new Set(["FILE_READ_FAILED", "PDF_TIMEOUT", "UNEXPECTED"]);
 
 const MIN_STAGE_MS = 450;
 
@@ -25,7 +28,13 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
   const router = useRouter();
   const { setResult } = useAnalysisSession();
   const processor = useMemo(
-    () => injected ?? createLocalHistoryProcessor({ minStageDurationMs: MIN_STAGE_MS }),
+    () =>
+      injected ??
+      createLocalHistoryProcessor({
+        extractor: browserPdfExtractor,
+        minStageDurationMs: MIN_STAGE_MS,
+        warmUp: preloadPdfEngine,
+      }),
     [injected],
   );
   const onCompleted = useCallback(
@@ -56,9 +65,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
         <h2 id="upload-title" className="text-lg font-semibold text-text">
           Seu histórico do SIGAA
         </h2>
-        <p className="mt-1 text-sm text-text-muted">
-          No SIGAA, acesse <strong className="font-medium text-text">Ensino → Emitir Histórico</strong> e envie o PDF gerado.
-        </p>
+        <p className="mt-1 text-sm text-text-muted">Envie o PDF original emitido pelo SIGAA.</p>
       </div>
 
       {/* Região anunciada por leitores de tela durante o processamento. */}
@@ -69,6 +76,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
       {state.phase === "idle" ? (
         <div className="flex flex-col gap-4">
           <UploadDropzone onFiles={selectFiles} errorId={state.selectionError ? errorId : undefined} />
+          <HowToDownload />
           {state.selectionError ? (
             <div id={errorId}>
               <Alert tone="danger" title={getUserMessage(state.selectionError.code).title}>
@@ -105,7 +113,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
             <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
               <Alert
                 tone="success"
-                title="Arquivo recebido e validado"
+                title={state.context.recognition ? "Histórico do SIGAA reconhecido" : "Arquivo recebido e validado"}
                 actions={
                   <Button variant="secondary" size="sm" onClick={reset}>
                     <RotateCcw aria-hidden className="size-4" />
@@ -113,8 +121,20 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
                   </Button>
                 }
               >
-                Seu PDF passou nas verificações iniciais. A leitura do conteúdo e a análise do desempenho estão em
-                desenvolvimento e serão liberadas nas próximas versões.
+                {state.context.recognition && state.context.document ? (
+                  <>
+                    <p>
+                      O texto foi lido e o documento passou nas verificações de formato e completude. A leitura das
+                      disciplinas e a análise do desempenho chegam nas próximas versões.
+                    </p>
+                    <RecognitionSummary
+                      recognition={state.context.recognition}
+                      pageCount={state.context.document.pageCount}
+                    />
+                  </>
+                ) : (
+                  <p>Seu PDF passou nas verificações iniciais. As próximas etapas da análise estão em desenvolvimento.</p>
+                )}
               </Alert>
             </div>
           ) : null}

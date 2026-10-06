@@ -6,7 +6,7 @@ import { logEvent } from "@/core/logging/logger";
 import { initialStageStatuses, type StageId, type StageStatus, type StageStatusMap } from "@/core/pipeline";
 import { pickSingleFile, validateFileMetadata } from "@/core/upload";
 import type { AnalysisResult } from "@/core/domain";
-import type { HistoryProcessor } from "@/services/processing";
+import type { HistoryProcessor, ProcessingContext } from "@/services/processing";
 
 /**
  * Máquina de estados do fluxo de upload/processamento.
@@ -16,7 +16,13 @@ export type ProcessingState =
   | { readonly phase: "idle"; readonly selectionError: AppError | null }
   | { readonly phase: "ready"; readonly file: File }
   | { readonly phase: "processing"; readonly file: File; readonly stages: StageStatusMap }
-  | { readonly phase: "incomplete"; readonly file: File; readonly stages: StageStatusMap }
+  | {
+      readonly phase: "incomplete";
+      readonly file: File;
+      readonly stages: StageStatusMap;
+      /** Resultado parcial (ex.: reconhecimento do formato) enquanto as próximas etapas não existem. */
+      readonly context: ProcessingContext;
+    }
   | { readonly phase: "failed"; readonly file: File; readonly stages: StageStatusMap; readonly error: AppError };
 
 type Action =
@@ -24,7 +30,7 @@ type Action =
   | { type: "selectError"; error: AppError }
   | { type: "start" }
   | { type: "stage"; stage: StageId; status: StageStatus }
-  | { type: "incomplete" }
+  | { type: "incomplete"; context: ProcessingContext }
   | { type: "failed"; error: AppError }
   | { type: "backToReady" }
   | { type: "reset" };
@@ -46,7 +52,9 @@ function reducer(state: ProcessingState, action: Action): ProcessingState {
         ? { ...state, stages: { ...state.stages, [action.stage]: action.status } }
         : state;
     case "incomplete":
-      return state.phase === "processing" ? { phase: "incomplete", file: state.file, stages: state.stages } : state;
+      return state.phase === "processing"
+        ? { phase: "incomplete", file: state.file, stages: state.stages, context: action.context }
+        : state;
     case "failed":
       return state.phase === "processing"
         ? { phase: "failed", file: state.file, stages: state.stages, error: action.error }
@@ -74,12 +82,13 @@ export function useHistoryProcessing({ processor, onCompleted }: Options) {
       const file = pickSingleFile(files);
       validateFileMetadata(file); // feedback imediato; assinatura é checada no pipeline
       dispatch({ type: "select", file });
+      processor.warmUp?.(); // começa a carregar o leitor de PDF enquanto o aluno confere o arquivo
     } catch (raw) {
       const error = toAppError(raw);
       logEvent("info", "upload.selection_rejected", { code: error.code });
       dispatch({ type: "selectError", error });
     }
-  }, []);
+  }, [processor]);
 
   const start = useCallback(async () => {
     if (state.phase !== "ready" && state.phase !== "failed" && state.phase !== "incomplete") return;
@@ -109,7 +118,7 @@ export function useHistoryProcessing({ processor, onCompleted }: Options) {
     if (outcome.status === "completed" && outcome.context.result) {
       onCompleted(outcome.context.result);
     } else {
-      dispatch({ type: "incomplete" });
+      dispatch({ type: "incomplete", context: outcome.context });
     }
   }, [state, processor, onCompleted]);
 
