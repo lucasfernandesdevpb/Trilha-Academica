@@ -31,8 +31,8 @@ describe("buildLines", () => {
   });
 
   it("mantém em linhas separadas um rótulo e um valor grande logo abaixo (caso do CRA)", () => {
-    const lines = buildLines([frag("CRA:", 379, 408.6), frag("6.81", 464, 390.3, 35, 18)]);
-    expect(lines.map((l) => l.text)).toEqual(["CRA:", "6.81"]);
+    const lines = buildLines([frag("CRA:", 379, 408.6), frag("7.32", 464, 390.3, 35, 18)]);
+    expect(lines.map((l) => l.text)).toEqual(["CRA:", "7.32"]);
   });
 
   it("insere espaço só quando há distância entre fragmentos", () => {

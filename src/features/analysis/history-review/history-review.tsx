@@ -1,20 +1,17 @@
 "use client";
 
-import { ArrowLeftRight, BookOpenCheck, ClipboardCheck, RotateCcw, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, BookOpenCheck, RotateCcw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldValue } from "@/components/ui/field-value";
-import type { AcademicHistory, Field } from "@/core/domain";
+import type { AcademicHistory, Indicators } from "@/core/domain";
 import { useAnalysisSession } from "@/features/session/analysis-session";
-import { formatDecimal, formatHours } from "@/lib/format";
+import { formatDecimal } from "@/lib/format";
+import { IndicatorsSection } from "../indicators/indicators-section";
 import { DisciplinesTable } from "./disciplines-table";
-
-/** Casas decimais do CRA como impresso (ex.: "6.81" → 2), para não arredondar o valor oficial. */
-const decimalsOf = (field: Field<number>) =>
-  field.status === "found" ? (/[.,](\d+)$/.exec(field.raw ?? "")?.[1]?.length ?? 2) : 2;
 
 function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] }) {
   return (
@@ -33,10 +30,10 @@ function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] 
  * Conferência dos dados lidos do histórico (Etapa 3). Mostra tudo o que foi
  * identificado — e o que não foi — para o aluno validar antes da análise.
  */
-export function HistoryReview({ history }: { history: AcademicHistory }) {
+export function HistoryReview({ history, indicators }: { history: AcademicHistory; indicators: Indicators }) {
   const router = useRouter();
   const { clear } = useAnalysisSession();
-  const { course, student, officialIndices, workload } = history;
+  const { course, student, officialIndices } = history;
 
   const restart = () => {
     clear();
@@ -50,7 +47,7 @@ export function HistoryReview({ history }: { history: AcademicHistory }) {
           <p className="text-sm font-medium text-primary">
             <FieldValue field={history.institution} />
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">Dados lidos do seu histórico</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">Sua análise acadêmica</h1>
           <p className="mt-1 text-sm text-text-muted">
             {history.issuedAt.status === "found" ? `Emitido em ${history.issuedAt.value} · ` : ""}
             {history.source.pageCount}{" "}
@@ -64,9 +61,9 @@ export function HistoryReview({ history }: { history: AcademicHistory }) {
         </Button>
       </header>
 
-      <Alert tone="info" title="Indicadores e recomendações em breve">
-        Esta é a leitura dos dados do histórico. O CRA, as estatísticas, os gráficos e as recomendações chegam nas
-        próximas etapas do aplicativo.
+      <Alert tone="info" title="Gráficos e recomendações em breve">
+        Os indicadores abaixo já são calculados a partir do seu histórico. O painel com gráficos e as recomendações
+        personalizadas chegam nas próximas etapas do aplicativo.
       </Alert>
 
       {history.warnings.length > 0 ? (
@@ -79,8 +76,10 @@ export function HistoryReview({ history }: { history: AcademicHistory }) {
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card className="p-5">
+      <IndicatorsSection indicators={indicators} />
+
+      <h2 className="mt-2 text-xl font-semibold text-text">Dados lidos do histórico</h2>
+      <Card className="p-5">
           <h2 className="mb-4 flex items-center gap-2 font-semibold text-text">
             <BookOpenCheck aria-hidden className="size-5 text-primary" />
             Aluno e curso
@@ -131,56 +130,14 @@ export function HistoryReview({ history }: { history: AcademicHistory }) {
             ]}
           />
         </Card>
-
-        <div className="flex flex-col gap-6">
-          <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-semibold text-text">
-              <ClipboardCheck aria-hidden className="size-5 text-primary" />
-              CRA oficial
-            </h2>
-            {officialIndices.cra.status === "found" ? (
-              <>
-                <p className="mt-3 text-4xl font-bold tabular-nums text-text" data-testid="official-cra">
-                  {formatDecimal(officialIndices.cra.value, decimalsOf(officialIndices.cra))}
-                </p>
-                <p className="mt-1 text-xs text-text-muted">Valor informado pelo próprio histórico.</p>
-              </>
-            ) : (
-              <p className="mt-3 text-sm text-text-muted" data-testid="official-cra">
-                O CRA <strong className="font-medium text-text">não foi encontrado</strong> neste histórico. Não vamos
-                apresentar nenhum valor como oficial.
-              </p>
-            )}
-            {Object.keys(officialIndices.others).length > 0 ? (
-              <p className="mt-3 text-sm text-text-muted">
-                Outros índices:{" "}
-                {Object.entries(officialIndices.others)
-                  .map(([k, v]) => `${k} ${formatDecimal(v, 2)}`)
-                  .join(" · ")}
-              </p>
-            ) : null}
-          </Card>
-          <Card className="p-5">
-            <h2 className="font-semibold text-text">Carga horária</h2>
-            <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
-              {(
-                [
-                  ["Exigida", workload.required],
-                  ["Integralizada", workload.completed],
-                  ["Pendente", workload.pending],
-                ] as const
-              ).map(([label, field]) => (
-                <div key={label} className="rounded-xl bg-surface-muted px-1 py-2">
-                  <dt className="text-xs text-text-muted">{label}</dt>
-                  <dd className="text-sm font-semibold tabular-nums text-text">
-                    <FieldValue field={field} format={formatHours} compact />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-        </div>
-      </div>
+      {Object.keys(officialIndices.others).length > 0 ? (
+        <p className="text-sm text-text-muted">
+          Outros índices informados no histórico:{" "}
+          {Object.entries(officialIndices.others)
+            .map(([k, v]) => `${k} ${formatDecimal(v, 2)}`)
+            .join(" · ")}
+        </p>
+      ) : null}
 
       <DisciplinesTable disciplines={history.disciplines} />
 

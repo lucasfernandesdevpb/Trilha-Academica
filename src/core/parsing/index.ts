@@ -7,3 +7,4 @@ export * from "./parse-disciplines";
 export * from "./parse-general";
 export * from "./consistency";
 export * from "./parse-history";
+export * from "./cra-rule";

@@ -10,12 +10,12 @@
 | 1 — Estrutura, layout, navegação, página inicial, upload | ✅ **CONCLUÍDA** (3 rodadas) | **10,0** |
 | 2 — Leitura do PDF (extração, validação, formato) | ✅ **CONCLUÍDA** (2 rodadas) | **9,95** |
 | 3 — Parser acadêmico | ✅ **CONCLUÍDA** (2 rodadas) | **9,94** |
-| 4 — Análise (CRA, estatísticas, evolução) | ⏭️ **PRÓXIMA** | — |
-| 5 — Dashboard (cards, gráficos, tabelas) | ⏳ Pendente | — |
+| 4 — Análise (CRA, estatísticas, evolução) | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
+| 5 — Dashboard (cards, gráficos, tabelas) | ⏭️ **PRÓXIMA** | — |
 | 6 — Recomendações e nota de desempenho | ⏳ Pendente | — |
 | 7 — Refinamento | ⏳ Pendente | — |
 
-**Suíte atual:** 267 testes unitários/componentes · 97 E2E (desktop + celular) · cobertura 97,2% das linhas
+**Suíte atual:** 336 testes unitários/componentes · 99 E2E (desktop + celular) · cobertura 97,5% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -246,13 +246,90 @@ gerais (−0,4) são a parte mais sujeita a variação; quando um rótulo é dif
 
 ## ETAPA 4 — Análise
 
+**Status:** CONCLUÍDA · **Média final:** 9,96/10 (rodada 1: 9,72) · Definições: `docs/METRICS.md`
+
+### Implementado
+
+- **`core/analysis/`** (funções puras): CRA, contagens, médias, taxas, carga horária, progresso, desempenho por
+  período, CRA acumulado estimado, tendência, quedas significativas, maiores/menores notas, disciplinas com
+  reprovação e ritmo de integralização. A etapa "Análise do desempenho" está ativa: **o pipeline completa as 5 etapas**.
+- **Procedência em cada número**: Oficial / Calculado / Estimativa, com a base de cálculo em linguagem simples.
+- **CRA**: oficial sempre que existir (preservando as casas impressas). Sem ele, há uma estimativa pela **regra lida do
+  próprio histórico** (novo: `parseCraRule`) ou pela regra genérica, sempre rotulada e com a fórmula visível.
+- **Consistência do CRA**: o recálculo é comparado ao oficial, e a diferença é mostrada ao aluno.
+- **Seção "Indicadores"** na página de análise: KPIs, situação das disciplinas, carga horária, evolução por período
+  (tabela + tendência + quedas), destaques, reprovações e ritmo. **Factual**: avaliação e recomendações ficam para a Etapa 6.
+
+### Descoberta importante (documentada em METRICS.md)
+
+Aplicando literalmente a fórmula do CRA **impressa no próprio histórico real**, o recálculo fica cerca de 0,1 ponto
+acima do oficial. Testei sistematicamente 352 combinações de critérios: as 3 que "batem" se contradizem e contrariam
+a regra impressa (coincidência numérica). **Conclusão: o cálculo oficial usa critérios ausentes do documento.**
+Consequências no produto: o oficial tem prioridade absoluta; estimativas são rotuladas; o "CRA acumulado por período"
+avisa que é aproximado. Isso cumpre o requisito de "não apresentar estimativa como oficial" com evidência.
+
+### Validação
+
+- **Valores calculados à mão** no histórico sintético (ex.: média ponderada 4152/600 = 6,92; tendência
+  (8,37 − 6,23)/2 = 1,07; ritmo ⌈2520/160⌉ = 16 períodos) e em casos unitários.
+- **Invariantes** verificadas no sintético e no real: tentativas = aprovações + reprovações; taxas somam 100%; soma
+  por período = total; médias em 0–10; progresso em 0–1; maiores ≥ menores, sem sobreposição.
+- **Teste de mutação**: 5 erros plantados (ignorar o oficial, classificar mal a reprovação por nota e falta, período
+  em andamento, acumulado sem o próprio período, listas sobrepostas), todos detectados.
+- Histórico real: oficial usado, regra do documento lida, recálculo próximo mas diferente (como documentado),
+  progresso, tendência e ritmo disponíveis.
+
+### Notas por funcionalidade
+
+| Funcionalidade | R1 | R2 (final) |
+|---|---:|---:|
+| Regressão das Etapas 1–3 | 10 | 10 |
+| CRA (oficial, estimativa, regra do documento) | 9,5 | 9,8 |
+| Consistência oficial × recálculo | 10 | 10 |
+| Contagens e taxas | 10 | 10 |
+| Médias | 10 | 10 |
+| Carga horária e progresso | 10 | 10 |
+| Desempenho por período e CRA acumulado | 10 | 10 |
+| Tendência | 9,0 | 10 |
+| Quedas, destaques e reprovações | 10 | 10 |
+| Ritmo de integralização | 10 | 9,6 |
+| Interface dos indicadores | 8,25 | 10 |
+| Acessibilidade e responsividade | 10 | 10 |
+| **Privacidade** | **9,0** | 10 |
+| Testes automatizados | 10 | 10 |
+| Documentação das métricas | 10 | 10 |
+| **Média** | **9,72** | **9,96** |
+
+**Por que não é 10:** *CRA (9,8)*: a estimativa sem CRA oficial pode diferir (evidência: cerca de 0,1 ponto no
+histórico real). Isso fica rotulado, mas é uma limitação real. *Ritmo (9,6)*: a projeção supõe ritmo constante e
+ignora pré-requisitos, oferta de turmas e estágio/TCC. É rotulada como estimativa, mas é deliberadamente simples.
+
+### Problemas encontrados → corrigidos (rodada 1)
+
+| # | Problema | Severidade | Correção | Regressão |
+|---|---|---|---|---|
+| 1 | **Dados pessoais reais em testes versionados** (CRA, totais de CH, curso/campus e pares disciplina+nota), vindos da Etapa 3 e repetidos nesta etapa. Encontrado em auditoria própria | **Médio (privacidade)** | Substituídos por valores fictícios com as contas refeitas | **Guarda automática**: teste que extrai nome, matrícula, CPF, curso e CRA do histórico privado e falha se qualquer arquivo versionado os contiver. Validado plantando um vazamento |
+| 2 | Tendência "em alta: +0,15" com faixa estável de ±0,15: a classificação usava 3 casas e a exibição 2 | Médio | Classifica pelo valor exibido; acrescenta comparação início × recente | Teste com inclinação 0,1517 |
+| 3 | CRA oficial arredondado a 2 casas na exibição | Menor | `decimals` do valor impresso | Teste com "7.4521" |
+| 4 | Motivo errado para o CRA indisponível ("sem notas" quando faltava CH) | Menor | Motivo específico para cada caso | Unidade + componente |
+| 5 | Plurais "aprovação(ões)" e erros de concordância ("médias estável", "2,1 ponto") | Menor | `plural()` e `points()`; rótulos concordam com "médias" | Unidade |
+| 6 | Taxa "91,3%" no número e "(91%)" no texto | Menor | Texto sem a porcentagem duplicada | — |
+| 7 | Painel de upload ficava "em processamento" (com Cancelar) após a análise completa | Menor | Novo estado "done" ("Análise concluída" + "Ver análise") | Componente |
+
+### Decisões técnicas
+
+1. **Procedência como tipo** (`Measure.provenance`): impossível exibir um número sem dizer de onde ele vem.
+2. **A regra do documento prevalece sobre a genérica**; uma regra com termos desconhecidos é descartada inteira.
+3. **Indicadores calculados na hora** se a sessão tiver só o histórico (função pura, ~ms).
+4. **Parâmetros de julgamento** (0,15; 1,5; 3) centralizados em `constants.ts` e documentados.
+
+---
+
+## ETAPA 5 — Dashboard
+
 **Status:** PRÓXIMA
 
-**Plano:**
-- CRA: **sempre o oficial** quando existir. Estimativa apenas quando ausente, usando a fórmula impressa no próprio
-  histórico quando disponível (ex.: UFPB: Σ(média × CH) / Σ CH, considerando aprovado, dispensado, reprovado e falta)
-  e sempre rotulada como estimativa.
-- Indicadores: média, aprovadas/reprovadas (nota e frequência), pendentes, em andamento, taxas, CH concluída/pendente
-  (pelos totais oficiais), progresso no curso, melhor/pior desempenho, evolução por período e ritmo
-  (período atual × mínimo/máximo).
-- Cada indicador com `Field<T>` (ausente quando não calculável) e definição documentada.
+**Plano:** transformar a seção de indicadores num painel visual: cards de visão geral; gráficos de evolução das
+médias por período (com o CRA acumulado estimado identificado como tal), aprovações × reprovações, distribuição das
+notas, concluído × pendente e desempenho por período. Tudo acessível (tabela/descrição alternativa para cada gráfico),
+responsivo e sem sobrecarregar a interface.

@@ -1,5 +1,6 @@
 import type { Discipline } from "./discipline";
 import type { Field } from "./field";
+import type { CraRule } from "./rules";
 import type { AcademicTerm, TermId } from "./term";
 
 /** Dados pessoais mínimos. Tratados como sensíveis: nunca vão para logs. */
@@ -26,7 +27,7 @@ export interface LockedTermsUsage {
 }
 
 export interface Course {
-  /** Nome do curso (ex.: "SISTEMAS DE INFORMAÇÃO (BACHARELADO)"). */
+  /** Nome do curso (ex.: "CIÊNCIA DA COMPUTAÇÃO (BACHARELADO)"). */
   readonly name: Field<string>;
   readonly campus: Field<string>;
   readonly shift: Field<string>; // turno
@@ -67,6 +68,8 @@ export interface ParseStats {
 /** Índices oficiais impressos no histórico (nunca calculados aqui). */
 export interface OfficialIndices {
   readonly cra: Field<number>;
+  /** Regra do CRA descrita no próprio documento (quando houver). */
+  readonly craRule: Field<CraRule>;
   /** Outros índices que algumas instituições publicam (MC, IECH, IEPL, IEA...). */
   readonly others: Readonly<Record<string, number>>;
 }

@@ -6,7 +6,7 @@ import { DISCIPLINE_NATURE_LABEL, type Discipline } from "@/core/domain";
 import { FieldValue } from "@/components/ui/field-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { cn } from "@/lib/cn";
-import { formatDecimal } from "@/lib/format";
+import { formatDecimal, plural } from "@/lib/format";
 import { countByStatus, filterDisciplines, groupBySection, type StatusFilter } from "./view-model";
 
 const NO_VALUE = (
@@ -75,7 +75,7 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {visible.length} disciplina(s) exibida(s)
+        {plural(visible.length, "disciplina exibida", "disciplinas exibidas")}
       </p>
 
       {groups.length === 0 ? (

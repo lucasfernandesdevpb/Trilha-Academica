@@ -34,7 +34,7 @@ function isNameContinuation(line: TextLine, lastRow: { nameX: number; y: number;
   return aligned && close && !/:/.test(only.text);
 }
 
-/** Separa código e nome quando vêm juntos ("EXA0001 - NOME" ou "8101105 NOME"). */
+/** Separa código e nome quando vêm juntos ("EXA0001 - NOME" ou "1234567 NOME"). */
 function splitComponent(text: string): { code?: string; name?: string } {
   const dashed = /^(\S+)\s*[-–]\s+(.+)$/.exec(text);
   if (dashed?.[1] && COMPONENT_CODE.test(dashed[1])) return { code: dashed[1], name: dashed[2] };

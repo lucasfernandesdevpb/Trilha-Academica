@@ -32,3 +32,4 @@ Para testar com o seu próprio histórico sem versioná-lo, copie o PDF para
 - [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — andamento, notas de cada etapa, problemas e correções
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — stack, camadas, decisões e pontos de extensão
 - [`docs/TESTING.md`](docs/TESTING.md) — processo de testes e critérios objetivos de nota
+- [`docs/METRICS.md`](docs/METRICS.md) — definição de cada indicador (CRA, médias, tendência, ritmo...)

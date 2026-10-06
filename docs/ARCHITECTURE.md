@@ -47,7 +47,7 @@ src/
 │   ├── recognition/          #   É um histórico? É do SIGAA? Está completo? (sinais ponderados)
 │   ├── parsing/              #   Texto → AcademicHistory: tabela guiada pelo cabeçalho, rótulos, legenda,
 │   │                         #   totalização, equivalências e validação cruzada
-│   ├── analysis/             #   (Etapa 4) indicadores, CRA, evolução
+│   ├── analysis/             #   Indicadores com procedência (oficial/calculado/estimado) — ver docs/METRICS.md
 │   └── recommendations/      #   (Etapa 6) recomendações + nota de desempenho
 │
 ├── services/                 # ADAPTADORES
@@ -72,8 +72,9 @@ Arquivo recebido → Extração do texto → Validação do histórico → Leitu
 ```
 
 - Cada etapa é um `StageHandler(ctx) → Partial<ctx>` registrado em `services/processing/local-processor.ts`.
-- Etapas ativas: `upload` (tipo/tamanho/assinatura) → `extraction` (pdf.js → `ExtractedDocument`) →
-  `validation` (`recognizeHistory` → `RecognitionResult`). `parsing` e `analysis` chegam nas Etapas 3 e 4.
+- Etapas: `upload` (tipo/tamanho/assinatura) → `extraction` (pdf.js → `ExtractedDocument`) →
+  `validation` (`recognizeHistory`) → `parsing` (`parseHistory` → `AcademicHistory`) →
+  `analysis` (`analyzeHistory` → `AnalysisResult`).
 - Etapa sem handler aparece como **"Em breve"** (a UI é honesta sobre o que existe).
 - Qualquer erro vira `AppError` com código → mensagem clara; etapas seguintes ficam "Não executada".
 - Cancelamento via `AbortSignal`.
@@ -113,6 +114,12 @@ ExtractedDocument ──► parseNatureLegend ─┐
   no mesmo fragmento, no seguinte ou logo abaixo (`searchBelow`).
 - **Novas instalações do SIGAA:** acrescente variações em `HEADER_PATTERNS` (colunas), `LABELS` (dados gerais) ou
   `STATUS_RULES` (situações) e uma fixture. Os testes garantem os layouts existentes.
+
+## Privacidade nos testes
+
+- Fixtures versionadas são **fictícias**. Históricos reais ficam em `tests/fixtures/private/` (ignorado pelo Git).
+- `tests/unit/private/no-personal-data.test.ts` extrai nome, matrícula, CPF, curso e CRA do histórico privado e
+  **falha se qualquer arquivo versionado contiver esses dados**.
 
 ## Princípios do modelo de dados
 

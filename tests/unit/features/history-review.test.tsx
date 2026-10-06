@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { missing, type AcademicHistory } from "@/core/domain";
+import { computeIndicators } from "@/core/analysis";
 import { parseHistory } from "@/core/parsing";
 import { recognizeHistory } from "@/core/recognition";
 import { HistoryReview } from "@/features/analysis/history-review/history-review";
@@ -22,7 +23,7 @@ const base: AcademicHistory = parseHistory(SIGAA_MINIMAL_DOC, recognizeHistory(S
 const renderReview = (history: AcademicHistory = base) =>
   render(
     <AnalysisSessionProvider>
-      <HistoryReview history={history} />
+      <HistoryReview history={history} indicators={computeIndicators(history)} />
     </AnalysisSessionProvider>,
   );
 
@@ -54,25 +55,38 @@ describe("view-model da conferência", () => {
 describe("<HistoryReview>", () => {
   it("cabeçalho com instituição, emissão, páginas, disciplinas e confiança", () => {
     renderReview();
-    expect(screen.getByRole("heading", { level: 1, name: "Dados lidos do seu histórico" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Sua análise acadêmica" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Indicadores" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Dados lidos do histórico" })).toBeInTheDocument();
     expect(screen.getByText("UFEX - Universidade Federal de Exemplo")).toBeInTheDocument();
     expect(screen.getByText(/Emitido em 01\/03\/2026 · 1 página · 3 disciplinas identificadas/)).toBeInTheDocument();
   });
 
-  it("CRA oficial com as casas decimais do documento", () => {
-    renderReview({ ...base, officialIndices: { cra: { status: "found", value: 6.8, raw: "6.80" }, others: {} } });
-    expect(screen.getByTestId("official-cra")).toHaveTextContent("6,80");
+  it("CRA oficial com as casas decimais como impresso (não arredonda o oficial)", () => {
+    renderReview({ ...base, officialIndices: { cra: { status: "found", value: 7.4521, raw: "7.4521" }, others: {}, craRule: missing() } });
+    const tile = screen.getByTestId("indicator-cra");
+    expect(tile).toHaveTextContent("7,4521");
+    expect(tile).toHaveTextContent("Oficial");
   });
 
-  it("sem CRA: não apresenta valor como oficial; mostra outros índices separados", () => {
-    renderReview({ ...base, officialIndices: { cra: missing(), others: { IRA: 6.8 } } });
-    expect(screen.getByTestId("official-cra")).toHaveTextContent("não foi encontrado");
-    expect(screen.getByText("Outros índices: IRA 6,80")).toBeInTheDocument();
+  it("sem CRA: estimativa claramente rotulada, com a fórmula; outros índices separados", () => {
+    renderReview({ ...base, officialIndices: { cra: missing(), others: { IRA: 6.8 }, craRule: missing() } });
+    const tile = screen.getByTestId("indicator-cra");
+    expect(tile).toHaveTextContent("Estimativa");
+    expect(tile).toHaveTextContent("O histórico não informa o CRA");
+    expect(tile).toHaveTextContent("Σ(nota × carga horária)");
+    expect(tile).not.toHaveTextContent("Oficial");
+    expect(screen.getByText("Outros índices informados no histórico: IRA 6,80")).toBeInTheDocument();
+  });
+
+  it("CRA oficial ≠ recálculo: avisa que o acumulado por período é aproximado", () => {
+    renderReview({ ...base, officialIndices: { cra: { status: "found", value: 7.5, raw: "7.50" }, others: {}, craRule: missing() } });
+    expect(screen.getByTestId("indicator-cra")).toHaveTextContent(/chegamos a 6,00, e não a 7,50/);
   });
 
   it("campos ausentes aparecem como 'não encontrado'", () => {
     renderReview();
-    const card = screen.getByRole("heading", { name: "Aluno e curso" }).parentElement!;
+    const card = screen.getByRole("heading", { name: "Aluno e curso" }).closest("div")!;
     expect(within(card).getAllByText("não encontrado").length).toBeGreaterThan(5);
   });
 

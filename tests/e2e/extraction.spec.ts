@@ -30,9 +30,10 @@ test("layout alternativo do SIGAA também é lido", async ({ page }) => {
   await analyze(page, fixturePdf("sigaa-layout-alternativo.pdf"));
   await expectReview(page);
   await expect(page.getByText(/6 disciplinas identificadas/)).toBeVisible();
-  // Sem CRA no documento: nada é apresentado como oficial; o IRA aparece separado.
-  await expect(page.getByTestId("official-cra")).toContainText("não foi encontrado");
-  await expect(page.getByText("Outros índices: IRA 6,80")).toBeVisible();
+  // Sem CRA e sem CH no documento: nada é apresentado como oficial nem estimado; o IRA aparece separado.
+  await expect(page.getByTestId("indicator-cra")).toContainText("Não disponível");
+  await expect(page.getByTestId("indicator-cra")).not.toContainText("Oficial");
+  await expect(page.getByText("Outros índices informados no histórico: IRA 6,80")).toBeVisible();
   // Sem data de emissão: o cabeçalho não mostra "Emitido em".
   await expect(page.getByText(/Emitido em/)).toHaveCount(0);
 });
@@ -87,7 +88,7 @@ test.describe(() => {
     await expectReview(page);
     // Lido sem avisos (validação cruzada confere) e com CRA oficial encontrado.
     await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
-    await expect(page.getByTestId("official-cra")).not.toContainText("não encontrado");
+    await expect(page.getByTestId("indicator-cra")).toContainText("Oficial");
     expect(nonGet).toEqual([]);
     // Nenhum log contém trechos do documento (ex.: rótulos dos dados pessoais).
     expect(logs.filter((l) => /CPF|Filiação|Matrícula|Nome:|APROVADO|REPROVADO/i.test(l))).toEqual([]);

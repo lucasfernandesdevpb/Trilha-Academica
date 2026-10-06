@@ -1,3 +1,4 @@
+import { analyzeHistory } from "@/core/analysis";
 import { AppError } from "@/core/errors";
 import type { PdfTextExtractor } from "@/core/extraction";
 import { parseHistory } from "@/core/parsing";
@@ -32,7 +33,10 @@ export function createLocalStageHandlers(extractor: PdfTextExtractor): StageHand
       }
       return { history: parseHistory(ctx.document, ctx.recognition) };
     },
-    // analysis: Etapa 4
+    analysis: async (ctx) => {
+      if (!ctx.history) throw new AppError("UNEXPECTED", { details: { reason: "histórico não lido" } });
+      return { result: analyzeHistory(ctx.history) };
+    },
   };
 }
 

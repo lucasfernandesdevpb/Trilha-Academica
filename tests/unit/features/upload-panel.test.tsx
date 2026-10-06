@@ -36,18 +36,19 @@ describe("UploadPanel", () => {
     expect(screen.getByText(/somente pdf · até 10 mb/i)).toBeInTheDocument();
   });
 
-  it("fluxo feliz: seleciona, analisa, lê o histórico e abre a conferência", async () => {
+  it("fluxo feliz: seleciona, analisa (5 etapas) e abre a análise", async () => {
     const { user, input } = setup();
     await user.upload(input(), pdf());
     expect(screen.getByTestId("selected-file-name")).toHaveTextContent("historico.pdf");
     const analyze = screen.getByRole("button", { name: /analisar histórico/i });
     expect(analyze).toHaveFocus();
     await user.click(analyze);
-    expect(await screen.findByText("Histórico lido com sucesso")).toBeInTheDocument();
-    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico", "Leitura dos dados acadêmicos"]) {
+    expect(await screen.findByText("Análise concluída")).toBeInTheDocument();
+    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico", "Leitura dos dados acadêmicos", "Análise do desempenho"]) {
       expect(screen.getByText(stage).closest("li")).toHaveAttribute("data-status", "done");
     }
-    expect(screen.getByText("Análise do desempenho").closest("li")).toHaveAttribute("data-status", "unavailable");
+    expect(screen.queryByRole("button", { name: /cancelar/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ver análise/i })).toHaveAttribute("href", "/analise");
     expect(screen.getByText(/3 disciplinas identificadas/)).toBeInTheDocument();
     expect(push).toHaveBeenCalledWith("/analise");
   });

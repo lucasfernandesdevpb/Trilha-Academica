@@ -59,7 +59,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
   // Gerência de foco para usuários de teclado/leitor de tela.
   useEffect(() => {
     if (state.phase === "ready") analyzeRef.current?.focus();
-    if (state.phase === "incomplete" || state.phase === "failed") resultRef.current?.focus();
+    if (state.phase === "done" || state.phase === "failed") resultRef.current?.focus();
   }, [state.phase]);
 
   const runningStage =
@@ -115,16 +115,22 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
             </Button>
           ) : null}
 
-          {state.phase === "incomplete" ? (
+          {state.phase === "done" ? (
             <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
               <Alert
                 tone="success"
-                title={state.context.history ? "Histórico lido com sucesso" : "Arquivo processado"}
+                title={
+                  state.context.result
+                    ? "Análise concluída"
+                    : state.context.history
+                      ? "Histórico lido com sucesso"
+                      : "Arquivo processado"
+                }
                 actions={
                   <>
                     {state.context.history ? (
                       <ButtonLink href="/analise" size="sm">
-                        Ver dados lidos
+                        {state.context.result ? "Ver análise" : "Ver dados lidos"}
                         <ArrowRight aria-hidden className="size-4" />
                       </ButtonLink>
                     ) : null}
@@ -136,7 +142,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
                 }
               >
                 {state.context.history
-                  ? `${state.context.history.stats.rows} disciplinas identificadas. Abrindo a conferência dos dados…`
+                  ? `${state.context.history.stats.rows} disciplinas identificadas. Abrindo a sua análise…`
                   : "As próximas etapas da análise estão em desenvolvimento."}
               </Alert>
             </div>

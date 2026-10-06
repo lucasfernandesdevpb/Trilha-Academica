@@ -17,7 +17,8 @@ export type ProcessingState =
   | { readonly phase: "ready"; readonly file: File }
   | { readonly phase: "processing"; readonly file: File; readonly stages: StageStatusMap }
   | {
-      readonly phase: "incomplete";
+      /** Processamento terminou (análise completa, ou parcial se alguma etapa ainda não existir). */
+      readonly phase: "done";
       readonly file: File;
       readonly stages: StageStatusMap;
       /** Resultado parcial (ex.: reconhecimento do formato) enquanto as próximas etapas não existem. */
@@ -30,7 +31,7 @@ type Action =
   | { type: "selectError"; error: AppError }
   | { type: "start" }
   | { type: "stage"; stage: StageId; status: StageStatus }
-  | { type: "incomplete"; context: ProcessingContext }
+  | { type: "done"; context: ProcessingContext }
   | { type: "failed"; error: AppError }
   | { type: "backToReady" }
   | { type: "reset" };
@@ -44,16 +45,16 @@ function reducer(state: ProcessingState, action: Action): ProcessingState {
     case "selectError":
       return state.phase === "processing" ? state : { phase: "idle", selectionError: action.error };
     case "start":
-      return state.phase === "ready" || state.phase === "failed" || state.phase === "incomplete"
+      return state.phase === "ready" || state.phase === "failed" || state.phase === "done"
         ? { phase: "processing", file: state.file, stages: initialStageStatuses() }
         : state;
     case "stage":
       return state.phase === "processing"
         ? { ...state, stages: { ...state.stages, [action.stage]: action.status } }
         : state;
-    case "incomplete":
+    case "done":
       return state.phase === "processing"
-        ? { phase: "incomplete", file: state.file, stages: state.stages, context: action.context }
+        ? { phase: "done", file: state.file, stages: state.stages, context: action.context }
         : state;
     case "failed":
       return state.phase === "processing"
@@ -93,7 +94,7 @@ export function useHistoryProcessing({ processor, onCompleted, onHistoryParsed }
   }, [processor]);
 
   const start = useCallback(async () => {
-    if (state.phase !== "ready" && state.phase !== "failed" && state.phase !== "incomplete") return;
+    if (state.phase !== "ready" && state.phase !== "failed" && state.phase !== "done") return;
     // Evita execução dupla (ex.: duplo clique antes do re-render).
     if (controllerRef.current) return;
     const controller = new AbortController();
@@ -117,12 +118,9 @@ export function useHistoryProcessing({ processor, onCompleted, onHistoryParsed }
       return;
     }
     logEvent("info", "processing.finished", { status: outcome.status, durationMs });
-    if (outcome.status === "completed" && outcome.context.result) {
-      onCompleted(outcome.context.result);
-      return;
-    }
-    dispatch({ type: "incomplete", context: outcome.context });
-    if (outcome.context.history) onHistoryParsed?.(outcome.context.history);
+    dispatch({ type: "done", context: outcome.context });
+    if (outcome.status === "completed" && outcome.context.result) onCompleted(outcome.context.result);
+    else if (outcome.context.history) onHistoryParsed?.(outcome.context.history);
   }, [state, processor, onCompleted, onHistoryParsed]);
 
   const cancel = useCallback(() => controllerRef.current?.abort(), []);

@@ -31,18 +31,18 @@ describe("detectHeader", () => {
 describe("assignCells", () => {
   const layout = detectHeader(line(SIGAA_HEADER))!;
   it("distribui uma linha completa", () => {
-    const cells = assignCells(line(sigaaRow("8101105", "INTRODUÇÃO", "60", "OB", "2022.1", "03", "8.2")), layout);
-    expect(cellText(cells, "component")).toBe("8101105 INTRODUÇÃO");
+    const cells = assignCells(line(sigaaRow("EX1105", "INTRODUÇÃO", "60", "OB", "2022.1", "03", "7.9")), layout);
+    expect(cellText(cells, "component")).toBe("EX1105 INTRODUÇÃO");
     expect([cellText(cells, "workload"), cellText(cells, "type"), cellText(cells, "term")]).toEqual(["60", "OB", "2022.1"]);
-    expect([cellText(cells, "classGroup"), cellText(cells, "grade"), cellText(cells, "status")]).toEqual(["03", "8.2", "APROVADO"]);
+    expect([cellText(cells, "classGroup"), cellText(cells, "grade"), cellText(cells, "status")]).toEqual(["03", "7.9", "APROVADO"]);
   });
   it("realoca pelo conteúdo: 'PENDENTE' centralizado sob a Nota vai para Situação", () => {
-    const cells = assignCells(line(sigaaRow("8103165", "TCC", "60", "CO", undefined, undefined, undefined, "PENDENTE")), layout);
+    const cells = assignCells(line(sigaaRow("EX1165", "TCC", "60", "CO", undefined, undefined, undefined, "PENDENTE")), layout);
     expect(cellText(cells, "grade")).toBeUndefined();
     expect(cellText(cells, "status")).toBe("PENDENTE");
   });
   it("aceita '---' nas colunas de período, turma e nota", () => {
-    const cells = assignCells(line(sigaaRow("8103138", "POO", "60", "OB", "---", "---", "---", "EQUIVALÊNCIA")), layout);
+    const cells = assignCells(line(sigaaRow("EX1138", "POO", "60", "OB", "---", "---", "---", "EQUIVALÊNCIA")), layout);
     expect([cellText(cells, "term"), cellText(cells, "classGroup"), cellText(cells, "grade")]).toEqual(["---", "---", "---"]);
     expect(cellText(cells, "status")).toBe("EQUIVALÊNCIA");
   });
@@ -53,14 +53,14 @@ describe("parseDisciplines", () => {
     [
       [["PERÍODO 1", 272]],
       SIGAA_HEADER,
-      sigaaRow("8101105", "INTRODUÇÃO À SOCIOLOGIA", "60", "OB", "2022.1", "03", "8.2"),
-      sigaaRow("DCET00233", "MATEMÁTICA DISCRETA", "60", "OB", "2022.1", "02", "10.0"),
-      sigaaRow("8108109", "ADMINISTRAÇÃO II", "60", "OB", "2022.2", "01", "4.4", "REP. FALTA"),
-      sigaaRow("8101231", "ÉTICA PROFISSIONAL", "60", "CO", "2023.1", "03", "---", "TRANCADO"),
+      sigaaRow("EX1105", "INTRODUÇÃO À SOCIOLOGIA", "60", "OB", "2022.1", "03", "7.9"),
+      sigaaRow("ABCD00123", "MATEMÁTICA DISCRETA", "60", "OB", "2022.1", "02", "10.0"),
+      sigaaRow("EX1109", "ADMINISTRAÇÃO II", "60", "OB", "2022.2", "01", "3.6", "REP. FALTA"),
+      sigaaRow("EX1231", "ÉTICA PROFISSIONAL", "60", "CO", "2023.2", "02", "---", "TRANCADO"),
       [["PERÍODO 8", 272]],
       SIGAA_HEADER,
-      sigaaRow("8103216", "ESTÁGIO SUPERVISIONADO", "300", "OB", undefined, undefined, undefined, "PENDENTE"),
-      sigaaRow("8103300", "TÓPICOS AVANÇADOS EM", "60", "OP", "2024.1", "01", "9,5"),
+      sigaaRow("EX1216", "ESTÁGIO SUPERVISIONADO", "300", "OB", undefined, undefined, undefined, "PENDENTE"),
+      sigaaRow("EX1300", "TÓPICOS AVANÇADOS EM", "60", "OP", "2024.1", "01", "9,5"),
       [["ENGENHARIA DE SOFTWARE", 90]], // continuação do nome
       [["Verificar autenticidade em https://sigaa.x.br/documentos. Código: 1", 31], ["Página", 470], ["1", 510], ["de", 525], ["1", 545]],
     ],
@@ -75,12 +75,12 @@ describe("parseDisciplines", () => {
     expect(result.warnings).toEqual([]);
   });
   it("preenche todos os campos de uma linha completa", () => {
-    expect(byCode("8101105")).toMatchObject({
+    expect(byCode("EX1105")).toMatchObject({
       section: { status: "found", value: "PERÍODO 1" },
       name: { status: "found", value: "INTRODUÇÃO À SOCIOLOGIA" },
       term: { status: "found", value: "2022.1" },
       workloadHours: { status: "found", value: 60 },
-      grade: { status: "found", value: 8.2 },
+      grade: { status: "found", value: 7.9 },
       classGroup: { status: "found", value: "03" },
       typeCode: { status: "found", value: "OB" },
       nature: "mandatory",
@@ -89,17 +89,17 @@ describe("parseDisciplines", () => {
       page: 1,
     });
   });
-  it("códigos com letras e nota 10", () => expect(byCode("DCET00233").grade).toMatchObject({ value: 10 }));
+  it("códigos com letras e nota 10", () => expect(byCode("ABCD00123").grade).toMatchObject({ value: 10 }));
   it("reprovação por falta mantém a nota e o texto original", () =>
-    expect(byCode("8108109")).toMatchObject({ status: "failed_attendance", rawStatus: "REP. FALTA", grade: { value: 4.4 } }));
+    expect(byCode("EX1109")).toMatchObject({ status: "failed_attendance", rawStatus: "REP. FALTA", grade: { value: 3.6 } }));
   it("título de seção logo após a última linha NÃO é colado ao nome (regressão)", () => {
-    expect(byCode("8101231").name).toMatchObject({ value: "ÉTICA PROFISSIONAL" });
+    expect(byCode("EX1231").name).toMatchObject({ value: "ÉTICA PROFISSIONAL" });
     expect(result.disciplines.some((d) => d.name.status === "found" && /PERÍODO/.test(d.name.value))).toBe(false);
   });
   it("trancada fica sem nota (sem inventar)", () =>
-    expect(byCode("8101231")).toMatchObject({ status: "locked", grade: { status: "missing" }, nature: "unknown" }));
+    expect(byCode("EX1231")).toMatchObject({ status: "locked", grade: { status: "missing" }, nature: "unknown" }));
   it("pendente: sem período, turma e nota", () =>
-    expect(byCode("8103216")).toMatchObject({
+    expect(byCode("EX1216")).toMatchObject({
       status: "pending",
       workloadHours: { value: 300 },
       term: { status: "missing" },
@@ -108,7 +108,7 @@ describe("parseDisciplines", () => {
       section: { value: "PERÍODO 8" },
     }));
   it("junta nome quebrado em duas linhas e lê nota com vírgula", () =>
-    expect(byCode("8103300")).toMatchObject({
+    expect(byCode("EX1300")).toMatchObject({
       name: { value: "TÓPICOS AVANÇADOS EM ENGENHARIA DE SOFTWARE" },
       grade: { value: 9.5 },
       nature: "elective",

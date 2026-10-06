@@ -40,9 +40,9 @@ describe("findLabeledValue", () => {
 
 describe("splitCourseLine", () => {
   it("formato completo do SIGAA", () =>
-    expect(splitCourseLine("SISTEMAS DE INFORMAÇÃO (BACHARELADO) - CCAE/Rio Tinto - Matutino e Vespertino - Presencial")).toMatchObject({
-      name: { value: "SISTEMAS DE INFORMAÇÃO (BACHARELADO)" },
-      campus: { value: "CCAE/Rio Tinto" },
+    expect(splitCourseLine("ENGENHARIA DE EXEMPLO (BACHARELADO) - Campus Litoral/Cidade Exemplo - Matutino e Vespertino - Presencial")).toMatchObject({
+      name: { value: "ENGENHARIA DE EXEMPLO (BACHARELADO)" },
+      campus: { value: "Campus Litoral/Cidade Exemplo" },
       shift: { value: "Matutino e Vespertino" },
       modality: { value: "Presencial" },
     }));
@@ -81,9 +81,9 @@ describe("formatos auxiliares", () => {
 
 describe("índices oficiais", () => {
   it("CRA abaixo do rótulo e outros índices separados (IRA não é CRA)", () => {
-    const doc = docFromCells([[[["CRA:", 379, 19]], [["6.81", 464, 35]], [["IRA:", 34, 15], ["6,8", 110]], [["MC:", 34, 12], ["7,10", 110]]]]);
+    const doc = docFromCells([[[["CRA:", 379, 19]], [["7.32", 464, 35]], [["IRA:", 34, 15], ["6,8", 110]], [["MC:", 34, 12], ["7,10", 110]]]]);
     const r = parseOfficialIndices(doc);
-    expect(r.cra).toMatchObject({ status: "found", value: 6.81 });
+    expect(r.cra).toMatchObject({ status: "found", value: 7.32 });
     expect(r.others).toEqual({ IRA: 6.8, MC: 7.1 });
   });
   it("sem CRA → missing (não calcula aqui)", () =>
@@ -95,15 +95,15 @@ describe("totalização de carga horária", () => {
     const warnings: string[] = [];
     const doc = docFromCells([
       [
-        [["Exigido", 34], ["1860", 134], ["900", 239], ["180", 346], ["60", 462], ["3000", 535]],
-        [["Integralizado", 34], ["1560", 134], ["780", 239], ["180", 346], ["60", 462], ["2580", 535]],
-        [["Pendente", 34], ["300", 136], ["120", 239], ["0", 351], ["0", 464], ["420", 537]],
+        [["Exigido", 34], ["2000", 134], ["900", 239], ["200", 346], ["100", 462], ["3200", 535]],
+        [["Integralizado", 34], ["1500", 134], ["600", 239], ["200", 346], ["50", 462], ["2350", 535]],
+        [["Pendente", 34], ["500", 136], ["300", 239], ["0", 351], ["50", 464], ["850", 537]],
       ],
     ]);
     expect(parseWorkload(doc, warnings)).toMatchObject({
-      required: { value: 3000 },
-      completed: { value: 2580 },
-      pending: { value: 420 },
+      required: { value: 3200 },
+      completed: { value: 2350 },
+      pending: { value: 850 },
     });
     expect(warnings).toEqual([]);
   });
@@ -118,7 +118,7 @@ describe("totalização de carga horária", () => {
       value: 390,
     }));
   it("'PENDENTE' como situação de disciplina não é confundido com a linha de totalização", () =>
-    expect(parseWorkload(docFromCells([[[["8103165", 45], ["TCC", 90], ["60", 368], ["PENDENTE", 466]]]]), []).pending.status).toBe(
+    expect(parseWorkload(docFromCells([[[["EX0401", 45], ["TCC", 90], ["60", 368], ["PENDENTE", 466]]]]), []).pending.status).toBe(
       "missing",
     ));
 });
@@ -126,8 +126,8 @@ describe("totalização de carga horária", () => {
 describe("equivalências", () => {
   it("lê 'Cumpriu (X) A através de B (Y)' preservando acentos", () => {
     expect(
-      parseEquivalences(docFrom([["Cumpriu (8103144) ÁLGEBRA LINEAR E GEOMETRIA através de ÁLGEBRA LINEAR (8103135)", "Outra linha"]])),
-    ).toEqual([{ fulfilledCode: "8103144", fulfilledName: "ÁLGEBRA LINEAR E GEOMETRIA", viaName: "ÁLGEBRA LINEAR", viaCode: "8103135" }]);
+      parseEquivalences(docFrom([["Cumpriu (EX0144) ÁLGEBRA LINEAR E GEOMETRIA através de ÁLGEBRA LINEAR (EX0135)", "Outra linha"]])),
+    ).toEqual([{ fulfilledCode: "EX0144", fulfilledName: "ÁLGEBRA LINEAR E GEOMETRIA", viaName: "ÁLGEBRA LINEAR", viaCode: "EX0135" }]);
   });
 });
 

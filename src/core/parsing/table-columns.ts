@@ -34,7 +34,7 @@ const HEADER_PATTERNS: readonly (readonly [ColumnKey, RegExp])[] = [
   ["status", /^(situacao|sit\.?|resultado)$/],
 ];
 
-/** Código de componente: letras opcionais + dígitos (ex.: 8101105, DCET00233, DIM0320). */
+/** Código de componente: letras opcionais + dígitos (ex.: 1234567, ABCD00123, DIM0320). */
 export const COMPONENT_CODE = /^[A-Z]{0,8}\d{2,}[A-Z0-9.]*$/i;
 
 /** Validadores de conteúdo por coluna (placeholders "---" são aceitos onde fazem sentido). */

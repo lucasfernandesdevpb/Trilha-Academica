@@ -8,7 +8,22 @@ test.beforeEach(async ({ page }) => {
   await expectReview(page);
 });
 
-test("mostra dados do aluno, do curso, CRA oficial e carga horária", async ({ page }) => {
+test("indicadores calculados (valores conferidos à mão no teste unitário)", async ({ page }) => {
+  await expect(page.getByTestId("indicator-cra")).toContainText("7,45");
+  await expect(page.getByTestId("indicator-cra")).toContainText("Oficial");
+  // Oficial ≠ recálculo genérico (6,92): aviso de que o acumulado é aproximado.
+  await expect(page.getByTestId("indicator-cra")).toContainText("chegamos a 6,92, e não a 7,45");
+  await expect(page.getByTestId("indicator-wavg")).toContainText("6,92");
+  await expect(page.getByTestId("indicator-approval")).toContainText("77,8%");
+  await expect(page.getByTestId("indicator-progress")).toContainText("16%");
+  await expect(page.getByTestId("indicator-trend")).toContainText("em alta");
+  await expect(page.getByTestId("indicator-terms").locator("tbody tr")).toHaveCount(4);
+  await expect(page.getByTestId("indicator-difficulties")).toContainText("aprovada depois");
+  await expect(page.getByTestId("indicator-pace")).toContainText("19º período");
+  await expect(page.getByTestId("indicator-pace")).toContainText("Estimativa");
+});
+
+test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
   await expect(page.getByText("UFEX - Universidade Federal de Exemplo").first()).toBeVisible();
   for (const text of [
     "CIÊNCIA DA COMPUTAÇÃO (BACHARELADO)",
@@ -22,10 +37,9 @@ test("mostra dados do aluno, do curso, CRA oficial e carga horária", async ({ p
   ]) {
     await expect(page.getByText(text, { exact: true })).toBeVisible();
   }
-  await expect(page.getByTestId("official-cra")).toHaveText("7,45");
-  await expect(page.getByText("3.000 h")).toBeVisible();
-  await expect(page.getByText("480 h")).toBeVisible();
-  await expect(page.getByText("2.520 h")).toBeVisible();
+  for (const hours of ["3.000 h", "480 h", "2.520 h"]) {
+    await expect(page.locator("dd", { hasText: new RegExp(`^${hours.replace(".", "\\.")}$`) })).toBeVisible();
+  }
   // Sem avisos: a soma das disciplinas cumpridas confere com o integralizado.
   await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
 });

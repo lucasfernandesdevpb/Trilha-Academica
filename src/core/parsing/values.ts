@@ -9,7 +9,7 @@ export const isPlaceholder = (text: string): boolean => /^[-–—]{1,4}$/.test(
  *   "6,5"        → 6.5       decimal com vírgula
  *   "1.860"      → 1860      ponto + exatamente 3 dígitos = separador de milhar
  *   "1.860,5"    → 1860.5    milhar + decimal com vírgula
- *   "6.81"       → 6.81      decimal com ponto
+ *   "7.45"       → 7.45      decimal com ponto
  * Aceita sufixos "%", "h", "horas". Retorna `null` se não for um número completo.
  */
 export function parseLocaleNumber(text: string): number | null {

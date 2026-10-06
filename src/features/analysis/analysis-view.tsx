@@ -1,42 +1,44 @@
 "use client";
 
 import { ChartNoAxesCombined, Upload } from "lucide-react";
+import { useMemo } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { analyzeHistory } from "@/core/analysis";
 import { useAnalysisSession } from "@/features/session/analysis-session";
 import { HistoryReview } from "./history-review/history-review";
 
 /**
- * Ponto de entrada do dashboard. Na Etapa 1 só existe o estado vazio;
- * cards, gráficos e recomendações chegam nas Etapas 5 e 6.
+ * Ponto de entrada da análise: indicadores + dados lidos, ou o estado vazio.
+ * O dashboard visual (gráficos) chega na Etapa 5; recomendações na Etapa 6.
  */
 export function AnalysisView() {
-  const { result, history } = useAnalysisSession();
+  const session = useAnalysisSession();
+  // Sem resultado pronto (ex.: só o histórico lido), os indicadores são calculados aqui — função pura e rápida.
+  const result = useMemo(
+    () => session.result ?? (session.history ? analyzeHistory(session.history) : null),
+    [session.result, session.history],
+  );
 
-  if (!result && history) return <HistoryReview history={history} />;
+  if (result) return <HistoryReview history={result.history} indicators={result.indicators} />;
 
-  if (!result) {
-    return (
-      <EmptyState
-        headingLevel="h1"
-        icon={ChartNoAxesCombined}
-        title="Nenhuma análise por aqui ainda"
-        description={
-          <>
-            Envie seu histórico do SIGAA em PDF para ver seus indicadores, gráficos e recomendações. Por privacidade, a
-            análise fica só nesta aba e some ao recarregar a página.
-          </>
-        }
-        action={
-          <ButtonLink href="/" size="lg">
-            <Upload aria-hidden className="size-4" />
-            Enviar histórico
-          </ButtonLink>
-        }
-      />
-    );
-  }
-
-  // Etapa 5: dashboard completo.
-  return null;
+  return (
+    <EmptyState
+      headingLevel="h1"
+      icon={ChartNoAxesCombined}
+      title="Nenhuma análise por aqui ainda"
+      description={
+        <>
+          Envie seu histórico do SIGAA em PDF para ver seus indicadores, gráficos e recomendações. Por privacidade, a
+          análise fica só nesta aba e some ao recarregar a página.
+        </>
+      }
+      action={
+        <ButtonLink href="/" size="lg">
+          <Upload aria-hidden className="size-4" />
+          Enviar histórico
+        </ButtonLink>
+      }
+    />
+  );
 }

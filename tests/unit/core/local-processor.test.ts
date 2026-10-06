@@ -7,13 +7,14 @@ import { nodeExtractor, readPdf } from "../../helpers/pdf";
 const processor = () => createLocalHistoryProcessor({ extractor: nodeExtractor() });
 const fixtureFile = (name: string) => new File([readPdf(name)], name, { type: "application/pdf" });
 
-describe("LocalHistoryProcessor (Etapas 1 e 2, pdf.js real)", () => {
-  it("histórico sintético: upload → extração → validação → leitura, e para na análise (Etapa 4)", async () => {
+describe("LocalHistoryProcessor (pipeline completo, pdf.js real)", () => {
+  it("histórico sintético: todas as 5 etapas até a análise completa", async () => {
     const stages: string[] = [];
     const out = await processor().process(fixtureFile("sigaa-sintetico.pdf"), {
       onStageChange: (s, st) => stages.push(`${s}:${st}`),
     });
-    expect(out).toMatchObject({ status: "incomplete", stoppedAt: "analysis" });
+    expect(out).toMatchObject({ status: "completed" });
+    expect(out.context.result?.indicators.counts.attempts).toBe(9);
     expect(out.context.document?.pageCount).toBe(3);
     expect(out.context.recognition?.format).toBe("sigaa");
     expect(out.context.history?.stats.rows).toBe(14);
@@ -22,7 +23,7 @@ describe("LocalHistoryProcessor (Etapas 1 e 2, pdf.js real)", () => {
       "extraction:running", "extraction:done",
       "validation:running", "validation:done",
       "parsing:running", "parsing:done",
-      "analysis:unavailable",
+      "analysis:running", "analysis:done",
     ]);
   });
 

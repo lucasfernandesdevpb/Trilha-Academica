@@ -11,7 +11,7 @@ export const fixturePdf = (name: string) => ({
 export const fileInput = (page: Page) => page.getByLabel(/selecionar histórico/i);
 export const uploadRegion = (page: Page) => page.getByRole("region", { name: "Seu histórico do SIGAA" });
 /** Título da tela de conferência dos dados lidos (destino após o processamento). */
-export const REVIEW_HEADING = "Dados lidos do seu histórico";
+export const REVIEW_HEADING = "Sua análise acadêmica";
 
 /** Espera a navegação para a conferência após o processamento. */
 export async function expectReview(page: Page, timeout = 20_000) {

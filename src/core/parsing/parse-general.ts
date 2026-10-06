@@ -14,6 +14,7 @@ import {
   type WorkloadSummary,
 } from "../domain";
 import { foldText, type ExtractedDocument } from "../extraction";
+import { parseCraRule } from "./cra-rule";
 import { findLabeledValue } from "./labeled-values";
 import { parseLocaleNumber } from "./values";
 
@@ -168,7 +169,7 @@ export function parseOfficialIndices(doc: ExtractedDocument): OfficialIndices {
       });
     }
   }
-  return { cra, others };
+  return { cra, others, craRule: parseCraRule(doc) };
 }
 
 const WORKLOAD_ROWS = {
