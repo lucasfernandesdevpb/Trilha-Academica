@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { analyze, fixturePdf, RECOGNIZED, uploadRegion } from "./helpers";
+import { analyze, expectReview, fixturePdf, uploadRegion } from "./helpers";
 
 const REAL_HISTORY = path.resolve("tests/fixtures/private/historico-real.pdf");
 
@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("lê o PDF no navegador (Web Worker) e reconhece o histórico SIGAA", async ({ page }) => {
+test("lê o PDF no navegador (Web Worker), reconhece e abre a conferência", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
   page.on("pageerror", (e) => problems.push(e.message));
@@ -17,16 +17,8 @@ test("lê o PDF no navegador (Web Worker) e reconhece o histórico SIGAA", async
   page.on("worker", (w) => workers.push(w.url()));
 
   await analyze(page, fixturePdf("sigaa-sintetico.pdf"));
-  await expect(uploadRegion(page).getByText(RECOGNIZED)).toBeVisible({ timeout: 15_000 });
-
-  const summary = page.getByTestId("recognition-summary");
-  await expect(summary).toContainText("UFEX - Universidade Federal de Exemplo");
-  await expect(summary).toContainText("3 de 3 — completo");
-  await expect(summary).toContainText("01/03/2026");
-  await expect(summary).toContainText(/Alta \(\d+%\)/);
-  // Privacidade: o resumo não exibe nome nem matrícula.
-  await expect(uploadRegion(page)).not.toContainText("ALUNA FICTÍCIA");
-  await expect(uploadRegion(page)).not.toContainText("20210000001");
+  await expectReview(page);
+  await expect(page.getByText(/Emitido em 01\/03\/2026 · 3 páginas · 14 disciplinas identificadas · reconhecimento \d+%/)).toBeVisible();
 
   // O Turbopack embrulha o worker do pdf.js no seu carregador ("turbopack-worker").
   expect(workers.length, "pdf.js deve rodar em um Web Worker").toBeGreaterThan(0);
@@ -34,10 +26,15 @@ test("lê o PDF no navegador (Web Worker) e reconhece o histórico SIGAA", async
   expect(problems).toEqual([]);
 });
 
-test("layout alternativo do SIGAA também é reconhecido", async ({ page }) => {
+test("layout alternativo do SIGAA também é lido", async ({ page }) => {
   await analyze(page, fixturePdf("sigaa-layout-alternativo.pdf"));
-  await expect(page.getByText(RECOGNIZED)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("recognition-summary")).toContainText("sem numeração no rodapé");
+  await expectReview(page);
+  await expect(page.getByText(/6 disciplinas identificadas/)).toBeVisible();
+  // Sem CRA no documento: nada é apresentado como oficial; o IRA aparece separado.
+  await expect(page.getByTestId("official-cra")).toContainText("não foi encontrado");
+  await expect(page.getByText("Outros índices: IRA 6,80")).toBeVisible();
+  // Sem data de emissão: o cabeçalho não mostra "Emitido em".
+  await expect(page.getByText(/Emitido em/)).toHaveCount(0);
 });
 
 const FAILURES = [
@@ -49,6 +46,7 @@ const FAILURES = [
   ["documento-comum.pdf", "Não reconhecemos este documento", "validation"],
   ["outro-sistema.pdf", "Histórico de outro sistema acadêmico", "validation"],
   ["sigaa-incompleto.pdf", "Histórico incompleto", "validation"],
+  ["sigaa-sem-tabela.pdf", "Não conseguimos ler as disciplinas", "parsing"],
 ] as const;
 
 for (const [file, title, stage] of FAILURES) {
@@ -86,10 +84,12 @@ test.describe(() => {
     page.on("request", (r) => r.method() !== "GET" && nonGet.push(r.method()));
     page.on("console", (m) => logs.push(m.text()));
     await analyze(page, { name: "historico.pdf", mimeType: "application/pdf", buffer: fs.readFileSync(REAL_HISTORY) });
-    await expect(page.getByText(RECOGNIZED)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByTestId("recognition-summary")).toContainText(/\d+ de \d+ — completo/);
+    await expectReview(page);
+    // Lido sem avisos (validação cruzada confere) e com CRA oficial encontrado.
+    await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
+    await expect(page.getByTestId("official-cra")).not.toContainText("não encontrado");
     expect(nonGet).toEqual([]);
     // Nenhum log contém trechos do documento (ex.: rótulos dos dados pessoais).
-    expect(logs.filter((l) => /CPF|Filiação|Matrícula|Nome:/i.test(l))).toEqual([]);
+    expect(logs.filter((l) => /CPF|Filiação|Matrícula|Nome:|APROVADO|REPROVADO/i.test(l))).toEqual([]);
   });
 });

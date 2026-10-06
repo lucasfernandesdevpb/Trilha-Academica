@@ -6,7 +6,7 @@ import { AnalysisSessionProvider } from "@/features/session/analysis-session";
 import { UploadPanel } from "@/features/upload";
 import { createLocalHistoryProcessor, type HistoryProcessor } from "@/services/processing";
 import { buildMinimalPdf, NOT_A_PDF_CONTENT } from "../../fixtures/files";
-import { fakeExtractor, SIGAA_MINIMAL_DOC } from "../../helpers/documents";
+import { fakeExtractor, SIGAA_MINIMAL_DOC, SIGAA_NO_TABLE_DOC } from "../../helpers/documents";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/" }));
@@ -36,24 +36,28 @@ describe("UploadPanel", () => {
     expect(screen.getByText(/somente pdf · até 10 mb/i)).toBeInTheDocument();
   });
 
-  it("fluxo feliz: seleciona, analisa e mostra o resumo do reconhecimento (sem dados pessoais)", async () => {
+  it("fluxo feliz: seleciona, analisa, lê o histórico e abre a conferência", async () => {
     const { user, input } = setup();
     await user.upload(input(), pdf());
     expect(screen.getByTestId("selected-file-name")).toHaveTextContent("historico.pdf");
     const analyze = screen.getByRole("button", { name: /analisar histórico/i });
     expect(analyze).toHaveFocus();
     await user.click(analyze);
-    expect(await screen.findByText("Histórico do SIGAA reconhecido")).toBeInTheDocument();
-    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico"]) {
+    expect(await screen.findByText("Histórico lido com sucesso")).toBeInTheDocument();
+    for (const stage of ["Arquivo recebido", "Extração do texto", "Validação do histórico", "Leitura dos dados acadêmicos"]) {
       expect(screen.getByText(stage).closest("li")).toHaveAttribute("data-status", "done");
     }
-    expect(screen.getByText("Leitura dos dados acadêmicos").closest("li")).toHaveAttribute("data-status", "unavailable");
-    const summary = screen.getByTestId("recognition-summary");
-    expect(summary).toHaveTextContent("UFEX - Universidade Federal de Exemplo");
-    expect(summary).toHaveTextContent("1 de 1 — completo");
-    expect(summary).toHaveTextContent("01/03/2026");
-    expect(summary).toHaveTextContent(/Alta \(\d+%\)/);
-    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByText("Análise do desempenho").closest("li")).toHaveAttribute("data-status", "unavailable");
+    expect(screen.getByText(/3 disciplinas identificadas/)).toBeInTheDocument();
+    expect(push).toHaveBeenCalledWith("/analise");
+  });
+
+  it("histórico reconhecido mas sem tabela legível → mensagem específica", async () => {
+    const { user, input } = setup(createLocalHistoryProcessor({ extractor: fakeExtractor(SIGAA_NO_TABLE_DOC) }));
+    await user.upload(input(), pdf());
+    await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não conseguimos ler as disciplinas");
+    expect(screen.getByText("Leitura dos dados acadêmicos").closest("li")).toHaveAttribute("data-status", "error");
   });
 
   it("rejeita formato errado imediatamente, com mensagem clara", async () => {
@@ -88,7 +92,7 @@ describe("UploadPanel", () => {
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
     await user.click(await screen.findByRole("button", { name: /tentar novamente/i }));
-    expect(await screen.findByText(/arquivo recebido e validado/i)).toBeInTheDocument();
+    expect(await screen.findByText("Arquivo processado")).toBeInTheDocument();
     expect(calls).toBe(2);
   });
 
@@ -136,7 +140,7 @@ describe("UploadPanel", () => {
     const button = screen.getByRole("button", { name: /analisar histórico/i });
     button.click();
     button.click();
-    expect(await screen.findByText(/arquivo recebido e validado/i)).toBeInTheDocument();
+    expect(await screen.findByText("Arquivo processado")).toBeInTheDocument();
     expect(calls).toBe(1);
   });
 

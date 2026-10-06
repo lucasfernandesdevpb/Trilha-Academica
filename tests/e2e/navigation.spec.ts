@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { fixturePdf, RECOGNIZED } from "./helpers";
+import { expectReview, fixturePdf } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = ["/", "/analise", "/privacidade", "/rota-inexistente"] as const;
@@ -89,15 +89,16 @@ for (const scheme of ["light", "dark"] as const) {
     await input.setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("x") });
     await expect(page.getByRole("region", { name: "Seu histórico do SIGAA" }).getByRole("alert")).toBeVisible();
     await expectNoAxeViolations(page);
-    await input.setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
-    await page.getByRole("button", { name: /analisar histórico/i }).click();
-    await expect(page.getByText(RECOGNIZED)).toBeVisible();
-    await expectNoAxeViolations(page);
-    // Estado de erro da extração/validação também é acessível.
-    await page.getByRole("button", { name: /enviar outro arquivo/i }).click();
+    // Estado de erro da extração/validação.
     await input.setInputFiles(fixturePdf("outro-sistema.pdf"));
     await page.getByRole("button", { name: /analisar histórico/i }).click();
     await expect(page.getByText("Histórico de outro sistema acadêmico")).toBeVisible();
+    await expectNoAxeViolations(page);
+    // Conferência dos dados lidos (página com tabela, filtros e busca).
+    await page.getByRole("button", { name: /escolher outro arquivo/i }).click();
+    await input.setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
+    await page.getByRole("button", { name: /analisar histórico/i }).click();
+    await expectReview(page);
     await expectNoAxeViolations(page);
   });
 }

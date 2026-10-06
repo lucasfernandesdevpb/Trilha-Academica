@@ -1,4 +1,4 @@
-import { fixturePdf, RECOGNIZED } from "./helpers";
+import { expectReview, fixturePdf } from "./helpers";
 import { expect, test } from "@playwright/test";
 
 test("CSP com nonce único por requisição e sem 'unsafe-inline' em scripts", async ({ request }) => {
@@ -64,7 +64,7 @@ test("nada é gravado em armazenamento do navegador após o upload", async ({ pa
     .getByLabel(/selecionar histórico/i)
     .setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await page.getByRole("button", { name: /analisar histórico/i }).click();
-  await expect(page.getByText(RECOGNIZED)).toBeVisible();
+  await expectReview(page);
   const storage = await page.evaluate(() => ({
     local: localStorage.length,
     session: sessionStorage.length,

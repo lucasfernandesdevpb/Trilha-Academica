@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buildMinimalPdf, NOT_A_PDF_CONTENT } from "../fixtures/files";
-import { fixturePdf, RECOGNIZED } from "./helpers";
+import { expectReview, fixturePdf } from "./helpers";
 
 const fileInput = (page: Page) => page.getByLabel(/selecionar histórico/i);
 const pdfPayload = (buffer = Buffer.from(buildMinimalPdf()), name = "historico.pdf", mimeType = "application/pdf") => ({
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("fluxo completo: seleção → processamento → histórico reconhecido", async ({ page }) => {
+test("fluxo completo: seleção → processamento (5 etapas visíveis) → conferência dos dados", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {
     if (r.method() !== "GET") requests.push(`${r.method()} ${r.url()}`);
@@ -23,20 +23,17 @@ test("fluxo completo: seleção → processamento → histórico reconhecido", a
   await expect(page.getByTestId("selected-file-name")).toHaveText("sigaa-sintetico.pdf");
   await page.getByRole("button", { name: /analisar histórico/i }).click();
 
-  // Progresso visível durante o processamento.
-  await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-status", /running|done/);
-  await expect(page.getByText(RECOGNIZED)).toBeVisible();
-  for (const stage of ["upload", "extraction", "validation"]) {
-    await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", "done");
+  // Progresso visível: cada etapa passa por "em andamento" antes de concluir.
+  for (const stage of ["upload", "extraction", "validation", "parsing"]) {
+    await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", /running|done/);
   }
-  for (const stage of ["parsing", "analysis"]) {
-    await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", "unavailable");
-  }
+  await expectReview(page);
 
   // Privacidade: nenhum envio de dados (POST/PUT) durante o fluxo.
   expect(requests).toEqual([]);
 
-  await page.getByRole("button", { name: /enviar outro arquivo/i }).click();
+  await page.getByRole("button", { name: /enviar outro histórico/i }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.getByText(/arraste o pdf aqui/i)).toBeVisible();
 });
 
@@ -113,7 +110,7 @@ test("upload é operável só com teclado", async ({ page, isMobile }) => {
   await fileInput(page).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await expect(page.getByRole("button", { name: /analisar histórico/i })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText(RECOGNIZED)).toBeVisible();
+  await expectReview(page);
 });
 
 test("título não 'salta' quando o card cresce durante o processamento (regressão)", async ({ page, isMobile }) => {
@@ -125,6 +122,7 @@ test("título não 'salta' quando o card cresce durante o processamento (regress
   const before = await docY();
   await fileInput(page).setInputFiles(fixturePdf("sigaa-sintetico.pdf"));
   await page.getByRole("button", { name: /analisar histórico/i }).click();
-  await expect(page.getByText(RECOGNIZED)).toBeVisible();
+  // Mede enquanto o card de progresso está crescendo (antes de ir para a conferência).
+  await expect(page.locator('[data-stage="extraction"]')).toHaveAttribute("data-status", /running|done/);
   expect(await docY()).toBe(before);
 });

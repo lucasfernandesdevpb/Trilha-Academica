@@ -1,4 +1,4 @@
-import type { AnalysisResult } from "@/core/domain";
+import type { AcademicHistory, AnalysisResult } from "@/core/domain";
 import type { ExtractedDocument } from "@/core/extraction";
 import type { PipelineOutcome, RunPipelineOptions } from "@/core/pipeline";
 import type { RecognitionResult } from "@/core/recognition";
@@ -10,7 +10,7 @@ export interface ProcessingContext {
   readonly validatedFile?: ValidatedFile; // etapa "upload"
   readonly document?: ExtractedDocument; // etapa "extraction"
   readonly recognition?: RecognitionResult; // etapa "validation"
-  // Etapa 3: readonly history?: AcademicHistory;
+  readonly history?: AcademicHistory; // etapa "parsing"
   readonly result?: AnalysisResult;
 }
 

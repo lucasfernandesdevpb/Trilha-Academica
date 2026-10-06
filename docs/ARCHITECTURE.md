@@ -45,7 +45,8 @@ src/
 │   ├── logging/              #   Logger que bloqueia dados pessoais por construção
 │   ├── extraction/           #   Contrato PdfTextExtractor + reconstrução de linhas por coordenadas
 │   ├── recognition/          #   É um histórico? É do SIGAA? Está completo? (sinais ponderados)
-│   ├── parsing/              #   (Etapa 3) texto → AcademicHistory (parser SIGAA)
+│   ├── parsing/              #   Texto → AcademicHistory: tabela guiada pelo cabeçalho, rótulos, legenda,
+│   │                         #   totalização, equivalências e validação cruzada
 │   ├── analysis/             #   (Etapa 4) indicadores, CRA, evolução
 │   └── recommendations/      #   (Etapa 6) recomendações + nota de desempenho
 │
@@ -95,6 +96,23 @@ continuam funcionando.
 
 **Dados de teste:** `scripts/generate-fixtures.mjs` gera PDFs fictícios. Históricos reais só em
 `tests/fixtures/private/` (ignorado pelo Git).
+
+## Leitura dos dados (Etapa 3)
+
+```
+ExtractedDocument ──► parseNatureLegend ─┐
+                  ──► parseDisciplines ──┼─► AcademicHistory ──► checkConsistency (avisos)
+                  ──► parseCourse/Student/OfficialIndices/Workload/Equivalences
+```
+
+- **Tabelas:** `detectHeader` reconhece o cabeçalho (≥ 3 colunas conhecidas, incluindo "Situação"). `assignCells`
+  coloca cada fragmento na coluna mais próxima **cujo validador aceita o conteúdo**. A 1ª coluna precisa ter
+  conteúdo válido (código ou período) para a linha ser considerada disciplina, o que evita confundir rodapés e totais
+  com disciplinas.
+- **Rótulos:** só fragmentos terminados em ":" são rótulos (assim cabeçalhos de tabela não entram). O valor pode estar
+  no mesmo fragmento, no seguinte ou logo abaixo (`searchBelow`).
+- **Novas instalações do SIGAA:** acrescente variações em `HEADER_PATTERNS` (colunas), `LABELS` (dados gerais) ou
+  `STATUS_RULES` (situações) e uma fixture. Os testes garantem os layouts existentes.
 
 ## Princípios do modelo de dados
 

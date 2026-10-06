@@ -1,5 +1,6 @@
 import { AppError } from "@/core/errors";
 import type { PdfTextExtractor } from "@/core/extraction";
+import { parseHistory } from "@/core/parsing";
 import { runPipeline, withMinDuration, type StageHandlers } from "@/core/pipeline";
 import { recognizeHistory } from "@/core/recognition";
 import { validateFile } from "@/core/upload";
@@ -25,7 +26,12 @@ export function createLocalStageHandlers(extractor: PdfTextExtractor): StageHand
       if (!ctx.document) throw new AppError("UNEXPECTED", { details: { reason: "document ausente" } });
       return { recognition: recognizeHistory(ctx.document) };
     },
-    // parsing:  Etapa 3
+    parsing: async (ctx) => {
+      if (!ctx.document || !ctx.recognition) {
+        throw new AppError("UNEXPECTED", { details: { reason: "documento não reconhecido" } });
+      }
+      return { history: parseHistory(ctx.document, ctx.recognition) };
+    },
     // analysis: Etapa 4
   };
 }

@@ -76,6 +76,11 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
     description:
       "Este arquivo parece ser um histórico acadêmico, mas não foi emitido pelo SIGAA. No momento, analisamos apenas históricos do SIGAA.",
   },
+  HISTORY_PARSE_FAILED: {
+    title: "Não conseguimos ler as disciplinas",
+    description:
+      "Reconhecemos o histórico do SIGAA, mas não encontramos a tabela de disciplinas. Verifique se o PDF é o histórico completo, sem edições.",
+  },
   STAGE_UNAVAILABLE: {
     title: "Etapa ainda não disponível",
     description: "Esta parte da análise ainda está em desenvolvimento.",

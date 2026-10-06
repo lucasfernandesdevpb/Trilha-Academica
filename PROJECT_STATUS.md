@@ -9,13 +9,13 @@
 |---|---|---:|
 | 1 — Estrutura, layout, navegação, página inicial, upload | ✅ **CONCLUÍDA** (3 rodadas) | **10,0** |
 | 2 — Leitura do PDF (extração, validação, formato) | ✅ **CONCLUÍDA** (2 rodadas) | **9,95** |
-| 3 — Parser acadêmico | ⏭️ **PRÓXIMA** | — |
-| 4 — Análise (CRA, estatísticas, evolução) | ⏳ Pendente | — |
+| 3 — Parser acadêmico | ✅ **CONCLUÍDA** (2 rodadas) | **9,94** |
+| 4 — Análise (CRA, estatísticas, evolução) | ⏭️ **PRÓXIMA** | — |
 | 5 — Dashboard (cards, gráficos, tabelas) | ⏳ Pendente | — |
 | 6 — Recomendações e nota de desempenho | ⏳ Pendente | — |
 | 7 — Refinamento | ⏳ Pendente | — |
 
-**Suíte atual:** 137 testes unitários/componentes · 85 E2E (desktop + celular) · cobertura 95,6% das linhas
+**Suíte atual:** 267 testes unitários/componentes · 97 E2E (desktop + celular) · cobertura 97,2% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -162,14 +162,97 @@ Todos corrigidos e cobertos por testes (detalhes no histórico do Git).
 
 ## ETAPA 3 — Parser acadêmico
 
+**Status:** CONCLUÍDA · **Média final:** 9,94/10 (rodada 1: 9,52)
+
+### Implementado
+
+- **`core/parsing/`**: transforma o texto extraído em `AcademicHistory` (TypeScript puro, ~4 ms por histórico).
+- **Tabela de disciplinas guiada pelo cabeçalho** (`table-columns.ts`): as colunas vêm do cabeçalho de cada tabela
+  ("Componente Curricular", "CH", "Tipo", "Ano/Sem", "Turma", "Nota", "Situação" e variações como "Ano/Período",
+  "Freq %", "Média"). Cada célula vai para a coluna mais próxima **cujo validador aceita o conteúdo**. Isso resolve
+  "PENDENTE" centralizado sob a coluna Nota, os "---" e as colunas em outra ordem.
+- Código e nome separados (inclusive "EXA0001 - NOME"); **nome quebrado em duas linhas** é unido somente se a
+  linha seguinte estiver alinhada ao início do nome e logo abaixo dele; tabela que continua na página seguinte.
+- **Situações** normalizadas (por extenso e siglas) com o texto original preservado; desconhecidas → "outra
+  situação" + aviso (nunca adivinha).
+- **Natureza** (obrigatória, optativa, flexível, equivalente, extracurricular) **somente pela legenda do próprio
+  documento**; sem legenda, fica "não informada" e a sigla original é preservada.
+- **Dados gerais** por rótulo → valor (mesmo fragmento, fragmento seguinte ou logo abaixo, como o CRA): nome,
+  matrícula, curso/campus/turno/modalidade, currículo, ingresso (período e forma), situação, período atual
+  (mín./máx.), prazo de conclusão, trancamentos, **CRA oficial** (IRA/MC ficam separados e nunca viram CRA),
+  totalização (exigido/integralizado/pendente) e equivalências.
+- **Não extraímos** CPF, filiação, data/local de nascimento nem nacionalidade (minimização de dados).
+- **Validação cruzada** com avisos neutros: totais que não fecham, soma da CH cumprida × integralizado (só quando há
+  legenda), notas fora de 0–10, linhas ilegíveis, duplicatas.
+- **Pipeline**: etapa "Leitura dos dados acadêmicos" ativa; erro novo `HISTORY_PARSE_FAILED`.
+- **Tela "Dados lidos do seu histórico"** (`/analise`): aluno e curso, CRA oficial (com as casas decimais do
+  documento), carga horária, disciplinas por seção com filtro por situação e busca sem acento, equivalências e avisos.
+  No desktop, tabela; no celular, lista. Dados ausentes aparecem como "não encontrado" ou "—".
+
+### Validação com o histórico real (UFPB)
+
+- **54 de 54** disciplinas lidas (conferido com uma contagem independente por regex), 0 linhas ignoradas, 10 tabelas.
+- Todos os 13 campos de aluno e curso encontrados; CRA oficial encontrado; totalização fecha.
+- **Validação cruzada sem nenhum aviso**: a soma da CH das disciplinas cumpridas (aprovadas + dispensadas,
+  excluindo equivalentes/extracurriculares) é igual à carga integralizada informada. Isso confirma a regra com dado real.
+- Equivalências: os 3 pares citam códigos **e nomes** idênticos aos lidos na tabela.
+
+### Notas por funcionalidade
+
+| Funcionalidade | R1 | R2 (final) |
+|---|---:|---:|
+| Regressão das Etapas 1–2 | 10 | 10 |
+| Dados gerais (aluno e curso) | 10 | 9,6 |
+| CRA oficial | 10 | 10 |
+| Leitura da tabela (colunas pelo cabeçalho) | 10 | 9,8 |
+| Situações e naturezas | 10 | 9,8 |
+| Nomes das disciplinas | **7,0** | 10 |
+| Totalização, equivalências e validação cruzada | 10 | 10 |
+| Tratamento de erros | 10 | 10 |
+| Interface de conferência | 8,3 | 10 |
+| Responsividade | 9,0 | 10 |
+| Acessibilidade | 10 | 10 |
+| Privacidade | 10 | 10 |
+| Desempenho | 10 | 10 |
+| Testes automatizados | 9,0 | 10 |
+| **Média** | **9,52** | **9,94** |
+
+**Por que não é 10:** dados gerais, tabela e situações foram validados com **um** histórico real (UFPB) e dois layouts
+sintéticos. Aplica-se o teto de 9,8 do critério para o que depende de outras instalações do SIGAA. Os rótulos de dados
+gerais (−0,4) são a parte mais sujeita a variação; quando um rótulo é diferente, o campo aparece como
+"não encontrado", nunca com valor errado.
+
+### Problemas encontrados → corrigidos (rodada 1)
+
+| # | Problema | Severidade | Correção | Regressão |
+|---|---|---|---|---|
+| 1 | **Títulos de seção colados ao nome da última disciplina** ("MATEMÁTICA DISCRETA PERÍODO 2", "... TOTALIZAÇÃO"). Encontrado na **revisão visual com o histórico real**; os testes não pegaram porque nenhum conferia o nome da última linha antes de uma seção | **Crítico** | Continuação de nome exige alinhamento horizontal com o início do nome e proximidade vertical (relativos à altura da fonte) | 5 testes (unidade, lista completa de nomes da fixture, invariante no histórico real); confirmado que falham com a regra antiga |
+| 2 | Tabela no celular quebrava palavras no meio e cortava o selo de situação | Médio | Lista própria para celular; tabela a partir de 640 px | E2E em 320–1280 px + revisão visual |
+| 3 | CRA ausente: "não encontrado" gigante abaixo de "valor informado pelo histórico" (contraditório) | Menor | Mensagem explícita: nenhum valor apresentado como oficial | Unidade + E2E |
+| 4 | "Emitido em não encontrado"; "não encontrado" quebrando em caixas pequenas | Menor | Omite o trecho; `FieldValue compact` ("—" + texto para leitor de tela) | Unidade + E2E |
+| 5 | Fixture sintética com totalização incoerente (720 h) | Teste | Corrigida (480 h = soma real) | Validação cruzada sem avisos |
+| 6 | Privacidade: texto dizia que CPF "não é lido", mas o pdf.js extrai todo o texto para a memória | Menor (precisão) | Texto corrigido: não é interpretado, guardado nem exibido | — |
+| 7 | `tsconfig` mirava ES2017 | Menor | ES2022 | typecheck |
+
+### Decisões técnicas
+
+1. **Cabeçalho + validação de conteúdo.** Só a geometria falha em casos reais ("PENDENTE"); só o conteúdo falha em
+   colunas numéricas parecidas (CH × nota). Combinar os dois é robusto sem posições fixas.
+2. **A legenda do documento decide a natureza.** "OB" significa coisas diferentes em instituições diferentes.
+3. **O texto completo do PDF não sai da etapa de leitura.** A sessão guarda apenas o `AcademicHistory`.
+4. **Avisos em vez de correções silenciosas.** Nota 85 não vira 8,5; o aviso fica visível para o aluno.
+
+---
+
+## ETAPA 4 — Análise
+
 **Status:** PRÓXIMA
 
 **Plano:**
-- `core/parsing/sigaa/`: dados gerais (curso, campus, turno, currículo, ingresso, status, CRA oficial) por pares
-  rótulo→valor nas linhas, com fallback "logo abaixo" (caso do CRA).
-- Tabela de disciplinas usando as **colunas do cabeçalho** (posições x de "CH", "Nota", "Situação"...) da própria página,
-  e não posições fixas; suporte a "---", siglas e situações por extenso.
-- Normalização das situações (`APROVADO`, `REP. FALTA`, `EQUIVALÊNCIA`, `APROVEITADO`, `PENDENTE`, `MATRICULADO`...),
-  natureza (OB/OP/CO/CF/EQ, conforme a legenda do próprio documento), totalização (exigido, integralizado, pendente)
-  e equivalências.
-- Validação cruzada: soma de CH × totalização; disciplinas sem nota; avisos sem dados pessoais.
+- CRA: **sempre o oficial** quando existir. Estimativa apenas quando ausente, usando a fórmula impressa no próprio
+  histórico quando disponível (ex.: UFPB: Σ(média × CH) / Σ CH, considerando aprovado, dispensado, reprovado e falta)
+  e sempre rotulada como estimativa.
+- Indicadores: média, aprovadas/reprovadas (nota e frequência), pendentes, em andamento, taxas, CH concluída/pendente
+  (pelos totais oficiais), progresso no curso, melhor/pior desempenho, evolução por período e ritmo
+  (período atual × mínimo/máximo).
+- Cada indicador com `Field<T>` (ausente quando não calculável) e definição documentada.

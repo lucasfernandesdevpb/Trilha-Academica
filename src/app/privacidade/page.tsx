@@ -1,4 +1,4 @@
-import { Cpu, EyeOff, FileX2, RefreshCw, ScrollText, ServerOff } from "lucide-react";
+import { Cpu, EyeOff, FileX2, RefreshCw, ScanSearch, ScrollText, ServerOff } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,6 +21,11 @@ const ITEMS = [
     icon: RefreshCw,
     title: "A análise some ao recarregar",
     text: "Os resultados ficam apenas na memória desta aba. Ao recarregar ou fechar a página, eles são descartados.",
+  },
+  {
+    icon: ScanSearch,
+    title: "Lemos só o necessário",
+    text: "Do seu histórico aproveitamos os dados acadêmicos (curso, disciplinas, notas, situações, CRA). Nome e matrícula aparecem apenas para você conferir a leitura. CPF, filiação, data e local de nascimento não são interpretados, guardados nem exibidos — o texto completo do PDF existe só na memória da aba, durante a leitura.",
   },
   {
     icon: EyeOff,

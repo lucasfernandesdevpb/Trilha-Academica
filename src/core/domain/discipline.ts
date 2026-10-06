@@ -35,12 +35,30 @@ export const DISCIPLINE_STATUS_LABEL: Record<DisciplineStatus, string> = {
   other: "Outra situação",
 };
 
-export type DisciplineNature = "mandatory" | "elective" | "complementary" | "unknown";
+/**
+ * Natureza do componente. Só é atribuída quando o PRÓPRIO documento explica a sigla
+ * (seção de legendas); caso contrário fica "unknown" e a sigla original é preservada em `typeCode`.
+ */
+export const DISCIPLINE_NATURES = ["mandatory", "elective", "flexible", "equivalent", "extracurricular", "unknown"] as const;
+export type DisciplineNature = (typeof DISCIPLINE_NATURES)[number];
+
+export const DISCIPLINE_NATURE_LABEL: Record<DisciplineNature, string> = {
+  mandatory: "Obrigatória",
+  elective: "Optativa",
+  flexible: "Flexível/livre",
+  equivalent: "Equivalente",
+  extracurricular: "Extracurricular",
+  unknown: "Não informada",
+};
 
 /** Uma disciplina (componente curricular) como aparece no histórico. */
 export interface Discipline {
-  /** Identificador estável dentro do histórico (ex.: `${code}-${term}-${index}`). */
+  /** Identificador estável dentro do histórico (ex.: `p2-r14`). */
   readonly id: string;
+  /** Página do PDF onde a linha aparece (1-based). */
+  readonly page: number;
+  /** Título da seção/bloco onde aparece (ex.: "PERÍODO 3", "EXTRACURRICULAR"), se houver. */
+  readonly section: Field<string>;
   readonly code: Field<string>;
   readonly name: Field<string>;
   readonly term: Field<TermId>;
@@ -51,8 +69,12 @@ export interface Discipline {
   readonly grade: Field<number>;
   /** Frequência em percentual (0–100). */
   readonly attendancePercent: Field<number>;
+  /** Turma. */
+  readonly classGroup: Field<string>;
   readonly status: DisciplineStatus;
   /** Texto original da situação, exatamente como no documento. */
   readonly rawStatus: string;
+  /** Sigla de tipo/natureza como no documento (ex.: "OB", "OP"). */
+  readonly typeCode: Field<string>;
   readonly nature: DisciplineNature;
 }

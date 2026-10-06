@@ -4,18 +4,17 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getUserMessage, type ErrorCode } from "@/core/errors";
 import { PIPELINE_STAGES } from "@/core/pipeline";
-import type { AnalysisResult } from "@/core/domain";
+import type { AcademicHistory, AnalysisResult } from "@/core/domain";
 import { useAnalysisSession } from "@/features/session/analysis-session";
 import { browserPdfExtractor, preloadPdfEngine } from "@/services/pdf/browser-extractor";
 import { createLocalHistoryProcessor, type HistoryProcessor } from "@/services/processing";
 import { useHistoryProcessing } from "../hooks/use-history-processing";
 import { HowToDownload } from "./how-to-download";
 import { ProcessingSteps } from "./processing-steps";
-import { RecognitionSummary } from "./recognition-summary";
 import { SelectedFile } from "./selected-file";
 import { UploadDropzone } from "./upload-dropzone";
 
@@ -26,7 +25,7 @@ const MIN_STAGE_MS = 450;
 
 export function UploadPanel({ processor: injected }: { processor?: HistoryProcessor }) {
   const router = useRouter();
-  const { setResult } = useAnalysisSession();
+  const { setResult, setHistory } = useAnalysisSession();
   const processor = useMemo(
     () =>
       injected ??
@@ -44,7 +43,14 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
     },
     [router, setResult],
   );
-  const { state, selectFiles, start, cancel, reset } = useHistoryProcessing({ processor, onCompleted });
+  const onHistoryParsed = useCallback(
+    (history: AcademicHistory) => {
+      setHistory(history);
+      router.push("/analise");
+    },
+    [router, setHistory],
+  );
+  const { state, selectFiles, start, cancel, reset } = useHistoryProcessing({ processor, onCompleted, onHistoryParsed });
 
   const errorId = useId();
   const analyzeRef = useRef<HTMLButtonElement>(null);
@@ -113,28 +119,25 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
             <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
               <Alert
                 tone="success"
-                title={state.context.recognition ? "Histórico do SIGAA reconhecido" : "Arquivo recebido e validado"}
+                title={state.context.history ? "Histórico lido com sucesso" : "Arquivo processado"}
                 actions={
-                  <Button variant="secondary" size="sm" onClick={reset}>
-                    <RotateCcw aria-hidden className="size-4" />
-                    Enviar outro arquivo
-                  </Button>
+                  <>
+                    {state.context.history ? (
+                      <ButtonLink href="/analise" size="sm">
+                        Ver dados lidos
+                        <ArrowRight aria-hidden className="size-4" />
+                      </ButtonLink>
+                    ) : null}
+                    <Button variant="secondary" size="sm" onClick={reset}>
+                      <RotateCcw aria-hidden className="size-4" />
+                      Enviar outro arquivo
+                    </Button>
+                  </>
                 }
               >
-                {state.context.recognition && state.context.document ? (
-                  <>
-                    <p>
-                      O texto foi lido e o documento passou nas verificações de formato e completude. A leitura das
-                      disciplinas e a análise do desempenho chegam nas próximas versões.
-                    </p>
-                    <RecognitionSummary
-                      recognition={state.context.recognition}
-                      pageCount={state.context.document.pageCount}
-                    />
-                  </>
-                ) : (
-                  <p>Seu PDF passou nas verificações iniciais. As próximas etapas da análise estão em desenvolvimento.</p>
-                )}
+                {state.context.history
+                  ? `${state.context.history.stats.rows} disciplinas identificadas. Abrindo a conferência dos dados…`
+                  : "As próximas etapas da análise estão em desenvolvimento."}
               </Alert>
             </div>
           ) : null}

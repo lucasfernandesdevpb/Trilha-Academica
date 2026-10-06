@@ -5,7 +5,7 @@ import { AppError, toAppError } from "@/core/errors";
 import { logEvent } from "@/core/logging/logger";
 import { initialStageStatuses, type StageId, type StageStatus, type StageStatusMap } from "@/core/pipeline";
 import { pickSingleFile, validateFileMetadata } from "@/core/upload";
-import type { AnalysisResult } from "@/core/domain";
+import type { AcademicHistory, AnalysisResult } from "@/core/domain";
 import type { HistoryProcessor, ProcessingContext } from "@/services/processing";
 
 /**
@@ -69,9 +69,11 @@ function reducer(state: ProcessingState, action: Action): ProcessingState {
 interface Options {
   readonly processor: HistoryProcessor;
   readonly onCompleted: (result: AnalysisResult) => void;
+  /** Histórico lido, mas a análise (etapas seguintes) ainda não existe. */
+  readonly onHistoryParsed?: (history: AcademicHistory) => void;
 }
 
-export function useHistoryProcessing({ processor, onCompleted }: Options) {
+export function useHistoryProcessing({ processor, onCompleted, onHistoryParsed }: Options) {
   const [state, dispatch] = useReducer(reducer, IDLE);
   const controllerRef = useRef<AbortController | null>(null);
 
@@ -117,10 +119,11 @@ export function useHistoryProcessing({ processor, onCompleted }: Options) {
     logEvent("info", "processing.finished", { status: outcome.status, durationMs });
     if (outcome.status === "completed" && outcome.context.result) {
       onCompleted(outcome.context.result);
-    } else {
-      dispatch({ type: "incomplete", context: outcome.context });
+      return;
     }
-  }, [state, processor, onCompleted]);
+    dispatch({ type: "incomplete", context: outcome.context });
+    if (outcome.context.history) onHistoryParsed?.(outcome.context.history);
+  }, [state, processor, onCompleted, onHistoryParsed]);
 
   const cancel = useCallback(() => controllerRef.current?.abort(), []);
   const reset = useCallback(() => {

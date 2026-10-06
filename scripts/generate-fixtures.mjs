@@ -73,6 +73,7 @@ const TERMS = [
       ["EX0202", "ÁLGEBRA LINEAR", "60", "OB", "2022.1", "01", "7.6", "APROVADO"],
       ["EX0301", "BANCO DE DADOS", "60", "OB", "2022.1", "01", "8.0", "APROVADO"],
       ["EX0302", "REDES DE COMPUTADORES", "60", "OB", "2026.1", "01", "---", "MATRICULADO"],
+      ["EX0303", "TÓPICOS ESPECIAIS EM ENGENHARIA DE", "60", "OP", "2022.1", "01", "9,5", "APROVADO", "SOFTWARE E SISTEMAS"],
     ],
   },
 ];
@@ -111,7 +112,11 @@ function table(items, title, rows, startY, pending = false) {
       const [code, name, ch, type, status] = row;
       [[code, 34], [name, 90], [ch, 360], [type, 395], [status, 470]].forEach(([t, x]) => items.push({ t, x, y }));
     } else {
-      row.forEach((t, i) => items.push({ t, x: COLS[i], y }));
+      row.slice(0, 8).forEach((t, i) => items.push({ t, x: COLS[i], y }));
+      if (row[8]) {
+        y -= 10; // continuação do nome na linha de baixo
+        items.push({ t: row[8], x: COLS[1], y });
+      }
     }
   }
   return y - 16;
@@ -136,9 +141,13 @@ async function sigaaSynthetic({ pages = [1, 2, 3] } = {}) {
         ["Currículo:", "0000001", 572],
         ["Ano/Per. Inicial:", "2021.1", 558],
         ["Status:", "ATIVO", 544],
+        ["Forma de Ingresso:", "SiSU", 530],
+        ["Prazo p/ Conclusão:", "2025.1 / 2027.1", 516],
       ];
       for (const [k, v, y] of acad) it.push({ t: k, x: 34, y }, { t: v, x: 136, y: y + 0.9 });
-      it.push({ t: "CRA:", x: 379, y: 520 }, { t: "7.45", x: 464, y: 502, size: 18, bold: true });
+      it.push({ t: "Período Letivo Atual:", x: 324, y: 544 }, { t: "4 (Mínimo: 8 , Máximo: 12) de 10", x: 402, y: 544 });
+      it.push({ t: "Trancamentos:", x: 345, y: 558 }, { t: "1 / 4", x: 402, y: 558 });
+      it.push({ t: "CRA:", x: 379, y: 496 }, { t: "7.45", x: 464, y: 478, size: 18, bold: true });
       footer(it, 1, 3);
       return it;
     },
@@ -158,11 +167,11 @@ async function sigaaSynthetic({ pages = [1, 2, 3] } = {}) {
       let y = table(it, "PERÍODO 4", PENDING, 760, true);
       it.push({ t: "TOTALIZAÇÃO", x: 270, y, bold: true });
       it.push({ t: "Exigido", x: 34, y: y - 14 }, { t: "3000", x: 520, y: y - 14 });
-      it.push({ t: "Integralizado", x: 34, y: y - 26 }, { t: "720", x: 520, y: y - 26 });
-      it.push({ t: "Pendente", x: 34, y: y - 38 }, { t: "2280", x: 520, y: y - 38 });
+      it.push({ t: "Integralizado", x: 34, y: y - 26 }, { t: "480", x: 520, y: y - 26 });
+      it.push({ t: "Pendente", x: 34, y: y - 38 }, { t: "2520", x: 520, y: y - 38 });
       y -= 70;
       it.push({ t: "LEGENDAS", x: 270, y, bold: true });
-      [["OB", "COMPONENTE CURRICULAR OBRIGATÓRIO"], ["OP", "COMPONENTE CURRICULAR OPTATIVO"], ["CH", "CARGA HORÁRIA"], ["CRA", "COEFICIENTE DE RENDIMENTO ACADÊMICO"]].forEach(([k, v], i) =>
+      [["OB", "COMPONENTE CURRICULAR OBRIGATÓRIO"], ["OP", "COMPONENTE CURRICULAR OPTATIVO"], ["CO", "COMPONENTE CURRICULAR COMPLEMENTAR OBRIGATÓRIO"], ["CH", "CARGA HORÁRIA"], ["CRA", "COEFICIENTE DE RENDIMENTO ACADÊMICO"]].forEach(([k, v], i) =>
         it.push({ t: k, x: 60, y: y - 12 * (i + 1) }, { t: v, x: 120, y: y - 12 * (i + 1) }),
       );
       footer(it, 3, 3);
@@ -279,6 +288,26 @@ async function manyPages(count) {
 }
 
 // ---------------------------------------------------------------------------
+// 7) SIGAA reconhecível, mas sem tabela legível (cada linha é um texto único, sem colunas)
+// ---------------------------------------------------------------------------
+async function sigaaWithoutTable() {
+  const fonts = await newDoc({ creator: "Gerador de fixtures" });
+  const page = fonts.doc.addPage([595, 842]);
+  [
+    "UFEX - Universidade Federal de Exemplo",
+    "Histórico Escolar Emitido em 01/03/2026 às 10:00h",
+    "Matrícula: 20210000003",
+    "Componente Curricular CH Tipo Ano/Sem Turma Nota Situação",
+    "EX0101 DISCIPLINA A 60 OB 2021.1 01 8.0 APROVADO",
+    "EX0102 DISCIPLINA B 60 OB 2021.2 01 3.0 REPROVADO",
+    "EX0103 DISCIPLINA C 60 OB 2022.1 01 7.0 APROVADO",
+    "CRA: 6.00",
+    "Verificar autenticidade em https://sigaa.ufex.edu.br/sigaa/documentos. Código de verificação: 0 Página 1 de 1",
+  ].forEach((t, i) => page.drawText(t, { x: 34, y: 800 - i * 14, size: 8, font: fonts.font }));
+  return fonts.doc;
+}
+
+await save("sigaa-sem-tabela.pdf", await sigaaWithoutTable());
 await save("sigaa-sintetico.pdf", await sigaaSynthetic());
 await save("sigaa-incompleto.pdf", await sigaaSynthetic({ pages: [1, 2] }));
 await save("sigaa-layout-alternativo.pdf", await sigaaAlternative());

@@ -8,19 +8,21 @@ const processor = () => createLocalHistoryProcessor({ extractor: nodeExtractor()
 const fixtureFile = (name: string) => new File([readPdf(name)], name, { type: "application/pdf" });
 
 describe("LocalHistoryProcessor (Etapas 1 e 2, pdf.js real)", () => {
-  it("histórico sintético: upload → extração → validação, e para no parser (Etapa 3)", async () => {
+  it("histórico sintético: upload → extração → validação → leitura, e para na análise (Etapa 4)", async () => {
     const stages: string[] = [];
     const out = await processor().process(fixtureFile("sigaa-sintetico.pdf"), {
       onStageChange: (s, st) => stages.push(`${s}:${st}`),
     });
-    expect(out).toMatchObject({ status: "incomplete", stoppedAt: "parsing" });
+    expect(out).toMatchObject({ status: "incomplete", stoppedAt: "analysis" });
     expect(out.context.document?.pageCount).toBe(3);
     expect(out.context.recognition?.format).toBe("sigaa");
+    expect(out.context.history?.stats.rows).toBe(14);
     expect(stages).toEqual([
       "upload:running", "upload:done",
       "extraction:running", "extraction:done",
       "validation:running", "validation:done",
-      "parsing:unavailable", "analysis:unavailable",
+      "parsing:running", "parsing:done",
+      "analysis:unavailable",
     ]);
   });
 
@@ -32,6 +34,7 @@ describe("LocalHistoryProcessor (Etapas 1 e 2, pdf.js real)", () => {
     ["PDF mínimo sem conteúdo acadêmico", new File([buildMinimalPdf("Teste de documento qualquer com texto suficiente para leitura")], "h.pdf", { type: "application/pdf" }), "validation", "HISTORY_UNRECOGNIZED"],
     ["outro sistema", fixtureFile("outro-sistema.pdf"), "validation", "HISTORY_OTHER_SYSTEM"],
     ["incompleto", fixtureFile("sigaa-incompleto.pdf"), "validation", "HISTORY_INCOMPLETE"],
+    ["SIGAA sem tabela legível", fixtureFile("sigaa-sem-tabela.pdf"), "parsing", "HISTORY_PARSE_FAILED"],
   ])("%s → falha em '%s' com %s", async (_label, file, stage, code) => {
     const out = await processor().process(file);
     expect(out).toMatchObject({ status: "failed", failedAt: stage, error: { code } });

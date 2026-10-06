@@ -8,16 +8,60 @@ export interface Student {
   readonly registration: Field<string>; // matrícula
 }
 
+export interface PeriodProgress {
+  /** Período letivo atual do aluno no curso (ex.: 10). */
+  readonly current: number;
+  readonly min?: number;
+  readonly max?: number;
+}
+
+export interface CompletionDeadline {
+  readonly expected: TermId;
+  readonly max?: TermId;
+}
+
+export interface LockedTermsUsage {
+  readonly used: number;
+  readonly max?: number;
+}
+
 export interface Course {
+  /** Nome do curso (ex.: "SISTEMAS DE INFORMAÇÃO (BACHARELADO)"). */
   readonly name: Field<string>;
   readonly campus: Field<string>;
-  readonly curriculum: Field<string>; // currículo / estrutura curricular
   readonly shift: Field<string>; // turno
+  readonly modality: Field<string>; // presencial / a distância
+  readonly curriculum: Field<string>; // currículo / estrutura curricular
   readonly entryTerm: Field<TermId>; // período de ingresso
+  readonly entryForm: Field<string>; // forma de ingresso (SiSU...)
   readonly academicStatus: Field<string>; // situação acadêmica (ATIVO, CONCLUÍDO...)
-  /** Carga horária exigida para integralização, quando o histórico informa. */
-  readonly requiredWorkloadHours: Field<number>;
-  readonly requiredCredits: Field<number>;
+  readonly periodProgress: Field<PeriodProgress>;
+  readonly completionDeadline: Field<CompletionDeadline>;
+  readonly lockedTerms: Field<LockedTermsUsage>;
+}
+
+/** Totalização de carga horária, como informada pelo histórico (horas). */
+export interface WorkloadSummary {
+  readonly required: Field<number>;
+  readonly completed: Field<number>;
+  readonly pending: Field<number>;
+}
+
+/** "Cumpriu X através de Y". */
+export interface Equivalence {
+  readonly fulfilledCode: string;
+  readonly fulfilledName: string;
+  readonly viaCode: string;
+  readonly viaName: string;
+}
+
+/** Estatísticas da leitura — para transparência e para detectar regressões do parser. */
+export interface ParseStats {
+  /** Linhas de tabela reconhecidas como disciplina. */
+  readonly rows: number;
+  /** Linhas com cara de disciplina que não puderam ser lidas. */
+  readonly skippedRows: number;
+  readonly tables: number;
 }
 
 /** Índices oficiais impressos no histórico (nunca calculados aqui). */
@@ -27,6 +71,13 @@ export interface OfficialIndices {
   readonly others: Readonly<Record<string, number>>;
 }
 
+/** Sobre o documento de origem (transparência da leitura). */
+export interface DocumentSource {
+  readonly pageCount: number;
+  /** Confiança do reconhecimento do formato, 0–1. */
+  readonly recognitionConfidence: number;
+}
+
 /** Formatos de histórico reconhecidos. Extensível para outras instituições/sistemas. */
 export type HistoryFormat = "sigaa" | "unknown";
 
@@ -34,11 +85,17 @@ export type HistoryFormat = "sigaa" | "unknown";
 export interface AcademicHistory {
   readonly format: HistoryFormat;
   readonly institution: Field<string>;
+  readonly issuedAt: Field<string>; // dd/mm/aaaa
+  readonly source: DocumentSource;
   readonly student: Student;
   readonly course: Course;
+  /** Períodos letivos em que houve disciplinas, em ordem cronológica. */
   readonly terms: readonly AcademicTerm[];
   readonly disciplines: readonly Discipline[];
   readonly officialIndices: OfficialIndices;
+  readonly workload: WorkloadSummary;
+  readonly equivalences: readonly Equivalence[];
+  readonly stats: ParseStats;
   /** Avisos do parser (linhas ilegíveis, campos ausentes...). Sem dados pessoais. */
   readonly warnings: readonly string[];
 }

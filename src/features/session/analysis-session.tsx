@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import type { AnalysisResult } from "@/core/domain";
+import type { AcademicHistory, AnalysisResult } from "@/core/domain";
 
 /**
  * Sessão da análise mantida SOMENTE em memória.
@@ -12,7 +12,11 @@ import type { AnalysisResult } from "@/core/domain";
  * (com consentimento) sem mudar os componentes que a consomem.
  */
 interface AnalysisSession {
+  /** Histórico interpretado (Etapa 3). */
+  readonly history: AcademicHistory | null;
+  /** Análise completa (Etapa 4+). */
   readonly result: AnalysisResult | null;
+  readonly setHistory: (history: AcademicHistory) => void;
   readonly setResult: (result: AnalysisResult) => void;
   readonly clear: () => void;
 }
@@ -20,10 +24,26 @@ interface AnalysisSession {
 const AnalysisSessionContext = createContext<AnalysisSession | null>(null);
 
 export function AnalysisSessionProvider({ children }: { children: ReactNode }) {
+  const [history, setHistoryState] = useState<AcademicHistory | null>(null);
   const [result, setResultState] = useState<AnalysisResult | null>(null);
   const value = useMemo<AnalysisSession>(
-    () => ({ result, setResult: setResultState, clear: () => setResultState(null) }),
-    [result],
+    () => ({
+      history: result?.history ?? history,
+      result,
+      setHistory: (next) => {
+        setResultState(null);
+        setHistoryState(next);
+      },
+      setResult: (next) => {
+        setHistoryState(next.history);
+        setResultState(next);
+      },
+      clear: () => {
+        setHistoryState(null);
+        setResultState(null);
+      },
+    }),
+    [history, result],
   );
   return <AnalysisSessionContext.Provider value={value}>{children}</AnalysisSessionContext.Provider>;
 }
