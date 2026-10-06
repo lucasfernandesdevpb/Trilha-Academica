@@ -10,7 +10,10 @@ import { FieldValue } from "@/components/ui/field-value";
 import type { AcademicHistory, Indicators } from "@/core/domain";
 import { useAnalysisSession } from "@/features/session/analysis-session";
 import { formatDecimal } from "@/lib/format";
-import { IndicatorsSection } from "../indicators/indicators-section";
+import { Tabs } from "@/components/ui/tabs";
+import { DistributionChart, EvolutionChart, OutcomesChart } from "@/features/dashboard/charts";
+import { Insights } from "@/features/dashboard/insights";
+import { Overview } from "@/features/dashboard/overview";
 import { DisciplinesTable } from "./disciplines-table";
 
 function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] }) {
@@ -27,14 +30,12 @@ function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] 
 }
 
 /**
- * Conferência dos dados lidos do histórico (Etapa 3). Mostra tudo o que foi
- * identificado — e o que não foi — para o aluno validar antes da análise.
+ * Página da análise (dashboard): cabeçalho, avisos e três abas —
+ * Painel (visão geral, gráficos, destaques), Disciplinas e Dados lidos.
  */
 export function HistoryReview({ history, indicators }: { history: AcademicHistory; indicators: Indicators }) {
   const router = useRouter();
   const { clear } = useAnalysisSession();
-  const { course, student, officialIndices } = history;
-
   const restart = () => {
     clear();
     router.push("/");
@@ -52,7 +53,7 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
             {history.issuedAt.status === "found" ? `Emitido em ${history.issuedAt.value} · ` : ""}
             {history.source.pageCount}{" "}
             {history.source.pageCount === 1 ? "página" : "páginas"} · {history.stats.rows} disciplinas identificadas ·
-            reconhecimento {Math.round(history.source.recognitionConfidence * 100)}%. Confira se está tudo certo.
+            reconhecimento {Math.round(history.source.recognitionConfidence * 100)}%.
           </p>
         </div>
         <Button variant="secondary" onClick={restart} className="shrink-0">
@@ -60,11 +61,6 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
           Enviar outro histórico
         </Button>
       </header>
-
-      <Alert tone="info" title="Gráficos e recomendações em breve">
-        Os indicadores abaixo já são calculados a partir do seu histórico. O painel com gráficos e as recomendações
-        personalizadas chegam nas próximas etapas do aplicativo.
-      </Alert>
 
       {history.warnings.length > 0 ? (
         <Alert tone="warning" title="Pontos para conferir na leitura">
@@ -76,9 +72,62 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
         </Alert>
       ) : null}
 
-      <IndicatorsSection indicators={indicators} />
+      <Tabs
+        label="Seções da análise"
+        items={[
+          {
+            id: "painel",
+            label: "Painel",
+            content: (
+              <div className="flex flex-col gap-8">
+                <Overview indicators={indicators} />
+                <section aria-labelledby="graficos" className="flex flex-col gap-4">
+                  <h2 id="graficos" className="text-lg font-semibold text-text">
+                    Gráficos
+                  </h2>
+                  <EvolutionChart indicators={indicators} />
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <OutcomesChart indicators={indicators} />
+                    <DistributionChart indicators={indicators} />
+                  </div>
+                </section>
+                <Insights indicators={indicators} />
+                <Alert tone="info" title="Recomendações em breve">
+                  A avaliação do desempenho e as recomendações personalizadas chegam na próxima versão do aplicativo.
+                </Alert>
+              </div>
+            ),
+          },
+          {
+            id: "disciplinas",
+            label: `Disciplinas (${history.disciplines.length})`,
+            content: <DisciplinesTable disciplines={history.disciplines} />,
+          },
+          {
+            id: "dados",
+            label: "Dados lidos",
+            content: (
+              <div className="flex flex-col gap-6">
+                <HistoryData history={history} />
+              </div>
+            ),
+          },
+        ]}
+      />
 
-      <h2 className="mt-2 text-xl font-semibold text-text">Dados lidos do histórico</h2>
+      <p className="flex items-center gap-2 text-xs text-text-muted">
+        <TriangleAlert aria-hidden className="size-4 shrink-0" />
+        Estes dados existem só nesta aba do navegador e são apagados ao recarregar a página.
+      </p>
+    </div>
+  );
+}
+
+/** Dados lidos do histórico: aluno e curso, outros índices e equivalências. */
+function HistoryData({ history }: { history: AcademicHistory }) {
+  const { course, student, officialIndices } = history;
+  return (
+    <>
       <Card className="p-5">
           <h2 className="mb-4 flex items-center gap-2 font-semibold text-text">
             <BookOpenCheck aria-hidden className="size-5 text-primary" />
@@ -139,8 +188,6 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
         </p>
       ) : null}
 
-      <DisciplinesTable disciplines={history.disciplines} />
-
       {history.equivalences.length > 0 ? (
         <Card className="p-5">
           <h2 className="flex items-center gap-2 font-semibold text-text">
@@ -158,11 +205,6 @@ export function HistoryReview({ history, indicators }: { history: AcademicHistor
           </ul>
         </Card>
       ) : null}
-
-      <p className="flex items-center gap-2 text-xs text-text-muted">
-        <TriangleAlert aria-hidden className="size-4 shrink-0" />
-        Estes dados existem só nesta aba do navegador e são apagados ao recarregar a página.
-      </p>
-    </div>
+    </>
   );
 }

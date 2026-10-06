@@ -33,6 +33,7 @@ test("layout alternativo do SIGAA também é lido", async ({ page }) => {
   // Sem CRA e sem CH no documento: nada é apresentado como oficial nem estimado; o IRA aparece separado.
   await expect(page.getByTestId("indicator-cra")).toContainText("Não disponível");
   await expect(page.getByTestId("indicator-cra")).not.toContainText("Oficial");
+  await page.getByRole("tab", { name: "Dados lidos" }).click();
   await expect(page.getByText("Outros índices informados no histórico: IRA 6,80")).toBeVisible();
   // Sem data de emissão: o cabeçalho não mostra "Emitido em".
   await expect(page.getByText(/Emitido em/)).toHaveCount(0);

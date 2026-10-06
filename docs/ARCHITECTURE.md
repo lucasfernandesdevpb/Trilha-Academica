@@ -10,7 +10,7 @@
 | Ícones / fontes | lucide-react, Geist **auto-hospedada** | Nenhuma requisição a terceiros (privacidade). |
 | Testes | **Vitest** + Testing Library; **Playwright** + axe-core | Unidade/componente rápidos; E2E em navegador real, desktop e celular, com auditoria de acessibilidade. |
 | Leitura de PDF | **pdf.js 6** (`pdfjs-dist`, build *legacy*) em Web Worker | Extrai texto **com coordenadas** no navegador; *legacy* = compatível com celulares antigos; carregado sob demanda. |
-| Gráficos (Etapa 5) | Recharts (a confirmar na etapa) | Declarativo, responsivo, bom com React. |
+| Gráficos (Etapa 5) | SVG próprio (`components/charts`) | Sem dependência; controle total de acessibilidade (tabela equivalente, teclado), CSP e regras de dataviz. |
 
 ### Decisão principal: processamento no navegador
 
@@ -56,9 +56,10 @@ src/
 │   └── pdf/                  #   Implementação do extrator com pdf.js (worker no navegador; Node nos testes)
 ├── features/                 # FUNCIONALIDADES de UI (componentes + hooks por domínio)
 │   ├── upload/               #   Dropzone, lista de etapas, máquina de estados do upload
-│   ├── analysis/             #   Dashboard
+│   ├── analysis/             #   Página da análise (abas), tabela de disciplinas, dados lidos
+│   ├── dashboard/            #   Painel: modelo puro + visão geral, gráficos, destaques
 │   └── session/              #   Sessão da análise (somente memória)
-├── components/{ui,layout}/   # Componentes visuais reutilizáveis (Button, Card, Alert, Header...)
+├── components/{ui,layout,charts}/ # Componentes visuais reutilizáveis (Button, Card, Tabs, Header, gráficos SVG...)
 └── lib/                      # Utilitários genéricos (cn, formatação)
 ```
 

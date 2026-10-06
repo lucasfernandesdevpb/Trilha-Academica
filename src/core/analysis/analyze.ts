@@ -1,5 +1,6 @@
 import { found, missing, type AcademicHistory, type AnalysisResult, type Indicators, type Metric } from "../domain";
 import { countStatuses } from "./counts";
+import { gradeDistribution } from "./distribution";
 import { craConsistency, craRuleOf, resolveCra } from "./cra";
 import { gradedAttempts, mean, round, weightedMean } from "./grades";
 import { bestAndWorst, difficulties } from "./highlights";
@@ -58,6 +59,7 @@ export function computeIndicators(history: AcademicHistory): Indicators {
     failureRate: rate(counts.failed, "reprovação", "reprovações"),
     workload,
     courseProgress: courseProgress(workload),
+    gradeDistribution: gradeDistribution(disciplines),
     best,
     worst,
     byTerm,

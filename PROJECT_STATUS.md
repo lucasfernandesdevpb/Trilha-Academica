@@ -11,11 +11,11 @@
 | 2 — Leitura do PDF (extração, validação, formato) | ✅ **CONCLUÍDA** (2 rodadas) | **9,95** |
 | 3 — Parser acadêmico | ✅ **CONCLUÍDA** (2 rodadas) | **9,94** |
 | 4 — Análise (CRA, estatísticas, evolução) | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
-| 5 — Dashboard (cards, gráficos, tabelas) | ⏭️ **PRÓXIMA** | — |
-| 6 — Recomendações e nota de desempenho | ⏳ Pendente | — |
+| 5 — Dashboard (cards, gráficos, tabelas) | ✅ **CONCLUÍDA** (2 rodadas) | **9,97** |
+| 6 — Recomendações e nota de desempenho | ⏭️ **PRÓXIMA** | — |
 | 7 — Refinamento | ⏳ Pendente | — |
 
-**Suíte atual:** 336 testes unitários/componentes · 99 E2E (desktop + celular) · cobertura 97,5% das linhas
+**Suíte atual:** 355 testes unitários/componentes · 103 E2E (desktop + celular) · cobertura 97,6% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -327,9 +327,90 @@ ignora pré-requisitos, oferta de turmas e estágio/TCC. É rotulada como estima
 
 ## ETAPA 5 — Dashboard
 
-**Status:** PRÓXIMA
+**Status:** CONCLUÍDA · **Média final:** 9,97/10 (rodada 1: 9,41)
 
-**Plano:** transformar a seção de indicadores num painel visual: cards de visão geral; gráficos de evolução das
-médias por período (com o CRA acumulado estimado identificado como tal), aprovações × reprovações, distribuição das
-notas, concluído × pendente e desempenho por período. Tudo acessível (tabela/descrição alternativa para cada gráfico),
-responsivo e sem sobrecarregar a interface.
+### Implementado
+
+- **Página da análise em abas** (`components/ui/tabs.tsx`, padrão WAI-ARIA; ← → Home End): **Painel**,
+  **Disciplinas (n)** e **Dados lidos**. Painéis inativos ficam montados e ocultos, então filtros e busca sobrevivem
+  à troca de aba.
+- **Visão geral** (`features/dashboard/overview.tsx`):
+  - CRA como número em destaque (oficial com as casas impressas, ou estimativa rotulada com a fórmula), com médias
+    ponderada e simples logo abaixo.
+  - Progresso no curso com medidor (`role="meter"`) e carga horária integralizada, pendente e exigida.
+  - Quatro números-chave: aprovação, componentes concluídos (códigos distintos), reprovações e pendências.
+    Ficaram como números e não como gráficos, porque um gráfico de uma barra só não acrescenta nada.
+- **Três gráficos em SVG próprio** (`components/charts/*`), sem nova dependência; Recharts foi descartado (≈ 100 kB
+  e um controle mais fraco de acessibilidade e de CSP):
+  - Evolução: linha da média do período e CRA acumulado estimado **tracejado** (o tracejado é reservado à estimativa),
+    num único eixo de 0 a 10, com a maior queda indicada na nota do gráfico.
+  - Desempenho por período: colunas empilhadas de aprovações, reprovações e trancamentos.
+  - Distribuição das notas: 10 faixas, série única, valores no topo e sem legenda.
+- **Regras da skill de dataviz aplicadas:**
+  - Paleta validada (claro e escuro), atribuída sempre na mesma ordem.
+  - Barras ≤ 24 px, ponta arredondada de 4 px e 2 px de intervalo; linhas de 2 px; marcadores com anel.
+  - Grade fina; legenda a partir de 2 séries; rótulos diretos só nas pontas e omitidos se colidirem.
+  - Tooltip com o valor primeiro; nenhum gráfico de dois eixos.
+- **Acessibilidade dos gráficos:**
+  - Todo gráfico tem uma **tabela equivalente** ("Ver tabela"/"Ver gráfico", `aria-pressed`). A tabela de desempenho
+    também traz a CH aprovada por período, que vinha da tabela da Etapa 4.
+  - Cada gráfico é uma única parada de Tab; as setas, Home, End e Esc percorrem os pontos, com anúncio `aria-live`.
+  - Os valores do tooltip também estão na tabela.
+- **Estados vazios** explicativos (nunca eixos vazios); cada indisponibilidade mostra o motivo.
+
+### Validação
+
+- 355 testes unitários, 103 E2E e axe sem violações em claro e escuro, nas 3 abas e com as tabelas abertas.
+- Sem rolagem horizontal de 320 a 1280 px em cada aba.
+- Nenhum erro de console nem violação de CSP durante a interação com os gráficos.
+- Revisão visual por captura de tela: desktop claro e escuro, 390 px e 320 px. Com o histórico real a revisão foi
+  feita só no espaço de trabalho, e nenhuma captura foi versionada.
+- Os novos valores esperados nos testes foram conferidos à mão contra a tabela do PDF sintético (ex.: 8 componentes
+  concluídos = 7 códigos aprovados distintos + 1 dispensada).
+
+### Notas por funcionalidade
+
+| Funcionalidade | Rodada 1 | Rodada 2 | Observação |
+|---|---:|---:|---|
+| Visão geral (CRA, progresso, KPIs) | 9,0 | 10,0 | Médias ponderada/simples tinham sumido com a seção antiga; card de progresso deixava vão |
+| Gráfico de evolução | 9,3 | 9,9 | Tooltip cortava "CRA acumulado (estimativa)". Residual: o tooltip pode cobrir parte da linha (só realça; a tabela tem tudo) |
+| Desempenho por período | 9,3 | 10,0 | CH aprovada por período (da Etapa 4) restaurada na tabela equivalente |
+| Distribuição das notas | 10,0 | 10,0 | — |
+| Destaques e ritmo | 10,0 | 10,0 | — |
+| Tabela equivalente / teclado / leitores de tela | 10,0 | 10,0 | — |
+| Abas e layout | 8,8 | 9,8 | Cartões cresciam até a largura da tabela (rolagem a 320 px). Residual: a 320 px a barra de abas rola dentro de si mesma |
+| Responsividade e modo escuro | 8,5 | 10,0 | Título espremido pelo botão "Ver tabela" e etiqueta "Calculado" colidindo a 320 px |
+| Segurança (CSP) e privacidade | 9,0 | 10,0 | Marcador de altura usava `style=` no HTML do servidor, o que a CSP de produção bloqueia (salto de layout) |
+| Testes e regressão | 9,0 | 10,0 | `test:e2e` sozinho testava um build antigo |
+| **Média** | **9,41** | **9,97** | |
+
+### Problemas encontrados → corrigidos (rodada 1)
+
+1. **Build antigo nos E2E:** rodar `npm run test:e2e` sozinho servia o build anterior. Criado o `pretest:e2e`
+   (`next build`), e o `verify` deixou de compilar duas vezes.
+2. **CSP:** o espaço reservado de altura dos gráficos usava o atributo `style`, que a CSP com nonce de produção
+   bloqueia. Trocado por um `<svg height>`. Já o tooltip é posicionado pelo CSSOM no cliente, o que a CSP permite
+   (verificado no E2E).
+3. **Rolagem a 320 px com tabelas abertas:** os itens do grid tinham `min-width: auto`. Corrigido com `min-w-0` no
+   cartão do gráfico.
+4. **Tooltip truncava** o nome da série: largura de 232 px e quebra de linha.
+5. **Celular:** o botão "Ver tabela" passou a mostrar só o ícone (nome acessível completo e alvo de 44 px); o
+   cabeçalho dos números-chave quebra a linha em vez de colidir.
+6. **Informação perdida na migração:** as médias ponderada e simples e a CH aprovada por período voltaram (cartão do
+   CRA e tabela equivalente).
+7. O cartão de progresso passou a ocupar toda a altura da linha.
+
+### Decisões técnicas
+
+- **SVG em pixels reais** (com `ResizeObserver`) em vez de `viewBox` escalado: o texto mantém sempre 11 px.
+  Escalas em funções puras (`scale.ts`), com testes próprios.
+- **Modelo do painel** (`features/dashboard/model.ts`) puro, sem React: os componentes só desenham.
+- Períodos sem nota ficam fora do gráfico de evolução, e nenhum valor é interpolado (um valor ausente interrompe a
+  linha).
+- Os dados de aluno e curso foram para a aba "Dados lidos", e o Painel abre direto nos números.
+
+---
+
+## ETAPA 6 — Recomendações e nota de desempenho
+
+**Status:** PRÓXIMA — só começa a pedido.

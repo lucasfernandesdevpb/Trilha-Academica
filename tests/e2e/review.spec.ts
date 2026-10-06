@@ -2,13 +2,21 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { analyze, expectReview, fixturePdf } from "./helpers";
 
+const problems: string[] = [];
+
 test.beforeEach(async ({ page }) => {
+  problems.length = 0;
+  page.on("console", (m) => (m.type() === "error" || /Content Security Policy/i.test(m.text())) && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(e.message));
   await page.goto("/");
   await analyze(page, fixturePdf("sigaa-sintetico.pdf"));
   await expectReview(page);
 });
 
-test("indicadores calculados (valores conferidos à mão no teste unitário)", async ({ page }) => {
+const tab = (page: import("@playwright/test").Page, name: string | RegExp) => page.getByRole("tab", { name });
+
+test("painel: indicadores calculados (valores conferidos à mão no teste unitário)", async ({ page }) => {
+  await expect(tab(page, "Painel")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("indicator-cra")).toContainText("7,45");
   await expect(page.getByTestId("indicator-cra")).toContainText("Oficial");
   // Oficial ≠ recálculo genérico (6,92): aviso de que o acumulado é aproximado.
@@ -16,14 +24,54 @@ test("indicadores calculados (valores conferidos à mão no teste unitário)", a
   await expect(page.getByTestId("indicator-wavg")).toContainText("6,92");
   await expect(page.getByTestId("indicator-approval")).toContainText("77,8%");
   await expect(page.getByTestId("indicator-progress")).toContainText("16%");
-  await expect(page.getByTestId("indicator-trend")).toContainText("em alta");
-  await expect(page.getByTestId("indicator-terms").locator("tbody tr")).toHaveCount(4);
+  await expect(page.getByTestId("indicator-completed")).toContainText("8");
+  await expect(page.getByTestId("chart-evolution")).toContainText("em alta");
   await expect(page.getByTestId("indicator-difficulties")).toContainText("aprovada depois");
   await expect(page.getByTestId("indicator-pace")).toContainText("19º período");
   await expect(page.getByTestId("indicator-pace")).toContainText("Estimativa");
 });
 
+test("gráficos: teclado, tooltip, tabela equivalente — sem violações de CSP", async ({ page }) => {
+  const evo = page.getByTestId("chart-evolution");
+  const svg = evo.getByRole("img");
+  await svg.focus();
+  // Foco ativa o último período com nota (2022.1); setas percorrem; anúncio para leitor de tela.
+  await expect(evo.locator("[aria-live]")).toContainText("2022.1: Média do período 8,4; CRA acumulado (estimativa) 6,9");
+  await page.keyboard.press("Home");
+  await expect(evo.locator("[aria-live]")).toContainText("2021.1: Média do período 6,2");
+  // Tooltip visível (posicionado via CSSOM — permitido pela CSP).
+  await expect(evo.locator(".pointer-events-none.absolute")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(evo.locator(".pointer-events-none.absolute")).toHaveCount(0);
+
+  const out = page.getByTestId("chart-outcomes");
+  await out.getByRole("img").scrollIntoViewIfNeeded();
+  const box = (await out.getByRole("img").boundingBox())!;
+  await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
+  await expect(out.locator("[aria-live]")).toContainText("Disciplinas");
+
+  await out.getByRole("button", { name: "Ver tabela" }).click();
+  await expect(out.getByRole("table")).toContainText("2021.1");
+  await expect(out.getByRole("table")).toContainText("CH aprovada");
+  await expect(out.getByRole("img")).toHaveCount(0);
+  await out.getByRole("button", { name: "Ver gráfico" }).click();
+  await expect(out.getByRole("img")).toBeVisible();
+
+  // Sem SVG fora do contêiner (nada vaza do card).
+  for (const id of ["chart-evolution", "chart-outcomes", "chart-distribution"]) {
+    const card = (await page.getByTestId(id).boundingBox())!;
+    const chart = (await page.getByTestId(id).getByRole("img").boundingBox())!;
+    expect(chart.x + chart.width, id).toBeLessThanOrEqual(card.x + card.width);
+  }
+  expect(problems).toEqual([]);
+});
+
 test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
+  const progress = page.getByTestId("indicator-progress");
+  for (const hours of ["3.000 h", "480 h", "2.520 h"]) {
+    await expect(progress.locator("dd", { hasText: new RegExp(`^${hours.replace(".", "\\.")}$`) })).toBeVisible();
+  }
+  await tab(page, "Dados lidos").click();
   await expect(page.getByText("UFEX - Universidade Federal de Exemplo").first()).toBeVisible();
   for (const text of [
     "CIÊNCIA DA COMPUTAÇÃO (BACHARELADO)",
@@ -37,9 +85,6 @@ test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
   ]) {
     await expect(page.getByText(text, { exact: true })).toBeVisible();
   }
-  for (const hours of ["3.000 h", "480 h", "2.520 h"]) {
-    await expect(page.locator("dd", { hasText: new RegExp(`^${hours.replace(".", "\\.")}$`) })).toBeVisible();
-  }
   // Sem avisos: a soma das disciplinas cumpridas confere com o integralizado.
   await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
 });
@@ -47,6 +92,7 @@ test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
 const rows = (page: import("@playwright/test").Page) => page.locator('[data-testid="discipline-row"]:visible');
 
 test("tabela/lista: seções, notas em pt-BR, situações e nome quebrado unido", async ({ page }) => {
+  await tab(page, /Disciplinas/).click();
   for (const section of ["PERÍODO 1", "PERÍODO 2", "PERÍODO 3", "PERÍODO 4"]) {
     await expect(page.locator("caption:visible, h3:visible", { hasText: section })).toBeVisible();
   }
@@ -60,7 +106,8 @@ test("tabela/lista: seções, notas em pt-BR, situações e nome quebrado unido"
   await expect(pending).toContainText("—");
 });
 
-test("filtro por situação e busca sem acento", async ({ page }) => {
+test("filtro por situação e busca sem acento; filtros sobrevivem à troca de aba", async ({ page }) => {
+  await tab(page, /Disciplinas/).click();
   await expect(rows(page)).toHaveCount(14);
   await page.getByRole("button", { name: /Reprovada por nota/ }).click();
   await expect(page.getByRole("button", { name: /Reprovada por nota/ })).toHaveAttribute("aria-pressed", "true");
@@ -70,6 +117,20 @@ test("filtro por situação e busca sem acento", async ({ page }) => {
   await expect(rows(page)).toHaveCount(2);
   await page.getByLabel("Buscar disciplina por nome ou código").fill("inexistente");
   await expect(page.getByText("Nenhuma disciplina corresponde ao filtro.")).toBeVisible();
+  await tab(page, "Painel").click();
+  await tab(page, /Disciplinas/).click();
+  await expect(page.getByLabel("Buscar disciplina por nome ou código")).toHaveValue("inexistente");
+});
+
+test("abas pelo teclado (← → Home End)", async ({ page }) => {
+  await tab(page, "Painel").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tab(page, /Disciplinas/)).toBeFocused();
+  await expect(tab(page, /Disciplinas/)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(tab(page, "Dados lidos")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(tab(page, "Painel")).toHaveAttribute("aria-selected", "true");
 });
 
 test("dados ficam só na aba: recarregar apaga; 'Enviar outro histórico' limpa e volta", async ({ page, isMobile }) => {
@@ -90,15 +151,31 @@ test("dados ficam só na aba: recarregar apaga; 'Enviar outro histórico' limpa 
   await expect(page.getByRole("heading", { name: /nenhuma análise/i })).toBeVisible();
 });
 
-test("acessível (axe) em claro e escuro, sem rolagem horizontal", async ({ page }) => {
+test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos gráficos; sem rolagem horizontal", async ({ page }) => {
+  const axe = async (label: string) => {
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+  };
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-    expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+    await tab(page, "Painel").click();
+    await axe(`${scheme}/painel`);
+    for (const name of ["Disciplinas", "Dados lidos"]) {
+      await tab(page, new RegExp(name)).click();
+      await axe(`${scheme}/${name}`);
+    }
   }
-  for (const width of [320, 375, 768, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, `@${width}px`).toBeLessThanOrEqual(0);
+  await tab(page, "Painel").click();
+  const toggles = page.getByRole("button", { name: "Ver tabela" });
+  for (let n = await toggles.count(); n > 0; n--) await toggles.first().click();
+  await expect(page.getByRole("button", { name: "Ver gráfico" })).toHaveCount(3);
+  await axe("tabelas");
+  for (const t of ["Painel", "Disciplinas", "Dados lidos"]) {
+    await tab(page, new RegExp(t)).click();
+    for (const width of [320, 375, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, `${t} @${width}px`).toBeLessThanOrEqual(0);
+    }
   }
 });

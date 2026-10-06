@@ -16,7 +16,7 @@ import {
   weightedMean,
   workloadMetrics,
 } from "@/core/analysis";
-import { found, type TermPerformance } from "@/core/domain";
+import { found, missing, type TermPerformance } from "@/core/domain";
 import { disc, makeHistory } from "../../helpers/history";
 
 describe("contagens", () => {
@@ -44,7 +44,23 @@ describe("contagens", () => {
       locked: 1,
       exempted: 1,
       other: 1,
+      completedComponents: 3, // 2 aprovadas + 1 dispensada (códigos distintos)
     });
+  });
+});
+
+describe("componentes concluídos", () => {
+  it("conta códigos distintos: reprovar e depois aprovar a mesma disciplina vale 1; sem código não conta", () => {
+    const sem = { ...disc("approved"), code: missing<string>() };
+    const c = countStatuses([
+      disc("failed_grade", { code: "A1" }),
+      disc("approved", { code: "A1" }),
+      disc("approved", { code: "A1" }),
+      disc("exempted", { code: "B2" }),
+      disc("in_progress", { code: "C3" }),
+      sem,
+    ]);
+    expect(c.completedComponents).toBe(2);
   });
 });
 

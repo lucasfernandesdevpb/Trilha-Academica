@@ -17,5 +17,10 @@ export function countStatuses(disciplines: readonly Discipline[]): StatusCounts 
     locked: n("locked"),
     exempted: n("exempted"),
     other: n("other"),
+    completedComponents: new Set(
+      disciplines
+        .filter((d) => (d.status === "approved" || d.status === "exempted") && d.code.status === "found")
+        .map((d) => (d.code.status === "found" ? d.code.value : "")),
+    ).size,
   };
 }

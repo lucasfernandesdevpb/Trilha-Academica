@@ -55,6 +55,15 @@ export interface StatusCounts {
   readonly locked: number;
   readonly exempted: number;
   readonly other: number;
+  /** Componentes DISTINTOS (por código) aprovados ou dispensados — sem contar repetições. */
+  readonly completedComponents: number;
+}
+
+/** Faixa do histograma de notas: [from, to) — a última inclui o 10. */
+export interface GradeBin {
+  readonly from: number;
+  readonly to: number;
+  readonly count: number;
 }
 
 export interface TermPerformance {
@@ -150,6 +159,7 @@ export interface Indicators {
     readonly pending: Metric;
   };
   readonly courseProgress: Metric; // 0–1
+  readonly gradeDistribution: readonly GradeBin[];
   readonly best: readonly GradedDiscipline[];
   readonly worst: readonly GradedDiscipline[];
   readonly byTerm: readonly TermPerformance[];

@@ -51,7 +51,7 @@ describe("histórico sintético — valores calculados à mão", async () => {
   });
   it("contagens, médias e taxas", () => {
     expect(i.counts).toEqual({
-      attempts: 9, approved: 7, failed: 2, failedByGrade: 1, failedByAttendance: 1, inProgress: 1, pending: 2, locked: 1, exempted: 1, other: 0,
+      attempts: 9, approved: 7, failed: 2, failedByGrade: 1, failedByAttendance: 1, inProgress: 1, pending: 2, locked: 1, exempted: 1, other: 0, completedComponents: 8, // 7 códigos aprovados distintos + 1 dispensada
     });
     expect(value(i.averageGrade)).toBe(7.08); // 63,7 / 9
     expect(value(i.weightedAverage)).toBe(6.92); // 4152 / 600

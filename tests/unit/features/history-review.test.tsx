@@ -56,8 +56,10 @@ describe("<HistoryReview>", () => {
   it("cabeçalho com instituição, emissão, páginas, disciplinas e confiança", () => {
     renderReview();
     expect(screen.getByRole("heading", { level: 1, name: "Sua análise acadêmica" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Indicadores" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Dados lidos do histórico" })).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "Seções da análise" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Painel" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Disciplinas (3)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Gráficos" })).toBeInTheDocument();
     expect(screen.getByText("UFEX - Universidade Federal de Exemplo")).toBeInTheDocument();
     expect(screen.getByText(/Emitido em 01\/03\/2026 · 1 página · 3 disciplinas identificadas/)).toBeInTheDocument();
   });
@@ -84,8 +86,9 @@ describe("<HistoryReview>", () => {
     expect(screen.getByTestId("indicator-cra")).toHaveTextContent(/chegamos a 6,00, e não a 7,50/);
   });
 
-  it("campos ausentes aparecem como 'não encontrado'", () => {
+  it("campos ausentes aparecem como 'não encontrado'", async () => {
     renderReview();
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Dados lidos" }));
     const card = screen.getByRole("heading", { name: "Aluno e curso" }).closest("div")!;
     expect(within(card).getAllByText("não encontrado").length).toBeGreaterThan(5);
   });
@@ -96,11 +99,12 @@ describe("<HistoryReview>", () => {
     expect(screen.getByText(/1 linha\(s\)/)).toBeInTheDocument();
   });
 
-  it("equivalências listadas quando existem", () => {
+  it("equivalências listadas quando existem", async () => {
     renderReview({
       ...base,
       equivalences: [{ fulfilledCode: "A1", fulfilledName: "DISCIPLINA A", viaCode: "B2", viaName: "DISCIPLINA B" }],
     });
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Dados lidos" }));
     expect(screen.getByRole("heading", { name: "Equivalências" })).toBeInTheDocument();
     expect(screen.getByText(/cumprida por/)).toBeInTheDocument();
   });
@@ -108,6 +112,7 @@ describe("<HistoryReview>", () => {
   it("filtros de situação com aria-pressed e mensagem quando nada corresponde", async () => {
     const user = userEvent.setup();
     renderReview();
+    await user.click(screen.getByRole("tab", { name: /Disciplinas/ }));
     const reprovadas = screen.getByRole("button", { name: /Reprovada por nota\s*1/ });
     await user.click(reprovadas);
     expect(reprovadas).toHaveAttribute("aria-pressed", "true");

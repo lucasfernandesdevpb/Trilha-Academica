@@ -18,8 +18,8 @@ npm run test:coverage
 npm run audit:prod  # vulnerabilidades em dependências de produção
 npm run fixtures    # regenera os PDFs fictícios de teste
 npm run build       # build de produção
-npm run test:e2e    # Playwright: desktop + celular (Pixel 7), axe, larguras 320→1920
-npm run verify      # typecheck + lint + test + audit:prod + build + E2E
+npm run test:e2e    # compila (pretest) e roda o Playwright: desktop + celular (Pixel 7), axe, larguras 320→1920
+npm run verify      # typecheck + lint + test + audit:prod + build + E2E (o build vem do pretest:e2e)
 ```
 
 ## Camadas de teste

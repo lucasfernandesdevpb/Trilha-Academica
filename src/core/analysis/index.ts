@@ -7,3 +7,4 @@ export * from "./terms";
 export * from "./highlights";
 export * from "./pace";
 export * from "./analyze";
+export * from "./distribution";
