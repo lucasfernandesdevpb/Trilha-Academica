@@ -1,0 +1,124 @@
+"use client";
+
+import { useCallback, useEffect, useReducer, useRef } from "react";
+import { AppError, toAppError } from "@/core/errors";
+import { logEvent } from "@/core/logging/logger";
+import { initialStageStatuses, type StageId, type StageStatus, type StageStatusMap } from "@/core/pipeline";
+import { pickSingleFile, validateFileMetadata } from "@/core/upload";
+import type { AnalysisResult } from "@/core/domain";
+import type { HistoryProcessor } from "@/services/processing";
+
+/**
+ * Máquina de estados do fluxo de upload/processamento.
+ * Toda a regra de negócio fica no `core`; aqui só há orquestração de UI.
+ */
+export type ProcessingState =
+  | { readonly phase: "idle"; readonly selectionError: AppError | null }
+  | { readonly phase: "ready"; readonly file: File }
+  | { readonly phase: "processing"; readonly file: File; readonly stages: StageStatusMap }
+  | { readonly phase: "incomplete"; readonly file: File; readonly stages: StageStatusMap }
+  | { readonly phase: "failed"; readonly file: File; readonly stages: StageStatusMap; readonly error: AppError };
+
+type Action =
+  | { type: "select"; file: File }
+  | { type: "selectError"; error: AppError }
+  | { type: "start" }
+  | { type: "stage"; stage: StageId; status: StageStatus }
+  | { type: "incomplete" }
+  | { type: "failed"; error: AppError }
+  | { type: "backToReady" }
+  | { type: "reset" };
+
+const IDLE: ProcessingState = { phase: "idle", selectionError: null };
+
+function reducer(state: ProcessingState, action: Action): ProcessingState {
+  switch (action.type) {
+    case "select":
+      return state.phase === "processing" ? state : { phase: "ready", file: action.file };
+    case "selectError":
+      return state.phase === "processing" ? state : { phase: "idle", selectionError: action.error };
+    case "start":
+      return state.phase === "ready" || state.phase === "failed" || state.phase === "incomplete"
+        ? { phase: "processing", file: state.file, stages: initialStageStatuses() }
+        : state;
+    case "stage":
+      return state.phase === "processing"
+        ? { ...state, stages: { ...state.stages, [action.stage]: action.status } }
+        : state;
+    case "incomplete":
+      return state.phase === "processing" ? { phase: "incomplete", file: state.file, stages: state.stages } : state;
+    case "failed":
+      return state.phase === "processing"
+        ? { phase: "failed", file: state.file, stages: state.stages, error: action.error }
+        : state;
+    case "backToReady":
+      return "file" in state ? { phase: "ready", file: state.file } : state;
+    case "reset":
+      return IDLE;
+  }
+}
+
+interface Options {
+  readonly processor: HistoryProcessor;
+  readonly onCompleted: (result: AnalysisResult) => void;
+}
+
+export function useHistoryProcessing({ processor, onCompleted }: Options) {
+  const [state, dispatch] = useReducer(reducer, IDLE);
+  const controllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => controllerRef.current?.abort(), []);
+
+  const selectFiles = useCallback((files: ArrayLike<File> | null | undefined) => {
+    try {
+      const file = pickSingleFile(files);
+      validateFileMetadata(file); // feedback imediato; assinatura é checada no pipeline
+      dispatch({ type: "select", file });
+    } catch (raw) {
+      const error = toAppError(raw);
+      logEvent("info", "upload.selection_rejected", { code: error.code });
+      dispatch({ type: "selectError", error });
+    }
+  }, []);
+
+  const start = useCallback(async () => {
+    if (state.phase !== "ready" && state.phase !== "failed" && state.phase !== "incomplete") return;
+    // Evita execução dupla (ex.: duplo clique antes do re-render).
+    if (controllerRef.current) return;
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    dispatch({ type: "start" });
+    const startedAt = performance.now();
+
+    const outcome = await processor.process(state.file, {
+      signal: controller.signal,
+      onStageChange: (stage, status) => {
+        if (!controller.signal.aborted) dispatch({ type: "stage", stage, status });
+      },
+    });
+    if (controllerRef.current === controller) controllerRef.current = null;
+    const durationMs = Math.round(performance.now() - startedAt);
+
+    if (outcome.status === "failed") {
+      logEvent("warn", "processing.failed", { code: outcome.error.code, stage: outcome.failedAt, durationMs });
+      if (outcome.error.code === "PROCESSING_ABORTED") dispatch({ type: "backToReady" });
+      else dispatch({ type: "failed", error: outcome.error });
+      return;
+    }
+    logEvent("info", "processing.finished", { status: outcome.status, durationMs });
+    if (outcome.status === "completed" && outcome.context.result) {
+      onCompleted(outcome.context.result);
+    } else {
+      dispatch({ type: "incomplete" });
+    }
+  }, [state, processor, onCompleted]);
+
+  const cancel = useCallback(() => controllerRef.current?.abort(), []);
+  const reset = useCallback(() => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    dispatch({ type: "reset" });
+  }, []);
+
+  return { state, selectFiles, start, cancel, reset };
+}

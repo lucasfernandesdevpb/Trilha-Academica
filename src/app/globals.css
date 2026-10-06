@@ -1,26 +1,113 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Toda cor da interface vem daqui (claro/escuro),
+ * evitando cores "soltas" nos componentes.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f8;
+  --border: #e2e6ef;
+  --border-strong: #c9d0de;
+  --text: #121826;
+  --text-muted: #536079;
+  --primary: #2f54d6;
+  --primary-hover: #2443b8;
+  --primary-soft: #e8edff;
+  --primary-fg: #ffffff;
+  --success: #12795a;
+  --success-soft: #e3f5ee;
+  --warning: #9a5b00;
+  --warning-soft: #fdf1dc;
+  --danger: #b4232f;
+  --danger-soft: #fde8ea;
+  --info: #2f54d6;
+  --info-soft: #e8edff;
+  --ring: #2f54d6;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.06);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0c111c;
+    --surface: #131a28;
+    --surface-muted: #1a2234;
+    --border: #253047;
+    --border-strong: #34415e;
+    --text: #e8ecf5;
+    --text-muted: #9aa6bf;
+    --primary: #7c9bff;
+    --primary-hover: #9bb3ff;
+    --primary-soft: #1d2a4d;
+    --primary-fg: #0c111c;
+    --success: #4fd1a5;
+    --success-soft: #11312a;
+    --warning: #f2b45a;
+    --warning-soft: #33260f;
+    --danger: #ff8a93;
+    --danger-soft: #3a1a20;
+    --info: #7c9bff;
+    --info-soft: #1d2a4d;
+    --ring: #9bb3ff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+  --shadow-card: var(--shadow);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Contêineres que recebem foco só programaticamente (gerência de foco) não exibem contorno. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
