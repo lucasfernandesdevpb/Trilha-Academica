@@ -19,7 +19,12 @@ import { SelectedFile } from "./selected-file";
 import { UploadDropzone } from "./upload-dropzone";
 
 /** Erros transitórios: faz sentido tentar de novo com o mesmo arquivo. */
-const RETRYABLE: ReadonlySet<ErrorCode> = new Set(["FILE_READ_FAILED", "PDF_TIMEOUT", "UNEXPECTED"]);
+const RETRYABLE: ReadonlySet<ErrorCode> = new Set([
+  "FILE_READ_FAILED",
+  "PDF_TIMEOUT",
+  "PDF_READER_FAILED",
+  "UNEXPECTED",
+]);
 
 const MIN_STAGE_MS = 450;
 

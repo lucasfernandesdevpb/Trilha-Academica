@@ -160,7 +160,16 @@ ExtractedDocument ──► parseNatureLegend ─┐
 - **CSP com nonce por requisição + `'strict-dynamic'`** (sem `'unsafe-inline'` em scripts), `connect-src 'self'`,
   `worker-src 'self' blob:`, `frame-ancestors 'none'`; API com `default-src 'none'`. Exige renderização dinâmica.
 - Demais cabeçalhos: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP.
-- pdf.js sem WebAssembly e sem fontes embutidas carregadas (só texto); o pdf.js 6 não usa `eval`.
+- pdf.js sem WebAssembly e sem fontes embutidas carregadas (só texto).
+- **Worker do pdf.js como arquivo estático** (`/pdfjs/pdf.worker.min.mjs?v=<versão>`), copiado de `node_modules` por
+  `scripts/copy-pdf-worker.mjs` (`postinstall`, `predev`, `prebuild`; a pasta é ignorada pelo Git).
+  - O worker **não** passa pelo Turbopack: o carregador de worker do Turbopack usa `importScripts` (e `eval` em
+    desenvolvimento), e o **Safari** bloqueia isso sob a CSP do app. Um módulo único e autocontido funciona igual em
+    todos os navegadores.
+  - Um teste garante que a cópia é idêntica à do pacote e não tem `importScripts`.
+- Erros do leitor que não indicam arquivo danificado (ex.: `UnknownErrorException`, `TypeError`) viram
+  `PDF_READER_FAILED`, nunca "PDF corrompido". O tipo e a mensagem técnica (curta, com dígitos longos mascarados)
+  vão para o registro, para diagnóstico.
 - `npm run audit:prod`: 0 vulnerabilidades em dependências de produção (as de desenvolvimento estão no PROJECT_STATUS).
 - `logEvent()` só aceita metadados primitivos e descarta chaves como `name`, `matricula`, `nota`, `file`.
 - Mensagens técnicas de erro nunca são mostradas ao usuário.

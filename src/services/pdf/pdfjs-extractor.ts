@@ -29,11 +29,25 @@ export function mapPdfjsError(error: unknown): AppError {
   if (error instanceof AppError) return error;
   const name = (error as { name?: string } | null)?.name ?? "";
   if (name === "PasswordException") return new AppError("PDF_ENCRYPTED", { cause: error });
-  if (["InvalidPDFException", "FormatError", "MissingPDFException", "UnknownErrorException"].includes(name)) {
-    return new AppError("PDF_CORRUPTED", { cause: error });
+  // Só estes indicam ARQUIVO com problema. Os demais (inclusive UnknownErrorException, que o pdf.js usa
+  // para qualquer exceção inesperada no worker) são falhas do LEITOR — não dizem nada sobre o arquivo.
+  if (["InvalidPDFException", "FormatError", "MissingPDFException"].includes(name)) {
+    return new AppError("PDF_CORRUPTED", { cause: error, details: { errorType: name } });
   }
   if (name === "AbortException") return new AppError("PROCESSING_ABORTED", { cause: error });
-  return new AppError("PDF_CORRUPTED", { cause: error, details: { pdfjsError: name || "unknown" } });
+  return new AppError("PDF_READER_FAILED", {
+    cause: error,
+    details: { errorType: name || typeof error, errorDetail: technicalDetail(error) },
+  });
+}
+
+/**
+ * Mensagem técnica do erro, para diagnóstico nos registros. Mensagens do pdf.js/navegador não contêm
+ * conteúdo do documento; por precaução, cortamos o tamanho e mascaramos sequências longas de dígitos.
+ */
+export function technicalDetail(error: unknown): string {
+  const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return message.replace(/\d{4,}/g, "#").slice(0, 160) || "(sem mensagem)";
 }
 
 /**

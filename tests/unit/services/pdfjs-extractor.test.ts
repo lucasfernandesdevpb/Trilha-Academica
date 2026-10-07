@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AppError } from "@/core/errors";
 import { pageText } from "@/core/extraction";
 import { mapPdfjsError } from "@/services/pdf";
+import { technicalDetail } from "@/services/pdf/pdfjs-extractor";
 import { errorCodeOf, extractFixture, nodeExtractor, readPdf } from "../../helpers/pdf";
 
 describe("extração com pdf.js (fixtures sintéticas)", () => {
@@ -73,12 +74,32 @@ describe("mapPdfjsError", () => {
     ["PasswordException", "PDF_ENCRYPTED"],
     ["InvalidPDFException", "PDF_CORRUPTED"],
     ["FormatError", "PDF_CORRUPTED"],
+    ["MissingPDFException", "PDF_CORRUPTED"],
     ["AbortException", "PROCESSING_ABORTED"],
-    ["Algo", "PDF_CORRUPTED"],
+    // Falhas do LEITOR (não do arquivo) não podem virar "PDF corrompido" — era o que escondia a
+    // falha do worker no Safari.
+    ["UnknownErrorException", "PDF_READER_FAILED"],
+    ["TypeError", "PDF_READER_FAILED"],
+    ["Algo", "PDF_READER_FAILED"],
   ])("%s → %s", (name, code) => expect(mapPdfjsError(named(name)).code).toBe(code));
+  it("falha do leitor guarda o diagnóstico técnico (tipo + mensagem curta, dígitos longos mascarados)", () => {
+    const e = Object.assign(new Error("Module scripts don't support importScripts() 98765432100"), {
+      name: "TypeError",
+    });
+    expect(mapPdfjsError(e).details).toEqual({
+      errorType: "TypeError",
+      errorDetail: "Module scripts don't support importScripts() #",
+    });
+    expect(technicalDetail("x".repeat(500))).toHaveLength(160);
+  });
   it("preserva AppError", () => {
     const e = new AppError("PDF_NO_TEXT");
     expect(mapPdfjsError(e)).toBe(e);
   });
-  it("lida com valores não-Error", () => expect(mapPdfjsError(null).code).toBe("PDF_CORRUPTED"));
+  it("lida com valores não-Error", () => {
+    expect(mapPdfjsError(null)).toMatchObject({
+      code: "PDF_READER_FAILED",
+      details: { errorType: "object", errorDetail: "(sem mensagem)" },
+    });
+  });
 });

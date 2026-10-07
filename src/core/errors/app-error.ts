@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   "FILE_MULTIPLE",
   // Leitura do PDF (Etapa 2)
   "PDF_CORRUPTED",
+  "PDF_READER_FAILED",
   "PDF_ENCRYPTED",
   "PDF_NO_TEXT",
   "PDF_TOO_MANY_PAGES",

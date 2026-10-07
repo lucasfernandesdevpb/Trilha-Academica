@@ -44,6 +44,11 @@ export const USER_MESSAGES: Record<ErrorCode, UserMessage> = {
     title: "O PDF parece estar corrompido",
     description: "Não conseguimos abrir este PDF. Baixe o histórico novamente no SIGAA e tente outra vez.",
   },
+  PDF_READER_FAILED: {
+    title: "Não conseguimos ler o PDF neste navegador",
+    description:
+      "O leitor de PDF falhou neste navegador — não é um problema do seu histórico. Tente novamente; se continuar, use uma versão atualizada do Chrome, Edge ou Firefox.",
+  },
   PDF_ENCRYPTED: {
     title: "O PDF está protegido por senha",
     description: "Envie uma versão do histórico sem senha, exatamente como baixada do SIGAA.",

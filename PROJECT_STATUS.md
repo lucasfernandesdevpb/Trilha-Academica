@@ -15,7 +15,7 @@
 | 6 — Recomendações e nota de desempenho | ✅ **CONCLUÍDA** (2 rodadas) | **9,98** |
 | 7 — Refinamento e auditoria final | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
 
-**Suíte atual:** 400 testes unitários/componentes · 107 E2E (desktop + celular) · cobertura 97,9% das linhas
+**Suíte atual:** 407 testes unitários/componentes · 107 E2E (desktop + celular) · cobertura 97,9% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -568,6 +568,37 @@ Os itens vieram de evidência, não de impressão:
 6. **README incompleto.**
 
 Falso positivo investigado e descartado: o LCP de 3 s do Lighthouse simulado (com limitação real, 1,6 s).
+
+---
+
+## Correção pós-entrega — leitura falhava no Safari
+
+**Relato:** todo histórico analisado mostrava "O PDF parece estar corrompido". Pelo registro enviado, era o modo de
+desenvolvimento no **Safari** (pedidos de `apple-touch-icon`), com falha na etapa de leitura em menos de meio segundo.
+
+**Causas:**
+1. **Worker do pdf.js empacotado pelo Turbopack.** O carregador de worker do Turbopack busca os pedaços com
+   `importScripts` (e `eval` em desenvolvimento), no build de produção também. O Safari aplica a CSP estrita do app
+   (`'strict-dynamic'`) a esse carregamento, e o leitor nem iniciava. Os testes de navegador só rodavam no motor do
+   Chrome, que não bloqueia.
+2. **Mensagem enganosa.** Qualquer erro desconhecido do leitor era mostrado como "PDF corrompido", o que escondia a
+   causa 1.
+
+**Correção:**
+- O worker passou a ser um arquivo estático autocontido, servido pelo próprio app (`/pdfjs/...`), sem `importScripts`
+  nem `eval`.
+- Falhas do leitor têm mensagem própria ("Não conseguimos ler o PDF neste navegador"), com botão para tentar de novo,
+  e o registro passa a trazer o tipo do erro.
+
+**Validação:**
+- Produção e desenvolvimento (histórico sintético e real) verificados no Chrome. Não foi possível rodar o WebKit neste
+  ambiente; a confirmação no Safari fica com o usuário.
+- Novos testes: mapeamento de erros, cópia idêntica do worker, worker sem `importScripts` e E2E conferindo a URL e o
+  tipo do worker.
+- `verify` completo: 407 unitários e 107 E2E.
+
+**Lição registrada:** a guarda de privacidade barrou, antes do commit, um número real que eu havia digitado como
+exemplo num teste. Ele foi trocado por um número fictício.
 
 ---
 

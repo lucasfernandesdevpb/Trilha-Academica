@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Históricos REAIS (dados pessoais) — nunca versionar
 /tests/fixtures/private/
+
+# worker do pdf.js copiado de node_modules (scripts/copy-pdf-worker.mjs)
+/public/pdfjs/

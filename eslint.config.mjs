@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "coverage/**",
     "test-results/**",
+    // worker do pdf.js copiado de node_modules (código de terceiros, minificado)
+    "public/pdfjs/**",
   ]),
 ]);
 

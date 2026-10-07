@@ -22,12 +22,13 @@ test("lê o PDF no navegador (Web Worker), reconhece e abre a conferência", asy
     page.getByText(/Emitido em 01\/03\/2026 · 3 páginas · 14 disciplinas identificadas · reconhecimento \d+%/),
   ).toBeVisible();
 
-  // O Turbopack embrulha o worker do pdf.js no seu carregador ("turbopack-worker").
+  // Worker ESTÁTICO autocontido servido pelo app (não o bootstrap do Turbopack, que usa importScripts/eval
+  // e falha no Safari sob a CSP). Versão na URL contra cache antigo.
   expect(workers.length, "pdf.js deve rodar em um Web Worker").toBeGreaterThan(0);
-  expect(
-    workers.every((u) => u.startsWith("http://localhost")),
-    "worker servido pela própria aplicação",
-  ).toBe(true);
+  for (const url of workers) expect(new URL(url).pathname).toBe("/pdfjs/pdf.worker.min.mjs");
+  expect(new URL(workers[0]!).searchParams.get("v")).toMatch(/^\d+\.\d+\.\d+$/);
+  const head = await page.request.head(workers[0]!);
+  expect(head.headers()["content-type"]).toMatch(/javascript/);
   expect(problems).toEqual([]);
 });
 

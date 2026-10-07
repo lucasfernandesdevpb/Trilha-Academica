@@ -10,9 +10,16 @@ const loadPdfjs = () => import("pdfjs-dist/legacy/build/pdf.mjs");
 
 let sharedWorker: PdfjsWorker | null = null;
 
+/**
+ * O worker é um arquivo ESTÁTICO autocontido (copiado por scripts/copy-pdf-worker.mjs), não empacotado:
+ * o bootstrap do Turbopack usa importScripts/eval, que o Safari bloqueia sob a CSP do app.
+ * A versão na URL evita usar um worker antigo do cache depois de atualizar o pdf.js.
+ */
+export const pdfWorkerUrl = (version: string) => `/pdfjs/pdf.worker.min.mjs?v=${encodeURIComponent(version)}`;
+
 function getWorker(pdfjs: PdfjsModule): PdfjsWorker {
   if (!sharedWorker || sharedWorker.destroyed) {
-    const port = new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
+    const port = new Worker(pdfWorkerUrl(pdfjs.version), { type: "module" });
     // A tipagem oficial declara `port` como null|undefined (bug do JSDoc do pdf.js); a API aceita um Worker.
     type WorkerParams = ConstructorParameters<PdfjsModule["PDFWorker"]>[0];
     sharedWorker = new pdfjs.PDFWorker({ port } as unknown as WorkerParams);

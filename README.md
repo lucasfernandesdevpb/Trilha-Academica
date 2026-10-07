@@ -67,6 +67,8 @@ arquivo versionado contiver dados pessoais desse histórico.
 
 ## Limitações conhecidas
 
+- Testado automaticamente no motor do Chrome (desktop e celular). O leitor de PDF foi ajustado para o Safari (worker
+  estático, sem `importScripts`), mas o Safari não roda na suíte automática.
 - Validado com o layout do SIGAA de uma instituição real e com layouts fictícios variados; outras instalações do SIGAA
   podem exigir ajustes no parser (veja "Novas instalações do SIGAA" em `docs/ARCHITECTURE.md`).
 - PDFs digitalizados (imagem, sem texto) não são suportados.

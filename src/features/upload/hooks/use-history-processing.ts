@@ -115,7 +115,12 @@ export function useHistoryProcessing({ processor, onCompleted, onHistoryParsed }
     const durationMs = Math.round(performance.now() - startedAt);
 
     if (outcome.status === "failed") {
-      logEvent("warn", "processing.failed", { code: outcome.error.code, stage: outcome.failedAt, durationMs });
+      logEvent("warn", "processing.failed", {
+        ...outcome.error.details, // diagnóstico técnico (só primitivos; o logger ainda filtra chaves sensíveis)
+        code: outcome.error.code,
+        stage: outcome.failedAt,
+        durationMs,
+      });
       if (outcome.error.code === "PROCESSING_ABORTED") dispatch({ type: "backToReady" });
       else dispatch({ type: "failed", error: outcome.error });
       return;
