@@ -84,8 +84,11 @@ arquivo versionado contiver dados pessoais desse histórico.
 
 **Documentação do projeto, com imagens:** [Trilha Acadêmica — documentação do projeto](https://claude.ai/code/artifact/70b34322-5671-4e27-8684-c1dbb4fa7cd5).
 
+Cópia em PDF, guardada no repositório: [`docs/documentacao-do-projeto.pdf`](docs/documentacao-do-projeto.pdf).
+
 > **Regra do projeto:** toda nova funcionalidade do app ganha uma seção nesse documento (com capturas feitas a partir
-> do histórico fictício, nunca de um histórico real) e uma linha no **Registro de mudanças**, no fim dele.
+> do histórico fictício, nunca de um histórico real) e uma linha no **Registro de mudanças**, no fim dele. Depois de
+> atualizar o documento, exporte de novo o PDF para `docs/documentacao-do-projeto.pdf`.
 
 Documentação técnica, aqui no repositório:
 
