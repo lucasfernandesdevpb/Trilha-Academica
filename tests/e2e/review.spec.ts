@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 const tab = (page: import("@playwright/test").Page, name: string | RegExp) => page.getByRole("tab", { name });
 
 test("painel: indicadores calculados (valores conferidos à mão no teste unitário)", async ({ page }) => {
-  await expect(tab(page, "Painel")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Panorama")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("indicator-cra")).toContainText("7,45");
   await expect(page.getByTestId("indicator-cra")).toContainText("Oficial");
   // Oficial ≠ recálculo genérico (6,92): aviso de que o acumulado é aproximado.
@@ -74,9 +74,9 @@ test("gráficos: teclado, tooltip, tabela equivalente — sem violações de CSP
 test("recomendações: resumo no Painel abre a aba; nota com a conta; evidências; filtro", async ({ page }) => {
   const summary = page.getByTestId("recommendations-summary");
   await expect(summary).toContainText("Nota de desempenho: 6,4 · Regular");
-  await summary.getByRole("button", { name: /Ver recomendações/ }).click();
-  await expect(tab(page, "Recomendações")).toHaveAttribute("aria-selected", "true");
-  await expect(tab(page, "Recomendações")).toBeFocused();
+  await summary.getByRole("button", { name: /Ler as observações/ }).click();
+  await expect(tab(page, "Observações")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Observações")).toBeFocused();
 
   // 0,35×7,5 + 0,2×7,8 + 0,2×0 + 0,15×10 + 0,1×7,6 = 6,445 ≈ 6,4
   await expect(page.getByTestId("score-overall")).toContainText("Não é uma nota oficial");
@@ -144,7 +144,7 @@ test("mostra dados do aluno, do curso e carga horária", async ({ page }) => {
     await expect(page.getByText(text, { exact: true })).toBeVisible();
   }
   // Sem avisos: a soma das disciplinas cumpridas confere com o integralizado.
-  await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
+  await expect(page.getByText("Alguns trechos merecem uma conferência")).toHaveCount(0);
 });
 
 const rows = (page: import("@playwright/test").Page) => page.locator('[data-testid="discipline-row"]:visible');
@@ -177,22 +177,22 @@ test("filtro por situação e busca sem acento; filtros sobrevivem à troca de a
   await expect(rows(page)).toHaveCount(2);
   await page.getByLabel("Buscar disciplina por nome ou código").fill("inexistente");
   await expect(page.getByText("Nenhuma disciplina corresponde ao filtro.")).toBeVisible();
-  await tab(page, "Painel").click();
+  await tab(page, "Panorama").click();
   await tab(page, /Disciplinas/).click();
   await expect(page.getByLabel("Buscar disciplina por nome ou código")).toHaveValue("inexistente");
 });
 
 test("abas pelo teclado (← → Home End)", async ({ page }) => {
-  await tab(page, "Painel").focus();
+  await tab(page, "Panorama").focus();
   await page.keyboard.press("ArrowRight");
-  await expect(tab(page, "Recomendações")).toBeFocused();
-  await expect(tab(page, "Recomendações")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Observações")).toBeFocused();
+  await expect(tab(page, "Observações")).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowRight");
   await expect(tab(page, /Disciplinas/)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("End");
   await expect(tab(page, "Dados lidos")).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Home");
-  await expect(tab(page, "Painel")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Panorama")).toHaveAttribute("aria-selected", "true");
 });
 
 test("dados ficam só na aba: recarregar apaga; 'Enviar outro histórico' limpa e volta", async ({ page, isMobile }) => {
@@ -225,19 +225,19 @@ test("acessível (axe) em claro e escuro, em todas as abas e com as tabelas dos 
   };
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
-    await tab(page, "Painel").click();
+    await tab(page, "Panorama").click();
     await axe(`${scheme}/painel`);
-    for (const name of ["Recomendações", "Disciplinas", "Dados lidos"]) {
+    for (const name of ["Observações", "Disciplinas", "Dados lidos"]) {
       await tab(page, new RegExp(name)).click();
       await axe(`${scheme}/${name}`);
     }
   }
-  await tab(page, "Painel").click();
+  await tab(page, "Panorama").click();
   const toggles = page.getByRole("button", { name: "Ver tabela" });
   for (let n = await toggles.count(); n > 0; n--) await toggles.first().click();
   await expect(page.getByRole("button", { name: "Ver gráfico" })).toHaveCount(3);
   await axe("tabelas");
-  for (const t of ["Painel", "Recomendações", "Disciplinas", "Dados lidos"]) {
+  for (const t of ["Panorama", "Observações", "Disciplinas", "Dados lidos"]) {
     await tab(page, new RegExp(t)).click();
     for (const width of [320, 375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });

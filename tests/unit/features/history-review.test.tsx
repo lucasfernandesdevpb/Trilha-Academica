@@ -59,11 +59,13 @@ describe("<HistoryReview>", () => {
     renderReview();
     expect(screen.getByRole("heading", { level: 1, name: "Sua análise acadêmica" })).toBeInTheDocument();
     expect(screen.getByRole("tablist", { name: "Seções da análise" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Painel" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Panorama" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Disciplinas (3)" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Gráficos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "O percurso, período a período" })).toBeInTheDocument();
     expect(screen.getByText("UFEX - Universidade Federal de Exemplo")).toBeInTheDocument();
-    expect(screen.getByText(/Emitido em 01\/03\/2026 · 1 página · 3 disciplinas identificadas/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Histórico emitido em 01\/03\/2026 · 1 página · 3 componentes curriculares lidos/),
+    ).toBeInTheDocument();
   });
 
   it("CRA oficial com as casas decimais como impresso (não arredonda o oficial)", () => {
@@ -106,7 +108,7 @@ describe("<HistoryReview>", () => {
       ...base,
       warnings: ["1 linha(s) da tabela de disciplinas não puderam ser lidas e foram ignoradas."],
     });
-    expect(screen.getByText("Pontos para conferir na leitura")).toBeInTheDocument();
+    expect(screen.getByText("Alguns trechos merecem uma conferência")).toBeInTheDocument();
     expect(screen.getByText(/1 linha\(s\)/)).toBeInTheDocument();
   });
 

@@ -5,11 +5,19 @@
  * Esta lista é a fonte única de verdade para a UI de progresso.
  */
 export const PIPELINE_STAGES = [
-  { id: "upload", label: "Arquivo recebido", description: "Conferindo tipo, tamanho e integridade do arquivo" },
-  { id: "extraction", label: "Extração do texto", description: "Lendo o conteúdo do PDF no seu navegador" },
-  { id: "validation", label: "Validação do histórico", description: "Verificando se é um histórico completo do SIGAA" },
-  { id: "parsing", label: "Leitura dos dados acadêmicos", description: "Identificando disciplinas, notas e períodos" },
-  { id: "analysis", label: "Análise do desempenho", description: "Calculando indicadores e recomendações" },
+  { id: "upload", label: "Recebendo o arquivo", description: "Conferindo tipo, tamanho e integridade" },
+  { id: "extraction", label: "Lendo o PDF", description: "O texto é extraído aqui mesmo, no seu navegador" },
+  { id: "validation", label: "Conferindo o documento", description: "É um histórico do SIGAA? Está completo?" },
+  {
+    id: "parsing",
+    label: "Organizando os dados acadêmicos",
+    description: "Componentes curriculares, notas, situações e períodos",
+  },
+  {
+    id: "analysis",
+    label: "Preparando a leitura do percurso",
+    description: "Indicadores, nota de desempenho e observações",
+  },
 ] as const;
 
 export type StageId = (typeof PIPELINE_STAGES)[number]["id"];

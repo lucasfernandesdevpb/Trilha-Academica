@@ -34,7 +34,7 @@ test("fluxo completo: seleção → processamento (5 etapas visíveis) → confe
 
   await page.getByRole("button", { name: /enviar outro histórico/i }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText(/arraste o pdf aqui/i)).toBeVisible();
+  await expect(page.getByText(/arraste o pdf para cá/i)).toBeVisible();
 });
 
 test("rejeita imagem com mensagem clara", async ({ page }) => {
@@ -67,7 +67,7 @@ test("rejeita .pdf corrompido/falso após análise do conteúdo", async ({ page 
   await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-status", "error");
   await expect(page.locator('[data-stage="extraction"]')).toHaveAttribute("data-status", "skipped");
   await page.getByRole("button", { name: /escolher outro arquivo/i }).click();
-  await expect(page.getByText(/arraste o pdf aqui/i)).toBeVisible();
+  await expect(page.getByText(/arraste o pdf para cá/i)).toBeVisible();
 });
 
 test("aceita o mesmo arquivo novamente após um erro", async ({ page }) => {

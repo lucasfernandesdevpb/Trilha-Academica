@@ -70,19 +70,19 @@ describe("<RecommendationsList>", () => {
     );
     const cards = screen.getAllByTestId("recommendation");
     expect(cards).toHaveLength(3);
-    expect(cards[0]).toHaveTextContent("Atenção · Prioridade alta");
+    expect(cards[0]).toHaveTextContent("Ponto de atenção · Prioridade alta");
     expect(cards[0]).toHaveTextContent("Com base no seu históricoEvidência a");
     expect(screen.getByRole("button", { name: "Todas 3" })).toHaveAttribute("aria-pressed", "true");
     // só os tipos presentes viram filtro
     expect(screen.queryByRole("button", { name: /Organização/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ponto forte 2" }));
     expect(screen.getAllByTestId("recommendation")).toHaveLength(2);
-    expect(screen.getByText("2 recomendações exibidas")).toBeInTheDocument();
+    expect(screen.getByText("2 observações exibidas")).toBeInTheDocument();
   });
 
   it("vazio: mensagem explicativa, sem filtros", () => {
     render(<RecommendationsList items={[]} />);
-    expect(screen.getByText("Nenhuma recomendação específica")).toBeInTheDocument();
+    expect(screen.getByText("Nenhuma observação específica")).toBeInTheDocument();
     expect(screen.queryByRole("group")).not.toBeInTheDocument();
   });
 });
@@ -104,9 +104,9 @@ describe("Painel → Recomendações", () => {
     );
     const summary = screen.getByTestId("recommendations-summary");
     expect(summary).toHaveTextContent("Nota de desempenho: 8,4 · Bom");
-    expect(summary).toHaveTextContent(`${r.recommendations.length} recomendações`);
-    await user.click(within(summary).getByRole("button", { name: /Ver recomendações/ }));
-    expect(screen.getByRole("tab", { name: "Recomendações" })).toHaveAttribute("aria-selected", "true");
+    expect(summary).toHaveTextContent(`${r.recommendations.length} observações`);
+    await user.click(within(summary).getByRole("button", { name: /Ler as observações/ }));
+    expect(screen.getByRole("tab", { name: "Observações" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("score-overall")).toBeVisible();
   });
 });

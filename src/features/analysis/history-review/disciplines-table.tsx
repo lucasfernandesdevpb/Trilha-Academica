@@ -40,8 +40,8 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
   return (
     <section aria-labelledby="disciplinas-titulo" className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h2 id="disciplinas-titulo" className="text-lg font-semibold text-text">
-          Disciplinas <span className="text-text-muted">({disciplines.length})</span>
+        <h2 id="disciplinas-titulo" className="text-[1.6rem] leading-tight text-text">
+          Componentes curriculares <span className="text-text-muted">({disciplines.length})</span>
         </h2>
         <div className="relative sm:w-72 print:hidden">
           <label htmlFor={searchId} className="sr-only">
@@ -57,7 +57,7 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nome ou código"
-            className="h-11 w-full rounded-xl border border-border-strong bg-surface pl-9 pr-3 text-sm text-text placeholder:text-text-muted"
+            className="h-11 w-full rounded-md border border-border-strong bg-surface pl-9 pr-3 text-sm text-text placeholder:text-text-muted"
           />
         </div>
       </div>
@@ -70,7 +70,7 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
             aria-pressed={status === c.status}
             onClick={() => setStatus(c.status)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 text-sm transition-colors",
               status === c.status
                 ? "border-primary bg-primary-soft font-medium text-primary"
                 : "border-border bg-surface text-text-muted hover:text-text",
@@ -95,12 +95,12 @@ export function DisciplinesTable({ disciplines }: { disciplines: readonly Discip
       ) : null}
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong p-6 text-center text-sm text-text-muted">
+        <p className="rounded-md border border-dashed border-border-strong p-6 text-center text-sm text-text-muted">
           Nenhuma disciplina corresponde ao filtro.
         </p>
       ) : (
         groups.map((group) => (
-          <div key={group.title} className="overflow-hidden rounded-2xl border border-border bg-surface">
+          <div key={group.title} className="overflow-hidden rounded-md border border-border bg-surface">
             <h3 className="bg-surface-muted px-4 py-2 text-xs font-semibold uppercase tracking-wide text-text-muted sm:hidden">
               {group.title}
             </h3>

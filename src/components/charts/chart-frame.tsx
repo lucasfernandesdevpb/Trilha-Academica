@@ -46,7 +46,7 @@ export function ChartFrame({ title, description, legend, table, notes, children,
             type="button"
             onClick={() => setAsTable((v) => !v)}
             aria-pressed={asTable}
-            className="print:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border px-2.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text sm:min-h-9 sm:min-w-0"
+            className="print:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-text-muted hover:bg-surface-muted hover:text-text sm:min-h-9 sm:min-w-0"
           >
             {asTable ? <ChartColumnBig aria-hidden className="size-4" /> : <Table2 aria-hidden className="size-4" />}
             {/* No celular só o ícone (o nome acessível continua completo) para não espremer o título. */}

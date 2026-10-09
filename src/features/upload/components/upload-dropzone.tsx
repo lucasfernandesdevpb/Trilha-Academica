@@ -42,22 +42,24 @@ export function UploadDropzone({ onFiles, disabled, errorId }: UploadDropzonePro
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       className={cn(
-        "group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors sm:py-14",
+        "group relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed px-6 py-10 text-center transition-colors sm:py-12",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
         dragging
           ? "border-primary bg-primary-soft"
-          : "border-border-strong bg-surface-muted/50 hover:border-primary hover:bg-primary-soft/60",
+          : "border-border-strong bg-bg hover:border-primary hover:bg-primary-soft/50",
         disabled && "pointer-events-none opacity-60",
       )}
     >
-      <span className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary transition-transform group-hover:scale-105">
-        <FileUp aria-hidden className="size-7" />
+      <FileUp aria-hidden className="size-8 text-primary" strokeWidth={1.4} />
+      <span className="font-serif text-lg font-semibold text-text">
+        {dragging ? "Pode soltar o arquivo" : "Arraste o PDF para cá"}
       </span>
-      <span className="text-base font-semibold text-text">
-        {dragging ? "Solte o arquivo aqui" : "Arraste o PDF aqui ou clique para selecionar"}
+      <span className="text-text-muted">
+        ou <span className="font-semibold text-primary underline underline-offset-4">escolha o arquivo</span> no
+        computador
       </span>
-      <span id={hintId} className="text-sm text-text-muted">
-        Somente PDF · até {formatBytes(UPLOAD_LIMITS.maxBytes)}
+      <span id={hintId} className="mt-1 text-sm text-text-muted">
+        Somente PDF, até {formatBytes(UPLOAD_LIMITS.maxBytes)}
       </span>
       <input
         ref={inputRef}

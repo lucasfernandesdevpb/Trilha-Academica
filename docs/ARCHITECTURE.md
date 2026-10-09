@@ -7,7 +7,7 @@
 | Framework | **Next.js 16 (App Router) + React 19** | UI e API no mesmo projeto; rotas de API prontas para login/histórico salvo no futuro; build estático para as páginas atuais. |
 | Linguagem | **TypeScript (strict)** | Modelos de domínio tipados (Aluno, Disciplina, Período...) são o coração do projeto. |
 | Estilo | **Tailwind CSS 4** + tokens CSS | Design system com tokens claro/escuro em `globals.css`; nenhum valor de cor solto nos componentes. |
-| Ícones / fontes | lucide-react, Geist **auto-hospedada** | Nenhuma requisição a terceiros (privacidade). |
+| Ícones / fontes | lucide-react; Source Serif 4 + Source Sans 3 **autohospedadas** (`@fontsource-variable`) | Nenhuma requisição a terceiros (privacidade); serifa acadêmica nos títulos. |
 | Testes | **Vitest** + Testing Library; **Playwright** + axe-core | Unidade/componente rápidos; E2E em navegador real, desktop e celular, com auditoria de acessibilidade. |
 | Leitura de PDF | **pdf.js 6** (`pdfjs-dist`, build *legacy*) em Web Worker | Extrai texto **com coordenadas** no navegador; *legacy* = compatível com celulares antigos; carregado sob demanda. |
 | Gráficos (Etapa 5) | SVG próprio (`components/charts`) | Sem dependência; controle total de acessibilidade (tabela equivalente, teclado), CSP e regras de dataviz. |
@@ -143,6 +143,26 @@ ExtractedDocument ──► parseNatureLegend ─┐
 | Simulação de CRA, metas, planejamento | novos módulos em `core/` consumindo `AcademicHistory` |
 | Assistente com IA | `services/ai/` isolado, opt-in, documentado aqui |
 | Relatórios exportáveis | `features/reports/` consumindo `AnalysisResult` |
+
+## Identidade visual
+
+- **Referências do lugar, sem marcas oficiais:** Rio Tinto e o Campus IV da UFPB (CCAE). Não há brasão, logotipo nem
+  cores institucionais da UFPB: o app é independente e diz isso no rodapé e na página Sobre.
+- **Paleta** (`globals.css`):
+  - papel e tinta;
+  - tijolo, das construções da antiga cidade-fábrica (cor principal);
+  - verde do mangue;
+  - azul do estuário do Mamanguape.
+  As três séries dos gráficos (estuário, tijolo, mangue) foram validadas no claro e no escuro: luminosidade, croma,
+  separação para daltonismo (ΔE ≥ 9) e contraste.
+- **Tipografia** autohospedada (`@fontsource-variable`): títulos e textos corridos em *Source Serif 4*; interface,
+  tabelas e números em *Source Sans 3*.
+- **Linguagem visual de documento acadêmico:** seções numeradas (`SectionHeading`), fios em vez de sombras, cantos
+  pouco arredondados, rótulos em versalete, notas "Com base no seu histórico" como notas de margem.
+- **Desenhos originais em traço** (`components/brand`): a marca (telhado em serra e chaminé) e a paisagem do rodapé
+  (mangue, fábrica, torre de igreja, vila operária, rio).
+- **Autoria** em `components/layout/nav-links.ts` (`AUTHOR`).
+- A página `/sobre` só afirma fatos com fonte, listados em referências no estilo ABNT.
 
 ## Impressão / salvar em PDF
 

@@ -13,11 +13,9 @@ export function EmptyState({ icon: Icon, title, description, action, headingLeve
   const Heading = headingLevel;
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-16 text-center">
-      <span className="grid size-16 place-items-center rounded-2xl bg-primary-soft text-primary">
-        <Icon aria-hidden className="size-8" />
-      </span>
-      <Heading className="mt-5 text-xl font-semibold text-text sm:text-2xl">{title}</Heading>
-      <div className="mt-2 text-sm text-text-muted text-pretty sm:text-base">{description}</div>
+      <Icon aria-hidden className="size-9 text-primary" strokeWidth={1.4} />
+      <Heading className="mt-4 text-2xl text-text sm:text-[1.75rem]">{title}</Heading>
+      <div className="mt-2 text-text-muted text-pretty">{description}</div>
       {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );

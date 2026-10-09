@@ -77,10 +77,10 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
   return (
     <Card role="region" className="p-4 sm:p-6" aria-labelledby="upload-title">
       <div className="mb-5">
-        <h2 id="upload-title" className="text-lg font-semibold text-text">
+        <h2 id="upload-title" className="text-2xl text-text">
           Seu histórico do SIGAA
         </h2>
-        <p className="mt-1 text-sm text-text-muted">Envie o PDF original emitido pelo SIGAA.</p>
+        <p className="mt-1 text-text-muted">O PDF original, do jeito que o SIGAA emite.</p>
       </div>
 
       {/* Região anunciada por leitores de tela durante o processamento. */}
@@ -125,7 +125,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
           ) : null}
 
           {state.phase === "done" ? (
-            <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
+            <div ref={resultRef} tabIndex={-1} className="rounded-md outline-none">
               <Alert
                 tone="success"
                 title={
@@ -151,14 +151,14 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
                 }
               >
                 {state.context.history
-                  ? `${state.context.history.stats.rows} disciplinas identificadas. Abrindo a sua análise…`
+                  ? `${state.context.history.stats.rows} componentes curriculares lidos. Abrindo a sua análise…`
                   : "O arquivo foi processado, mas não gerou dados para exibir. Tente enviar o histórico novamente."}
               </Alert>
             </div>
           ) : null}
 
           {state.phase === "failed" ? (
-            <div ref={resultRef} tabIndex={-1} className="rounded-xl outline-none">
+            <div ref={resultRef} tabIndex={-1} className="rounded-md outline-none">
               <Alert
                 tone="danger"
                 title={getUserMessage(state.error.code).title}

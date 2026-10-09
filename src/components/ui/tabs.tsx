@@ -75,7 +75,7 @@ export function Tabs({
               onClick={() => setActive(item.id)}
               onKeyDown={(e) => onKeyDown(e, i)}
               className={cn(
-                "min-h-11 shrink-0 rounded-xl border px-3 text-sm font-medium transition-colors",
+                "min-h-11 shrink-0 rounded-md border px-3 text-[0.95rem] font-semibold transition-colors",
                 "sm:-mb-px sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-4",
                 selected
                   ? "border-primary bg-primary-soft text-primary sm:border-primary"
@@ -95,7 +95,7 @@ export function Tabs({
           aria-labelledby={`${baseId}-tab-${item.id}`}
           hidden={item.id !== active}
           tabIndex={0}
-          className="rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="rounded-md outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           {/* Na impressão todas as abas saem em sequência: o nome da aba vira o título da seção. */}
           {item.printTitle === false ? null : (

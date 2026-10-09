@@ -15,7 +15,7 @@
 | 6 — Recomendações e nota de desempenho | ✅ **CONCLUÍDA** (2 rodadas) | **9,98** |
 | 7 — Refinamento e auditoria final | ✅ **CONCLUÍDA** (2 rodadas) | **9,96** |
 
-**Suíte atual:** 407 testes unitários/componentes · 107 E2E (desktop + celular) · cobertura 97,9% das linhas
+**Suíte atual:** 407 testes unitários/componentes · 113 E2E (desktop + celular) · cobertura 97,9% das linhas
 (`core`, `services`, `features`) · 0 violações de acessibilidade · 0 vulnerabilidades em dependências de produção.
 
 > **Sobre "10,0":** segue o critério de `docs/TESTING.md`: todos os itens da lista de verificação
@@ -599,6 +599,37 @@ desenvolvimento no **Safari** (pedidos de `apple-touch-icon`), com falha na etap
 
 **Lição registrada:** a guarda de privacidade barrou, antes do commit, um número real que eu havia digitado como
 exemplo num teste. Ele foi trocado por um número fictício.
+
+---
+
+## Redesenho visual e de linguagem (a pedido)
+
+**Pedido:** deixar o app mais humano, com tom acadêmico e sem a "cara de aplicativo feito por IA", com o visual
+baseado na vida acadêmica da UFPB Campus IV, em Rio Tinto.
+
+**Decisões do usuário:**
+- referências do lugar, sem marcas oficiais da UFPB;
+- manter o nome Trilha Acadêmica;
+- falar com o Campus IV, mas continuar funcionando com qualquer histórico do SIGAA;
+- assinar com o nome do autor.
+
+**Feito:**
+- **Visual:** papel e tinta, tijolo, mangue e estuário (gráficos revalidados para daltonismo e contraste); serifa
+  acadêmica nos títulos e textos; fios em vez de sombras; seções numeradas.
+- **Desenhos originais:** a marca (telhado em serra e chaminé) e a paisagem de Rio Tinto no rodapé. Saíram os ícones
+  típicos de "IA", como as estrelinhas (*sparkles*) e a lâmpada.
+- **Linguagem:** textos reescritos em registro acadêmico e próximo — "Uma leitura atenta do seu histórico acadêmico",
+  "componentes curriculares", "integralização", "Observações sobre o percurso". As abas passaram a se chamar Panorama,
+  Observações, Disciplinas e Dados lidos.
+- **Página Sobre:** a origem do projeto e o lugar (CCAE desde 2006; a unidade de Rio Tinto começou numa antiga fábrica
+  de tecidos; a cidade-fábrica da Companhia de Tecidos Rio Tinto, 1917–1924; a APA da Barra do Rio Mamanguape), com
+  referências.
+- **Impressão:** títulos de seção não ficam mais sozinhos no pé da página.
+
+**Validação:**
+- `verify` completo: 407 unitários e 113 E2E, com axe em todas as páginas e abas (claro e escuro) e sem rolagem de
+  320 a 1920 px.
+- Revisão visual de todas as telas e do PDF impresso.
 
 ---
 

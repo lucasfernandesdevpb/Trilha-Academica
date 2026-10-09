@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expectReview, fixturePdf } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/analise", "/privacidade", "/rota-inexistente"] as const;
+const PAGES = ["/", "/analise", "/sobre", "/privacidade", "/rota-inexistente"] as const;
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -15,9 +15,12 @@ test("página inicial apresenta título, CTA de upload e 'Como funciona'", async
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page).toHaveTitle(/Trilha Acadêmica/);
-  await expect(page.getByRole("heading", { level: 1, name: "Envie seu histórico acadêmico" })).toBeVisible();
-  await expect(page.getByText(/faça upload do seu histórico do sigaa em pdf/i)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Como funciona" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Uma leitura atenta do seu histórico acadêmico" }),
+  ).toBeVisible();
+  await expect(page.getByText(/envie o histórico que você emite no sigaa/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Como a leitura é feita" })).toBeVisible();
+  await expect(page.getByText(/feito por lucas fernandes/i)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -32,7 +35,21 @@ test("navegação entre páginas (desktop)", async ({ page, isMobile }) => {
   await page.getByRole("link", { name: "Enviar histórico" }).click();
   await expect(page).toHaveURL(/\/$/);
   await nav.getByRole("link", { name: "Privacidade" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /privacidade/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /cuidamos dos seus dados/i })).toBeVisible();
+  await nav.getByRole("link", { name: "Sobre" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Um histórico lido com calma" })).toBeVisible();
+});
+
+test("Sobre: autoria, o lugar e referências com links externos seguros", async ({ page }) => {
+  await page.goto("/sobre");
+  await expect(page.getByText(/feito por Lucas Fernandes/i).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O lugar de onde ele vem" })).toBeVisible();
+  const refs = page.getByRole("region", { name: "Referências" }).getByRole("link");
+  await expect(refs).toHaveCount(4);
+  for (const link of await refs.all()) {
+    await expect(link).toHaveAttribute("rel", /noopener/);
+    await expect(link).toHaveAttribute("href", /^https:\/\//);
+  }
 });
 
 test("menu móvel abre, navega, fecha e responde ao Esc", async ({ page, isMobile }) => {
@@ -60,7 +77,7 @@ test("menu móvel abre, navega, fecha e responde ao Esc", async ({ page, isMobil
 test("rota inexistente mostra 404 amigável", async ({ page }) => {
   const res = await page.goto("/rota-inexistente");
   expect(res?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Esta página não existe" })).toBeVisible();
   await page.getByRole("link", { name: "Voltar ao início" }).click();
   await expect(page).toHaveURL(/\/$/);
 });

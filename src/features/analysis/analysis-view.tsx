@@ -33,11 +33,11 @@ export function AnalysisView() {
     <EmptyState
       headingLevel="h1"
       icon={ChartNoAxesCombined}
-      title="Nenhuma análise por aqui ainda"
+      title="Ainda não há nenhuma análise aqui"
       description={
         <>
-          Envie seu histórico do SIGAA em PDF para ver seus indicadores, gráficos e recomendações. Por privacidade, a
-          análise fica só nesta aba e some ao recarregar a página.
+          Envie o seu histórico do SIGAA em PDF para ver a leitura do seu percurso. Por privacidade, a análise fica só
+          nesta aba e desaparece quando você recarrega a página.
         </>
       }
       action={

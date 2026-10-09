@@ -1,6 +1,7 @@
 import { Medal, Timer, TrendingDown, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import type { GradedDiscipline, Indicators } from "@/core/domain";
 import { describePace } from "@/features/analysis/indicators/descriptions";
 import { ProvenanceTag } from "@/features/analysis/indicators/provenance-tag";
@@ -8,8 +9,8 @@ import { formatDecimal, plural } from "@/lib/format";
 
 function Title({ icon: Icon, children }: { icon: typeof Medal; children: ReactNode }) {
   return (
-    <h3 className="flex items-center gap-2 font-semibold text-text">
-      <Icon aria-hidden className="size-5 text-primary" />
+    <h3 className="flex items-center gap-2 text-xl text-text">
+      <Icon aria-hidden className="size-5 text-primary" strokeWidth={1.5} />
       {children}
     </h3>
   );
@@ -35,13 +36,13 @@ function GradeList({ items, empty }: { items: readonly GradedDiscipline[]; empty
   );
 }
 
-/** Destaques factuais: maiores/menores notas, reprovações e ritmo (avaliações ficam na aba Recomendações). */
+/** Destaques factuais: maiores/menores notas, reprovações e ritmo (avaliações ficam na aba Observações). */
 export function Insights({ indicators }: { indicators: Indicators }) {
   return (
-    <section aria-labelledby="destaques" className="flex flex-col gap-4">
-      <h2 id="destaques" className="text-lg font-semibold text-text">
-        Destaques
-      </h2>
+    <section aria-labelledby="destaques" className="flex flex-col gap-5">
+      <SectionHeading id="destaques" number="3" title="Destaques">
+        Onde o percurso foi melhor, onde foi mais difícil e em que ritmo a carga horária vem sendo cumprida.
+      </SectionHeading>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card className="p-5">
           <Title icon={Medal}>Maiores notas</Title>

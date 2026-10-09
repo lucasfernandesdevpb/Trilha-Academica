@@ -6,19 +6,19 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 select-none";
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 select-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-primary-fg hover:bg-primary-hover shadow-sm",
-  secondary: "bg-surface text-text border border-border-strong hover:bg-surface-muted",
+  primary: "bg-primary text-primary-fg hover:bg-primary-hover",
+  secondary: "bg-transparent text-text border border-border-strong hover:border-text hover:bg-surface",
   ghost: "text-text-muted hover:text-text hover:bg-surface-muted",
   danger: "text-danger hover:bg-danger-soft",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "min-h-10 px-3 text-sm",
+  md: "min-h-11 px-4 text-[0.95rem]",
+  lg: "min-h-12 px-6 text-base",
 };
 
 interface StyleProps {

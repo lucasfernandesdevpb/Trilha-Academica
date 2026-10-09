@@ -19,7 +19,7 @@ test("lê o PDF no navegador (Web Worker), reconhece e abre a conferência", asy
   await analyze(page, fixturePdf("sigaa-sintetico.pdf"));
   await expectReview(page);
   await expect(
-    page.getByText(/Emitido em 01\/03\/2026 · 3 páginas · 14 disciplinas identificadas · reconhecimento \d+%/),
+    page.getByText(/Histórico emitido em 01\/03\/2026 · 3 páginas · 14 componentes curriculares lidos/),
   ).toBeVisible();
 
   // Worker ESTÁTICO autocontido servido pelo app (não o bootstrap do Turbopack, que usa importScripts/eval
@@ -35,14 +35,14 @@ test("lê o PDF no navegador (Web Worker), reconhece e abre a conferência", asy
 test("layout alternativo do SIGAA também é lido", async ({ page }) => {
   await analyze(page, fixturePdf("sigaa-layout-alternativo.pdf"));
   await expectReview(page);
-  await expect(page.getByText(/6 disciplinas identificadas/)).toBeVisible();
+  await expect(page.getByText(/6 componentes curriculares lidos/)).toBeVisible();
   // Sem CRA e sem CH no documento: nada é apresentado como oficial nem estimado; o IRA aparece separado.
   await expect(page.getByTestId("indicator-cra")).toContainText("Não disponível");
   await expect(page.getByTestId("indicator-cra")).not.toContainText("Oficial");
   await page.getByRole("tab", { name: "Dados lidos" }).click();
   await expect(page.getByText("Outros índices informados no histórico: IRA 6,80")).toBeVisible();
-  // Sem data de emissão: o cabeçalho não mostra "Emitido em".
-  await expect(page.getByText(/Emitido em/)).toHaveCount(0);
+  // Sem data de emissão: o cabeçalho não mostra "Histórico emitido em".
+  await expect(page.getByText(/emitido em/i)).toHaveCount(0);
 });
 
 const FAILURES = [
@@ -65,7 +65,7 @@ for (const [file, title, stage] of FAILURES) {
     await expect(page.locator(`[data-stage="${stage}"]`)).toHaveAttribute("data-status", "error");
     // Sempre há um caminho de saída claro.
     await page.getByRole("button", { name: /escolher outro arquivo/i }).click();
-    await expect(page.getByText(/arraste o pdf aqui/i)).toBeVisible();
+    await expect(page.getByText(/arraste o pdf para cá/i)).toBeVisible();
   });
 }
 
@@ -96,7 +96,7 @@ test.describe(() => {
     await analyze(page, { name: "historico.pdf", mimeType: "application/pdf", buffer: fs.readFileSync(REAL_HISTORY) });
     await expectReview(page);
     // Lido sem avisos (validação cruzada confere) e com CRA oficial encontrado.
-    await expect(page.getByText("Pontos para conferir na leitura")).toHaveCount(0);
+    await expect(page.getByText("Alguns trechos merecem uma conferência")).toHaveCount(0);
     await expect(page.getByTestId("indicator-cra")).toContainText("Oficial");
     expect(nonGet).toEqual([]);
     // Nenhum log contém trechos do documento (ex.: rótulos dos dados pessoais).

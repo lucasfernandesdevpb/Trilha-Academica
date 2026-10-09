@@ -16,7 +16,7 @@ const DASH = "—";
 
 function NoData({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-border-strong">
+    <div className="rounded-md border border-dashed border-border-strong">
       <EmptyState icon={ChartNoAxesColumn} title="Sem dados para o gráfico" description={text} />
     </div>
   );

@@ -32,8 +32,8 @@ beforeEach(() => push.mockReset());
 describe("UploadPanel", () => {
   it("mostra a área de upload inicialmente", () => {
     setup();
-    expect(screen.getByText(/arraste o pdf aqui/i)).toBeInTheDocument();
-    expect(screen.getByText(/somente pdf · até 10 mb/i)).toBeInTheDocument();
+    expect(screen.getByText(/arraste o pdf para cá/i)).toBeInTheDocument();
+    expect(screen.getByText(/somente pdf, até 10 mb/i)).toBeInTheDocument();
   });
 
   it("fluxo feliz: seleciona, analisa (5 etapas) e abre a análise", async () => {
@@ -45,17 +45,17 @@ describe("UploadPanel", () => {
     await user.click(analyze);
     expect(await screen.findByText("Análise concluída")).toBeInTheDocument();
     for (const stage of [
-      "Arquivo recebido",
-      "Extração do texto",
-      "Validação do histórico",
-      "Leitura dos dados acadêmicos",
-      "Análise do desempenho",
+      "Recebendo o arquivo",
+      "Lendo o PDF",
+      "Conferindo o documento",
+      "Organizando os dados acadêmicos",
+      "Preparando a leitura do percurso",
     ]) {
       expect(screen.getByText(stage).closest("li")).toHaveAttribute("data-status", "done");
     }
     expect(screen.queryByRole("button", { name: /cancelar/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /ver análise/i })).toHaveAttribute("href", "/analise");
-    expect(screen.getByText(/3 disciplinas identificadas/)).toBeInTheDocument();
+    expect(screen.getByText(/3 componentes curriculares lidos/)).toBeInTheDocument();
     expect(push).toHaveBeenCalledWith("/analise");
   });
 
@@ -64,7 +64,7 @@ describe("UploadPanel", () => {
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Não conseguimos ler as disciplinas");
-    expect(screen.getByText("Leitura dos dados acadêmicos").closest("li")).toHaveAttribute("data-status", "error");
+    expect(screen.getByText("Organizando os dados acadêmicos").closest("li")).toHaveAttribute("data-status", "error");
   });
 
   it("rejeita formato errado imediatamente, com mensagem clara", async () => {
@@ -82,7 +82,7 @@ describe("UploadPanel", () => {
     expect(alert).toHaveTextContent(/não é um pdf válido/i);
     expect(screen.queryByRole("button", { name: /tentar novamente/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /escolher outro arquivo/i }));
-    expect(screen.getByText(/arraste o pdf aqui/i)).toBeInTheDocument();
+    expect(screen.getByText(/arraste o pdf para cá/i)).toBeInTheDocument();
   });
 
   it("oferece 'Tentar novamente' para erros transitórios", async () => {
@@ -107,7 +107,7 @@ describe("UploadPanel", () => {
     const { user, input } = setup();
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /remover arquivo/i }));
-    expect(screen.getByText(/arraste o pdf aqui/i)).toBeInTheDocument();
+    expect(screen.getByText(/arraste o pdf para cá/i)).toBeInTheDocument();
   });
 
   it("permite cancelar durante o processamento e volta ao arquivo selecionado", async () => {
@@ -162,8 +162,8 @@ describe("UploadPanel", () => {
     await user.upload(input(), pdf());
     await user.click(screen.getByRole("button", { name: /analisar histórico/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("O PDF está protegido por senha");
-    expect(screen.getByText("Extração do texto").closest("li")).toHaveAttribute("data-status", "error");
-    expect(screen.getByText("Validação do histórico").closest("li")).toHaveAttribute("data-status", "skipped");
+    expect(screen.getByText("Lendo o PDF").closest("li")).toHaveAttribute("data-status", "error");
+    expect(screen.getByText("Conferindo o documento").closest("li")).toHaveAttribute("data-status", "skipped");
   });
 
   it("oferece 'Tentar novamente' quando a leitura excede o tempo", async () => {

@@ -4,62 +4,68 @@
  * Design tokens. Toda cor da interface vem daqui (claro/escuro),
  * evitando cores "soltas" nos componentes.
  */
+/*
+ * Paleta inspirada em Rio Tinto (PB) e no Campus IV: o papel e a tinta de um documento acadêmico,
+ * o tijolo aparente da antiga fábrica de tecidos, o verde do mangue e o azul do estuário do Mamanguape.
+ * Toda cor da interface vem daqui; nenhum componente usa cor "solta".
+ */
 :root {
-  --bg: #f6f7fb;
-  --surface: #ffffff;
-  --surface-muted: #f0f2f8;
-  --border: #e2e6ef;
-  --border-strong: #c9d0de;
-  --text: #121826;
-  --text-muted: #536079;
-  --primary: #2f54d6;
-  --primary-hover: #2443b8;
-  --primary-soft: #e8edff;
-  --primary-fg: #ffffff;
-  --success: #12795a;
-  --success-soft: #e3f5ee;
-  --warning: #9a5b00;
-  --warning-soft: #fdf1dc;
-  --danger: #b4232f;
-  --danger-soft: #fde8ea;
-  --info: #2f54d6;
-  --info-soft: #e8edff;
-  --ring: #2f54d6;
-  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 4px 16px rgb(16 24 40 / 0.06);
-  /* Séries de gráficos: paleta categórica validada (skill de dataviz), slots 1–3, sobre --surface. */
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
+  --bg: #f4efe4; /* papel */
+  --surface: #fffdf8;
+  --surface-muted: #f1ebdf;
+  --border: #e3dacb;
+  --border-strong: #c9bca5;
+  --text: #241f1a; /* tinta */
+  --text-muted: #62584b;
+  --primary: #9c3d22; /* tijolo */
+  --primary-hover: #82311a;
+  --primary-soft: #f6e4da;
+  --primary-fg: #fffdf8;
+  --success: #2b6649; /* mangue */
+  --success-soft: #e2efe6;
+  --warning: #855600;
+  --warning-soft: #f7ebd0;
+  --danger: #a3262e;
+  --danger-soft: #f9e3e3;
+  --info: #285c7c; /* estuário */
+  --info-soft: #e2ecf2;
+  --ring: #9c3d22;
+  --shadow: none;
+  /* Séries dos gráficos (validadas: faixa de luminosidade, croma, daltonismo, contraste sobre --surface):
+     estuário, tijolo, mangue. */
+  --series-1: #2370a8;
+  --series-2: #c0532b;
+  --series-3: #14876a;
 }
 
 /* Só na TELA: a impressão usa sempre os tokens claros (papel branco, tinta escura). */
 @media screen and (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c111c;
-    --surface: #131a28;
-    --surface-muted: #1a2234;
-    --border: #253047;
-    --border-strong: #34415e;
-    --text: #e8ecf5;
-    --text-muted: #9aa6bf;
-    --primary: #7c9bff;
-    --primary-hover: #9bb3ff;
-    --primary-soft: #1d2a4d;
-    --primary-fg: #0c111c;
-    --success: #4fd1a5;
-    --success-soft: #11312a;
-    --warning: #f2b45a;
-    --warning-soft: #33260f;
-    --danger: #ff8a93;
-    --danger-soft: #3a1a20;
-    --info: #7c9bff;
-    --info-soft: #1d2a4d;
-    --ring: #9bb3ff;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
-    /* Passos escuros da mesma paleta, validados contra a superfície escura (#131a28). */
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
+    --bg: #15130f; /* papel à noite */
+    --surface: #1f1c18;
+    --surface-muted: #29251f;
+    --border: #3a342b;
+    --border-strong: #554c3f;
+    --text: #ede6d8;
+    --text-muted: #b5aa96;
+    --primary: #e8906d;
+    --primary-hover: #f0a88b;
+    --primary-soft: #3a2219;
+    --primary-fg: #15130f;
+    --success: #82c7a0;
+    --success-soft: #1c2e24;
+    --warning: #e5b45f;
+    --warning-soft: #33280f;
+    --danger: #f08b8f;
+    --danger-soft: #3b1b1d;
+    --info: #8fbedd;
+    --info-soft: #1a2a35;
+    --ring: #f0a88b;
+    --shadow: none;
+    /* Passos escuros da mesma paleta, validados contra a superfície escura (#1f1c18). */
+    --series-1: #4a8fc6;
+    --series-2: #d8714a;
+    --series-3: #2fa585;
   }
 }
 
@@ -88,8 +94,9 @@
   --color-series-2: var(--series-2);
   --color-series-3: var(--series-3);
   --shadow-card: var(--shadow);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -101,9 +108,29 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 1.0625rem; /* 17px: leitura confortável, como num texto impresso */
+  line-height: 1.55;
 }
 
 @layer base {
+  /* Títulos em serifa, como numa publicação acadêmica; a interface e os números em sem-serifa. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* Números alinhados em tabelas, índices e notas. */
+  table,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--text);
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -142,6 +169,13 @@ body {
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  /* Ao imprimir, seções viram fluxo em bloco: o navegador só respeita "não quebrar depois do título" nesse fluxo. */
+  section[aria-labelledby] {
+    display: block !important;
+  }
+  section[aria-labelledby] > * + * {
+    margin-top: 1rem;
   }
   [role="tabpanel"] + [role="tabpanel"] {
     break-before: page;

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Meter } from "@/components/charts/meter";
 import { Card } from "@/components/ui/card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import type { Indicators } from "@/core/domain";
 import { describeCraConsistency } from "@/features/analysis/indicators/descriptions";
 import { ProvenanceTag } from "@/features/analysis/indicators/provenance-tag";
@@ -31,7 +32,7 @@ function StatTile({
   return (
     <Card className="flex flex-col gap-1 p-4" data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <p className="text-sm text-text-muted">{label}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.08em] text-text-muted">{label}</p>
         {tag}
       </div>
       {children}
@@ -46,12 +47,14 @@ function CraHero({ indicators }: { indicators: Indicators }) {
   return (
     <Card className="flex flex-col gap-2 p-5" data-testid="indicator-cra">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-text-muted">CRA</h3>
+        <h3 className="font-sans text-sm font-semibold uppercase tracking-[0.08em] text-text-muted">
+          Coeficiente de Rendimento Acadêmico
+        </h3>
         {cra.status === "found" ? <ProvenanceTag provenance={cra.value.provenance} /> : null}
       </div>
       {cra.status === "found" ? (
         <>
-          <p className="text-5xl font-bold tracking-tight text-text">
+          <p className="font-serif text-6xl font-semibold tracking-tight text-text">
             {formatDecimal(cra.value.value, cra.value.decimals ?? 2)}
           </p>
           {cra.value.provenance === "official" ? (
@@ -97,12 +100,16 @@ function ProgressCard({ indicators }: { indicators: Indicators }) {
   return (
     <Card className="flex h-full flex-col gap-3 p-5" data-testid="indicator-progress">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-text-muted">Progresso no curso</h3>
+        <h3 className="font-sans text-sm font-semibold uppercase tracking-[0.08em] text-text-muted">
+          Progresso no curso
+        </h3>
         {progress.status === "found" ? <ProvenanceTag provenance={progress.value.provenance} /> : null}
       </div>
       {progress.status === "found" && parts ? (
         <>
-          <p className="text-4xl font-bold tracking-tight text-text">{formatPercent(progress.value.value)}</p>
+          <p className="font-serif text-5xl font-semibold tracking-tight text-text">
+            {formatPercent(progress.value.value)}
+          </p>
           <Meter value={progress.value.value} label={`Progresso no curso: ${formatPercent(progress.value.value)}`} />
           <dl className="grid grid-cols-3 gap-2 text-sm">
             {(
@@ -130,10 +137,10 @@ function ProgressCard({ indicators }: { indicators: Indicators }) {
 export function Overview({ indicators }: { indicators: Indicators }) {
   const { counts, approvalRate, workload } = indicators;
   return (
-    <section aria-labelledby="visao-geral" className="flex flex-col gap-4">
-      <h2 id="visao-geral" className="sr-only">
-        Visão geral
-      </h2>
+    <section aria-labelledby="visao-geral" className="flex flex-col gap-5">
+      <SectionHeading id="visao-geral" number="1" title="Visão geral" rule={false}>
+        O coeficiente, o progresso no curso e os números que resumem o seu histórico.
+      </SectionHeading>
       <div className="grid gap-4 lg:grid-cols-3">
         <CraHero indicators={indicators} />
         <div className="lg:col-span-2">
@@ -148,7 +155,9 @@ export function Overview({ indicators }: { indicators: Indicators }) {
         >
           {approvalRate.status === "found" ? (
             <>
-              <p className="text-3xl font-bold text-text">{formatPercent(approvalRate.value.value, 1)}</p>
+              <p className="font-serif text-4xl font-semibold text-text">
+                {formatPercent(approvalRate.value.value, 1)}
+              </p>
               <p className="text-xs text-text-muted">{approvalRate.value.basis}</p>
             </>
           ) : (
@@ -156,14 +165,14 @@ export function Overview({ indicators }: { indicators: Indicators }) {
           )}
         </StatTile>
         <StatTile label="Componentes concluídos" testId="indicator-completed">
-          <p className="text-3xl font-bold text-text">{counts.completedComponents}</p>
+          <p className="font-serif text-4xl font-semibold text-text">{counts.completedComponents}</p>
           <p className="text-xs text-text-muted">
             Disciplinas distintas aprovadas ou dispensadas
             {counts.exempted > 0 ? ` (${plural(counts.exempted, "dispensada", "dispensadas")})` : ""}.
           </p>
         </StatTile>
         <StatTile label="Reprovações" testId="indicator-failures">
-          <p className="text-3xl font-bold text-text">{counts.failed}</p>
+          <p className="font-serif text-4xl font-semibold text-text">{counts.failed}</p>
           <p className="text-xs text-text-muted">
             {counts.failed === 0
               ? "Nenhuma reprovação no histórico."
@@ -171,7 +180,7 @@ export function Overview({ indicators }: { indicators: Indicators }) {
           </p>
         </StatTile>
         <StatTile label="Pendências" testId="indicator-pending">
-          <p className="text-3xl font-bold text-text">{counts.pending + counts.inProgress}</p>
+          <p className="font-serif text-4xl font-semibold text-text">{counts.pending + counts.inProgress}</p>
           <p className="text-xs text-text-muted">
             {plural(counts.pending, "disciplina pendente listada", "disciplinas pendentes listadas")},{" "}
             {plural(counts.inProgress, "em andamento", "em andamento")}

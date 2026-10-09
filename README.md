@@ -7,6 +7,9 @@ servidores.
 > Ferramenta independente, sem vínculo oficial com o SIGAA ou com instituições de ensino. Os índices oficiais são
 > sempre os do próprio histórico.
 
+Feito por Lucas Fernandes, estudante da UFPB, Campus IV, em Rio Tinto (PB). O visual se inspira na paisagem de Rio
+Tinto e do estuário do Mamanguape; não usa marcas oficiais da UFPB.
+
 ## O que o aplicativo faz
 
 1. **Lê o PDF no navegador** (pdf.js num Web Worker), confere se é um histórico do SIGAA completo e recusa, com uma

@@ -92,7 +92,7 @@ export function ColumnChart({
           role="img"
           aria-label={ariaLabel}
           tabIndex={0}
-          className="block touch-pan-y rounded-lg outline-none print:h-auto print:w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="block touch-pan-y rounded-md outline-none print:h-auto print:w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           {...nav.handlers}
         >
           {ticks.map((t) => (

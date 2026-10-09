@@ -26,31 +26,33 @@ export function ProcessingSteps({ stages }: { stages: StageStatusMap }) {
             data-status={status}
             aria-current={status === "running" ? "step" : undefined}
             className={cn(
-              "flex items-start gap-3 rounded-xl px-3 py-2.5",
-              status === "running" && "bg-primary-soft",
-              status === "error" && "bg-danger-soft",
+              "flex items-start gap-3 border-l-2 py-2 pl-3 pr-1",
+              status === "running"
+                ? "border-primary bg-primary-soft/60"
+                : status === "error"
+                  ? "border-danger bg-danger-soft"
+                  : "border-transparent",
             )}
           >
             <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", ui.className)} />
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  "text-sm font-medium",
+                  "font-semibold",
                   status === "pending" || status === "unavailable" ? "text-text-muted" : "text-text",
                 )}
               >
                 {stage.label}
               </p>
-              <p className="text-xs text-text-muted">{stage.description}</p>
+              <p className="text-sm text-text-muted">{stage.description}</p>
             </div>
             <span
               className={cn(
-                "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-                status === "done" && "bg-success-soft text-success",
-                status === "error" && "bg-surface text-danger",
-                status === "running" && "bg-surface text-primary",
-                (status === "pending" || status === "skipped" || status === "unavailable") &&
-                  "bg-surface-muted text-text-muted",
+                "shrink-0 pt-0.5 text-xs font-semibold uppercase tracking-[0.08em]",
+                status === "done" && "text-success",
+                status === "error" && "text-danger",
+                status === "running" && "text-primary",
+                (status === "pending" || status === "skipped" || status === "unavailable") && "text-text-muted",
               )}
             >
               {ui.label}

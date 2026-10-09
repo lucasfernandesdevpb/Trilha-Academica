@@ -8,7 +8,7 @@ interface MeterProps {
 }
 
 /**
- * Medidor (razão contra um limite): trilho num tom claro da MESMA rampa do preenchimento.
+ * Medidor (razão contra um limite): trilho neutro, cor de papel, sob o preenchimento.
  * Desenhado em SVG com largura percentual (atributo), sem estilos inline.
  */
 export function Meter({ value, label, className }: MeterProps) {
@@ -21,11 +21,11 @@ export function Meter({ value, label, className }: MeterProps) {
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
       width="100%"
-      height="10"
+      height="8"
       className={cn("block overflow-visible", className)}
     >
-      <rect x="0" y="0" width="100%" height="10" rx="5" className="fill-primary-soft" />
-      {pct > 0 ? <rect x="0" y="0" width={`${pct}%`} height="10" rx="5" className="fill-series-1" /> : null}
+      <rect x="0" y="0" width="100%" height="8" rx="1.5" className="fill-border" />
+      {pct > 0 ? <rect x="0" y="0" width={`${pct}%`} height="8" rx="1.5" className="fill-series-1" /> : null}
     </svg>
   );
 }

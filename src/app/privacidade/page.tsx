@@ -1,4 +1,3 @@
-import { Cpu, EyeOff, FileX2, Printer, RefreshCw, ScanSearch, ScrollText, ServerOff } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,68 +7,64 @@ export const metadata: Metadata = {
 
 const ITEMS = [
   {
-    icon: Cpu,
-    title: "Processamento no seu navegador",
-    text: "A leitura e a análise do PDF acontecem no seu próprio dispositivo. O arquivo não é enviado para nossos servidores.",
+    title: "A leitura acontece no seu navegador",
+    text: "O PDF é lido e analisado no seu próprio dispositivo. O arquivo não é enviado a servidor nenhum — nem nosso, nem de terceiros.",
   },
   {
-    icon: ServerOff,
-    title: "Nada é armazenado",
-    text: "Não guardamos o arquivo nem os dados extraídos — nem em servidor, nem em cookies ou armazenamento do navegador.",
+    title: "Nada fica guardado",
+    text: "Não guardamos o arquivo nem os dados extraídos: nem em servidor, nem em cookies, nem no armazenamento do navegador.",
   },
   {
-    icon: RefreshCw,
     title: "A análise some ao recarregar",
-    text: "Os resultados ficam apenas na memória desta aba. Ao recarregar ou fechar a página, eles são descartados.",
+    text: "Os resultados ficam só na memória desta aba. Ao recarregar ou fechar a página, eles são descartados.",
   },
   {
-    icon: Printer,
     title: "Imprimir ou salvar em PDF",
-    text: "Se você quiser guardar a análise, o botão “Imprimir ou salvar PDF” usa a impressão do seu próprio navegador: o arquivo é gerado no seu dispositivo e nada é enviado. O arquivo inclui seu nome e matrícula (seção Dados lidos) — guarde-o com o mesmo cuidado que o histórico.",
+    text: "Se você quiser guardar a análise, o botão “Imprimir ou salvar PDF” usa a impressão do seu próprio navegador: o arquivo é gerado no seu dispositivo e nada é enviado. Ele inclui o seu nome e a sua matrícula (na seção Dados lidos) — guarde-o com o mesmo cuidado que o histórico.",
   },
   {
-    icon: ScanSearch,
     title: "Lemos só o necessário",
-    text: "Do seu histórico aproveitamos os dados acadêmicos (curso, disciplinas, notas, situações, CRA). Nome e matrícula aparecem apenas para você conferir a leitura. CPF, filiação, data e local de nascimento não são interpretados, guardados nem exibidos — o texto completo do PDF existe só na memória da aba, durante a leitura.",
+    text: "Do histórico aproveitamos os dados acadêmicos: curso, componentes curriculares, notas, situações e CRA. Nome e matrícula aparecem apenas para você conferir a leitura. CPF, filiação, data e local de nascimento não são interpretados, guardados nem exibidos — o texto completo do PDF existe só na memória da aba, durante a leitura.",
   },
   {
-    icon: EyeOff,
     title: "Registros sem dados pessoais",
-    text: "Registros técnicos (para corrigir erros) contêm apenas códigos de erro e tempos de processamento — nunca nome, matrícula, notas ou o conteúdo do histórico.",
+    text: "Os registros técnicos, usados para corrigir erros, contêm apenas códigos de erro e tempos de processamento — nunca nome, matrícula, notas ou o conteúdo do histórico.",
   },
   {
-    icon: FileX2,
     title: "Sem inteligência artificial externa",
-    text: "Esta versão não envia seu histórico para serviços de IA. Se um recurso assim for criado no futuro, ele será opcional e pedirá seu consentimento explícito.",
+    text: "Esta versão não envia o seu histórico a serviços de IA. Se um recurso assim existir no futuro, ele será opcional e pedirá o seu consentimento explícito.",
   },
   {
-    icon: ScrollText,
     title: "Ferramenta independente",
-    text: "Este aplicativo não tem vínculo oficial com o SIGAA nem com instituições de ensino. Os índices oficiais são sempre os do seu histórico.",
+    text: "O Trilha Acadêmica não tem vínculo oficial com a UFPB nem com o SIGAA. Os índices oficiais são sempre os do seu histórico.",
   },
 ] as const;
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight text-text">Privacidade e seus dados</h1>
-      <p className="mt-3 text-text-muted text-pretty">
-        Seu histórico acadêmico contém informações pessoais. Por isso, o aplicativo foi projetado para precisar do
-        mínimo possível delas.
+    <article className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 sm:py-16">
+      <p className="text-sm font-semibold uppercase tracking-[0.12em] text-primary">Privacidade</p>
+      <h1 className="mt-3 text-[2.25rem] leading-tight text-text sm:text-5xl">Como cuidamos dos seus dados</h1>
+      <p className="mt-6 font-serif text-lg leading-relaxed text-text-muted text-pretty">
+        Um histórico acadêmico traz informações pessoais. Por isso, o aplicativo foi pensado para precisar do mínimo
+        possível delas — e para não guardar nada.
       </p>
-      <ul className="mt-8 flex flex-col gap-4">
-        {ITEMS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-success-soft text-success">
-              <Icon aria-hidden className="size-5" />
+      <ol className="mt-10 border-t border-border-strong">
+        {ITEMS.map(({ title, text }, i) => (
+          <li
+            key={title}
+            className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-border py-5 sm:grid-cols-[3.5rem_1fr]"
+          >
+            <span className="font-serif text-2xl text-primary tabular-nums" aria-hidden>
+              {i + 1}.
             </span>
             <div>
-              <h2 className="font-semibold text-text">{title}</h2>
-              <p className="mt-1 text-sm text-text-muted">{text}</p>
+              <h2 className="text-xl text-text">{title}</h2>
+              <p className="mt-1.5 text-text-muted text-pretty">{text}</p>
             </div>
           </li>
         ))}
-      </ul>
-    </div>
+      </ol>
+    </article>
   );
 }

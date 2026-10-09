@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, BookOpenCheck, Printer, RotateCcw, TriangleAlert } from "lucide-react";
+import { Printer, RotateCcw, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -17,6 +17,7 @@ import { Overview } from "@/features/dashboard/overview";
 import { RecommendationsList } from "@/features/recommendations/recommendations-list";
 import { ScorePanel } from "@/features/recommendations/score-panel";
 import { RecommendationsSummary } from "@/features/recommendations/summary-card";
+import { SectionHeading } from "@/components/ui/section-heading";
 import { DisciplinesTable } from "./disciplines-table";
 
 function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] }) {
@@ -24,8 +25,8 @@ function InfoGrid({ items }: { items: readonly (readonly [string, ReactNode])[] 
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</dt>
-          <dd className="mt-0.5 text-sm font-medium text-text break-words">{value}</dd>
+          <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-muted">{label}</dt>
+          <dd className="mt-0.5 font-serif text-[1.05rem] text-text break-words">{value}</dd>
         </div>
       ))}
     </dl>
@@ -63,16 +64,16 @@ export function HistoryReview({
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-primary">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-primary">
             <FieldValue field={history.institution} />
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-text sm:text-3xl">Sua análise acadêmica</h1>
-          <p className="mt-1 text-sm text-text-muted">
-            {history.issuedAt.status === "found" ? `Emitido em ${history.issuedAt.value} · ` : ""}
+          <h1 className="mt-2 text-[2.1rem] leading-tight text-text sm:text-[2.6rem]">Sua análise acadêmica</h1>
+          <p className="mt-2 font-serif text-lg italic text-text-muted">
+            {history.issuedAt.status === "found" ? `Histórico emitido em ${history.issuedAt.value} · ` : ""}
             {history.source.pageCount} {history.source.pageCount === 1 ? "página" : "páginas"} · {history.stats.rows}{" "}
-            disciplinas identificadas · reconhecimento {Math.round(history.source.recognitionConfidence * 100)}%.
+            {history.stats.rows === 1 ? "componente curricular lido" : "componentes curriculares lidos"}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 print:hidden">
@@ -92,7 +93,7 @@ export function HistoryReview({
       </p>
 
       {history.warnings.length > 0 ? (
-        <Alert tone="warning" title="Pontos para conferir na leitura">
+        <Alert tone="warning" title="Alguns trechos merecem uma conferência">
           <ul className="list-disc space-y-1 pl-4">
             {history.warnings.map((w) => (
               <li key={w}>{w}</li>
@@ -108,15 +109,16 @@ export function HistoryReview({
         items={[
           {
             id: "painel",
-            label: "Painel",
+            label: "Panorama",
             content: (
-              <div className="flex flex-col gap-8">
+              <div className="flex flex-col gap-12">
                 <Overview indicators={indicators} />
                 <RecommendationsSummary score={score} recommendations={recommendations} onOpen={openRecommendations} />
-                <section aria-labelledby="graficos" className="flex flex-col gap-4">
-                  <h2 id="graficos" className="text-lg font-semibold text-text">
-                    Gráficos
-                  </h2>
+                <section aria-labelledby="graficos" className="flex flex-col gap-5">
+                  <SectionHeading id="graficos" number="2" title="O percurso, período a período">
+                    Como as médias, os resultados e as notas se distribuem ao longo do curso. Cada gráfico tem a sua
+                    tabela, com os mesmos números.
+                  </SectionHeading>
                   <EvolutionChart indicators={indicators} />
                   <div className="grid gap-4 lg:grid-cols-2">
                     <OutcomesChart indicators={indicators} />
@@ -129,7 +131,7 @@ export function HistoryReview({
           },
           {
             id: "recomendacoes",
-            label: "Recomendações",
+            label: "Observações",
             content: (
               <div className="flex flex-col gap-8">
                 <ScorePanel score={score} />
@@ -155,9 +157,10 @@ export function HistoryReview({
         ]}
       />
 
-      <p className="flex items-center gap-2 text-xs text-text-muted">
+      <p className="flex items-center gap-2 border-t border-border pt-4 text-sm text-text-muted">
         <TriangleAlert aria-hidden className="size-4 shrink-0" />
-        Estes dados existem só nesta aba do navegador e são apagados ao recarregar a página.
+        Esta leitura existe só nesta aba do navegador e desaparece quando você recarrega a página. Para guardá-la, use
+        “Imprimir ou salvar PDF”.
       </p>
     </div>
   );
@@ -169,10 +172,7 @@ function HistoryData({ history }: { history: AcademicHistory }) {
   return (
     <>
       <Card className="p-5">
-        <h2 className="mb-4 flex items-center gap-2 font-semibold text-text">
-          <BookOpenCheck aria-hidden className="size-5 text-primary" />
-          Aluno e curso
-        </h2>
+        <h2 className="mb-4 text-2xl text-text">Aluno e curso</h2>
         <InfoGrid
           items={[
             ["Nome", <FieldValue key="n" field={student.name} />],
@@ -230,10 +230,7 @@ function HistoryData({ history }: { history: AcademicHistory }) {
 
       {history.equivalences.length > 0 ? (
         <Card className="p-5">
-          <h2 className="flex items-center gap-2 font-semibold text-text">
-            <ArrowLeftRight aria-hidden className="size-5 text-primary" />
-            Equivalências
-          </h2>
+          <h2 className="text-2xl text-text">Equivalências</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-text">
             {history.equivalences.map((e) => (
               <li key={`${e.fulfilledCode}-${e.viaCode}`}>

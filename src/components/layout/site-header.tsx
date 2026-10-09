@@ -1,9 +1,10 @@
 "use client";
 
-import { GraduationCap, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "@/components/brand/mark";
 import { cn } from "@/lib/cn";
 import { APP_NAME, NAV_LINKS } from "./nav-links";
 
@@ -41,29 +42,28 @@ export function SiteHeader() {
     };
   }, [open]);
 
+  // Links como num sumário: texto simples; a página atual leva um sublinhado cor de tijolo.
   const linkClass = (href: string) =>
     cn(
-      "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+      "inline-flex min-h-11 items-center px-2 text-[0.95rem] underline-offset-[6px] transition-colors",
       isActive(pathname, href)
-        ? "bg-primary-soft text-primary"
-        : "text-text-muted hover:bg-surface-muted hover:text-text",
+        ? "text-text underline decoration-primary decoration-2"
+        : "text-text-muted hover:text-text hover:underline hover:decoration-border-strong",
     );
 
   return (
-    <header
-      ref={headerRef}
-      className="print:hidden sticky top-0 z-40 border-b border-border bg-surface/85 backdrop-blur supports-[backdrop-filter]:bg-surface/70"
-    >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 rounded-lg font-semibold text-text">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-fg">
-            <GraduationCap aria-hidden className="size-5" />
+    <header ref={headerRef} className="print:hidden sticky top-0 z-40 border-b border-border-strong bg-bg">
+      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-3 rounded-md text-text">
+          <BrandMark />
+          <span className="flex flex-col leading-tight">
+            <span className="font-serif text-xl font-semibold tracking-tight">{APP_NAME}</span>
+            <span className="hidden text-xs text-text-muted sm:block">Leituras do histórico acadêmico</span>
           </span>
-          <span>{APP_NAME}</span>
         </Link>
 
         <nav aria-label="Principal" className="hidden md:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-3">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
@@ -81,7 +81,7 @@ export function SiteHeader() {
         <button
           ref={toggleRef}
           type="button"
-          className="grid size-10 place-items-center rounded-lg text-text-muted hover:bg-surface-muted md:hidden"
+          className="grid size-11 place-items-center rounded-md text-text-muted hover:bg-surface-muted md:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label={open ? "Fechar menu" : "Abrir menu"}
@@ -92,8 +92,8 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <nav id="mobile-nav" aria-label="Principal (móvel)" className="border-t border-border bg-surface md:hidden">
-          <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3">
+        <nav id="mobile-nav" aria-label="Principal (móvel)" className="border-t border-border bg-bg md:hidden">
+          <ul className="mx-auto flex max-w-6xl flex-col px-4 py-2">
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <Link

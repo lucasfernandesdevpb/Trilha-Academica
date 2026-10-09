@@ -1,11 +1,11 @@
-import { ArrowRight, Lightbulb } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { PerformanceScore, Recommendation } from "@/core/domain";
 import { scoreBandLabel } from "@/core/recommendations";
 import { formatDecimal, plural } from "@/lib/format";
 
-/** Resumo no Painel: nota + contagem de recomendações, com atalho para a aba completa. */
+/** Resumo no Panorama: nota + contagem de observações, com atalho para a aba completa. */
 export function RecommendationsSummary({
   score,
   recommendations,
@@ -19,29 +19,23 @@ export function RecommendationsSummary({
   const top = recommendations[0];
   return (
     <Card
-      className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center print:hidden"
+      className="flex flex-col gap-4 border-l-[3px] border-l-primary p-5 sm:flex-row sm:items-center print:hidden"
       data-testid="recommendations-summary"
     >
-      <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"
-        aria-hidden
-      >
-        <Lightbulb className="size-5" />
-      </span>
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold text-text">
+        <h2 className="text-xl text-text">
           {score.overall.status === "found"
             ? `Nota de desempenho: ${formatDecimal(score.overall.value.value, 1)} · ${scoreBandLabel(score.overall.value.band)}`
             : "Nota de desempenho indisponível"}
         </h2>
-        <p className="mt-0.5 text-sm text-text-muted">
+        <p className="mt-1 text-text-muted">
           {recommendations.length === 0
-            ? "Nenhuma recomendação específica para o seu histórico."
-            : `${plural(recommendations.length, "recomendação", "recomendações")}${high > 0 ? `, ${plural(high, "de prioridade alta", "de prioridade alta")}` : ""}${top ? `. Primeira: ${top.title}.` : "."}`}
+            ? "O seu histórico não levantou nenhuma observação específica."
+            : `${plural(recommendations.length, "observação", "observações")} sobre o seu percurso${high > 0 ? `, ${plural(high, "de prioridade alta", "de prioridade alta")}` : ""}${top ? `. A primeira: ${top.title.charAt(0).toLowerCase()}${top.title.slice(1)}.` : "."}`}
         </p>
       </div>
       <Button variant="secondary" onClick={onOpen} className="shrink-0">
-        Ver recomendações
+        Ler as observações
         <ArrowRight aria-hidden className="size-4" />
       </Button>
     </Card>

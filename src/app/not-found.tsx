@@ -7,8 +7,8 @@ export default function NotFound() {
     <EmptyState
       headingLevel="h1"
       icon={Compass}
-      title="Página não encontrada"
-      description="O endereço que você acessou não existe ou foi movido."
+      title="Esta página não existe"
+      description="O endereço pode ter sido digitado errado ou a página mudou de lugar. Volte ao início e recomece por lá."
       action={<ButtonLink href="/">Voltar ao início</ButtonLink>}
     />
   );
