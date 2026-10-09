@@ -86,9 +86,14 @@ arquivo versionado contiver dados pessoais desse histórico.
 
 Cópia em PDF, guardada no repositório: [`docs/documentacao-do-projeto.pdf`](docs/documentacao-do-projeto.pdf).
 
+Versão nas normas da ABNT, para o Trabalho de Conclusão de Curso (capa, folha de rosto, sumário, Times New Roman 12,
+texto justificado, figuras com fonte e referências): [`docs/documentacao-do-projeto-abnt.docx`](docs/documentacao-do-projeto-abnt.docx)
+e [`docs/documentacao-do-projeto-abnt.pdf`](docs/documentacao-do-projeto-abnt.pdf).
+
 > **Regra do projeto:** toda nova funcionalidade do app ganha uma seção nesse documento (com capturas feitas a partir
 > do histórico fictício, nunca de um histórico real) e uma linha no **Registro de mudanças**, no fim dele. Depois de
-> atualizar o documento, exporte de novo o PDF para `docs/documentacao-do-projeto.pdf`.
+> atualizar o documento, exporte de novo o PDF para `docs/documentacao-do-projeto.pdf` e acrescente a mesma seção e a
+> mesma linha (Quadro 1) à versão ABNT, gerando de novo o `.docx` e o `.pdf`.
 
 Documentação técnica, aqui no repositório:
 

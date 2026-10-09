@@ -638,6 +638,22 @@ baseado na vida acadêmica da UFPB Campus IV, em Rio Tinto.
 
 ---
 
+## Documentação nas normas da ABNT (a pedido)
+
+Versão da documentação do projeto para o Trabalho de Conclusão de Curso (Sistemas de Informação, UFPB Campus IV;
+orientadora Profa. Adriana Clericuzi), em `docs/documentacao-do-projeto-abnt.docx` e `.pdf`:
+
+- A4, margens de 3 cm (superior e esquerda) e 2 cm (inferior e direita); Times New Roman 12; espaçamento 1,5; texto
+  justificado com recuo de 1,25 cm (NBR 14724).
+- Capa e folha de rosto (natureza do trabalho recuada a 8 cm, orientadora); sumário gerado a partir dos títulos.
+- Seções numeradas (NBR 6024): primárias em negrito e maiúsculas, iniciando em página nova; secundárias em maiúsculas.
+- Paginação contada a partir da folha de rosto e impressa no canto superior direito a partir da Introdução.
+- 12 figuras com "Figura N – título" acima e "Fonte: elaborado pelo autor (2026)." abaixo; registro de mudanças como
+  Quadro 1; citações autor-data (NBR 10520) e referências (NBR 6023).
+- Capturas apenas do histórico fictício. O documento online continua sendo a versão de trabalho.
+
+---
+
 ## Encerramento
 
 As 7 etapas estão concluídas, todas com média ≥ 9,0 após auditoria. Para evoluir o app, os pontos de extensão
