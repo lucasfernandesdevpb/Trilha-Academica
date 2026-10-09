@@ -10,7 +10,7 @@ export const APP_NAME = "Trilha Acadêmica";
 
 /** Assinatura do projeto (rodapé e página Sobre). Altere aqui para mudar em todo o site. */
 export const AUTHOR = {
-  name: "Lucas Fernandes",
+  name: "Lucas Fernandes Campos Lira",
   affiliation: "estudante da UFPB, Campus IV",
   place: "Rio Tinto, Paraíba",
 } as const;

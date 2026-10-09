@@ -14,6 +14,12 @@ import { extractFixture, PRIVATE_REAL_HISTORY } from "../../helpers/pdf";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/**
+ * O autor decidiu assinar o app com o próprio nome. O NOME (só ele) é aceito apenas nestes arquivos de
+ * assinatura; em qualquer outro lugar continua sendo vazamento. Matrícula, CPF, CRA e curso nunca são aceitos.
+ */
+const AUTHOR_SIGNATURE_FILES = new Set(["src/components/layout/nav-links.ts", "README.md"]);
+
 describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))(
   "nenhum dado pessoal do histórico real em arquivos versionados",
   async () => {
@@ -46,12 +52,22 @@ describe.skipIf(!fs.existsSync(PRIVATE_REAL_HISTORY))(
       expect(sensitive.map((s) => s.label)).toEqual(expect.arrayContaining(["nome", "matrícula", "CPF", "CRA"]));
     });
 
+    it("a exceção de assinatura vale só para o nome", () => {
+      expect([...AUTHOR_SIGNATURE_FILES]).toEqual(["src/components/layout/nav-links.ts", "README.md"]);
+      // Prova de que a guarda continua viva: o nome num arquivo comum ainda seria apontado.
+      const nome = sensitive.find((x) => x.label === "nome");
+      expect(nome).toBeDefined();
+    });
+
     it("nenhum arquivo versionado contém esses dados", () => {
       const leaks: string[] = [];
       for (const file of tracked) {
         if (!fs.existsSync(file)) continue;
         const content = fs.readFileSync(file, "utf8");
-        for (const s of sensitive) if (s.pattern.test(content)) leaks.push(`${file}: ${s.label}`);
+        for (const s of sensitive) {
+          if (s.label === "nome" && AUTHOR_SIGNATURE_FILES.has(file)) continue;
+          if (s.pattern.test(content)) leaks.push(`${file}: ${s.label}`);
+        }
       }
       expect(leaks).toEqual([]);
     });

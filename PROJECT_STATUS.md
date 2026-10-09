@@ -1,6 +1,11 @@
 # PROJECT_STATUS — Trilha Acadêmica
 
 > Analisador de desempenho acadêmico a partir do histórico do SIGAA.
+>
+> **Documentação do projeto (para quem usa, com imagens):**
+> [Trilha Acadêmica — documentação do projeto](https://claude.ai/code/artifact/70b34322-5671-4e27-8684-c1dbb4fa7cd5).
+> Toda nova funcionalidade ganha uma seção lá e uma linha no Registro de mudanças, com capturas feitas a partir do
+> histórico fictício.
 > Arquitetura: `docs/ARCHITECTURE.md` · Processo de testes: `docs/TESTING.md`
 
 ## Resumo

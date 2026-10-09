@@ -7,7 +7,7 @@ servidores.
 > Ferramenta independente, sem vínculo oficial com o SIGAA ou com instituições de ensino. Os índices oficiais são
 > sempre os do próprio histórico.
 
-Feito por Lucas Fernandes, estudante da UFPB, Campus IV, em Rio Tinto (PB). O visual se inspira na paisagem de Rio
+Feito por Lucas Fernandes Campos Lira, estudante da UFPB, Campus IV, em Rio Tinto (PB). O visual se inspira na paisagem de Rio
 Tinto e do estuário do Mamanguape; não usa marcas oficiais da UFPB.
 
 ## O que o aplicativo faz
@@ -81,6 +81,13 @@ arquivo versionado contiver dados pessoais desse histórico.
   oficiais nem substituem a orientação da coordenação do curso.
 
 ## Documentação
+
+**Documentação do projeto, com imagens:** [Trilha Acadêmica — documentação do projeto](https://claude.ai/code/artifact/70b34322-5671-4e27-8684-c1dbb4fa7cd5).
+
+> **Regra do projeto:** toda nova funcionalidade do app ganha uma seção nesse documento (com capturas feitas a partir
+> do histórico fictício, nunca de um histórico real) e uma linha no **Registro de mudanças**, no fim dele.
+
+Documentação técnica, aqui no repositório:
 
 - [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — andamento, notas de cada etapa, problemas e correções
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — stack, camadas, decisões e pontos de extensão
