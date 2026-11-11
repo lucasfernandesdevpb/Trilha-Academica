@@ -21,6 +21,8 @@ export interface PdfjsExtractorOptions {
    * permite reaproveitá-lo e criá-lo antecipadamente. Ausente = "fake worker" (Node/testes).
    */
   readonly getWorker?: (pdfjs: PdfjsModule) => PdfjsWorker;
+  /** Descarta o worker compartilhado depois de uma falha do leitor, para a próxima tentativa usar um novo. */
+  readonly discardWorker?: () => void;
   readonly limits?: Partial<ExtractionLimits>;
 }
 
@@ -54,14 +56,26 @@ export function technicalDetail(error: unknown): string {
  * Extrator baseado no pdf.js (Mozilla). Lê página por página, convertendo os
  * itens de texto em fragmentos com coordenadas e reconstruindo as linhas.
  */
-export function createPdfjsExtractor({ loadPdfjs, getWorker, limits }: PdfjsExtractorOptions): PdfTextExtractor {
+export function createPdfjsExtractor({
+  loadPdfjs,
+  getWorker,
+  discardWorker,
+  limits,
+}: PdfjsExtractorOptions): PdfTextExtractor {
   const { maxPages, minVisibleChars, timeoutMs } = { ...EXTRACTION_LIMITS, ...limits };
 
   return {
     async extract(data, { signal }) {
       if (signal.aborted) throw new AppError("PROCESSING_ABORTED");
-      const pdfjs = await loadPdfjs();
-      const worker = getWorker?.(pdfjs);
+      let pdfjs: PdfjsModule;
+      let worker: PdfjsWorker | undefined;
+      try {
+        pdfjs = await loadPdfjs();
+        worker = getWorker?.(pdfjs);
+      } catch (error) {
+        discardWorker?.();
+        throw mapPdfjsError(error);
+      }
       const task = pdfjs.getDocument({
         data: new Uint8Array(data),
         worker,
@@ -89,7 +103,10 @@ export function createPdfjsExtractor({ loadPdfjs, getWorker, limits }: PdfjsExtr
       try {
         return await Promise.race([interrupted, reading]);
       } catch (error) {
-        throw mapPdfjsError(error);
+        const mapped = mapPdfjsError(error);
+        // Um worker que falhou (encerrado pelo navegador, travado...) não deve ser reaproveitado.
+        if (mapped.code === "PDF_READER_FAILED" || mapped.code === "PDF_TIMEOUT") discardWorker?.();
+        throw mapped;
       } finally {
         clearTimeout(timer);
         signal.removeEventListener("abort", onAbort);

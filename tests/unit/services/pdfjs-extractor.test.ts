@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { AppError } from "@/core/errors";
 import { pageText } from "@/core/extraction";
 import { mapPdfjsError } from "@/services/pdf";
-import { technicalDetail } from "@/services/pdf/pdfjs-extractor";
+import {
+  createPdfjsExtractor,
+  technicalDetail,
+  type PdfjsModule,
+  type PdfjsWorker,
+} from "@/services/pdf/pdfjs-extractor";
 import { errorCodeOf, extractFixture, nodeExtractor, readPdf } from "../../helpers/pdf";
 
 describe("extração com pdf.js (fixtures sintéticas)", () => {
@@ -101,5 +106,40 @@ describe("mapPdfjsError", () => {
       code: "PDF_READER_FAILED",
       details: { errorType: "object", errorDetail: "(sem mensagem)" },
     });
+  });
+});
+
+describe("worker compartilhado após falha do leitor", () => {
+  const failingPdfjs = (error: unknown) =>
+    ({
+      VerbosityLevel: { ERRORS: 0 },
+      getDocument: () => ({ promise: Promise.reject(error), destroy: () => Promise.resolve() }),
+    }) as unknown as PdfjsModule;
+
+  it("descarta o worker quando o leitor falha, para a nova tentativa usar outro", async () => {
+    let discarded = 0;
+    const extractor = createPdfjsExtractor({
+      loadPdfjs: async () => failingPdfjs(new TypeError("Worker was terminated")),
+      getWorker: () => ({}) as PdfjsWorker,
+      discardWorker: () => discarded++,
+    });
+    await expect(extractor.extract(new ArrayBuffer(8), { signal: new AbortController().signal })).rejects.toMatchObject(
+      { code: "PDF_READER_FAILED", details: { errorType: "TypeError" } },
+    );
+    expect(discarded).toBe(1);
+  });
+
+  it("mantém o worker quando o problema é do arquivo", async () => {
+    let discarded = 0;
+    const corrupted = Object.assign(new Error("Invalid PDF"), { name: "InvalidPDFException" });
+    const extractor = createPdfjsExtractor({
+      loadPdfjs: async () => failingPdfjs(corrupted),
+      getWorker: () => ({}) as PdfjsWorker,
+      discardWorker: () => discarded++,
+    });
+    await expect(extractor.extract(new ArrayBuffer(8), { signal: new AbortController().signal })).rejects.toMatchObject(
+      { code: "PDF_CORRUPTED" },
+    );
+    expect(discarded).toBe(0);
   });
 });

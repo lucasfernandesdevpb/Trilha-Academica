@@ -27,7 +27,17 @@ function getWorker(pdfjs: PdfjsModule): PdfjsWorker {
   return sharedWorker;
 }
 
-export const browserPdfExtractor = createPdfjsExtractor({ loadPdfjs, getWorker });
+function discardWorker(): void {
+  const worker = sharedWorker;
+  sharedWorker = null;
+  try {
+    worker?.destroy();
+  } catch {
+    /* já estava encerrado */
+  }
+}
+
+export const browserPdfExtractor = createPdfjsExtractor({ loadPdfjs, getWorker, discardWorker });
 
 /** Pré-carrega o pdf.js e inicia o worker (ex.: quando o aluno seleciona o arquivo), sem bloquear nada. */
 export function preloadPdfEngine(): void {

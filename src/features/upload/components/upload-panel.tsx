@@ -28,6 +28,21 @@ const RETRYABLE: ReadonlySet<ErrorCode> = new Set([
 
 const MIN_STAGE_MS = 450;
 
+/**
+ * Código técnico da falha do leitor, para o estudante repassar ao relatar o problema.
+ * Só contém o tipo e a mensagem do erro do pdf.js/navegador (dígitos longos já mascarados), nunca o documento.
+ */
+function TechnicalDetail({ error }: { error: { details?: Readonly<Record<string, string | number | boolean>> } }) {
+  const type = error.details?.errorType;
+  const detail = error.details?.errorDetail;
+  if (!type && !detail) return null;
+  return (
+    <span className="mt-2 block text-xs text-text-muted" data-testid="technical-detail">
+      Detalhe técnico: {[type, detail].filter(Boolean).join(" — ")}
+    </span>
+  );
+}
+
 export function UploadPanel({ processor: injected }: { processor?: HistoryProcessor }) {
   const router = useRouter();
   const { setResult, setHistory } = useAnalysisSession();
@@ -177,6 +192,7 @@ export function UploadPanel({ processor: injected }: { processor?: HistoryProces
                 }
               >
                 {getUserMessage(state.error.code).description}
+                {state.error.code === "PDF_READER_FAILED" ? <TechnicalDetail error={state.error} /> : null}
               </Alert>
             </div>
           ) : null}
