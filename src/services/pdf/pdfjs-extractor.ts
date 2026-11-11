@@ -52,6 +52,31 @@ export function technicalDetail(error: unknown): string {
   return message.replace(/\d{4,}/g, "#").slice(0, 160) || "(sem mensagem)";
 }
 
+type PdfjsPage = Awaited<ReturnType<Awaited<ReturnType<PdfjsModule["getDocument"]>["promise"]>["getPage"]>>;
+type TextItems = Awaited<ReturnType<PdfjsPage["getTextContent"]>>["items"];
+
+/**
+ * Lê os itens de texto de uma página com `getReader()`.
+ *
+ * Não usamos `page.getTextContent()`: no pdf.js 6 ele percorre o fluxo com `for await`, o que exige
+ * `ReadableStream[Symbol.asyncIterator]` — recurso que o Safari não tem (o build *legacy* não o
+ * reproduz). Lá a leitura falhava com TypeError; com o leitor manual funciona em todos os navegadores.
+ */
+export async function readTextItems(page: Pick<PdfjsPage, "streamTextContent">): Promise<TextItems> {
+  const reader = (page.streamTextContent() as ReadableStream<{ items: TextItems }>).getReader();
+  const items: TextItems[number][] = [];
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      items.push(...value.items);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return items;
+}
+
 /**
  * Extrator baseado no pdf.js (Mozilla). Lê página por página, convertendo os
  * itens de texto em fragmentos com coordenadas e reconstruindo as linhas.
@@ -123,8 +148,8 @@ export function createPdfjsExtractor({
           if (signal.aborted) throw new AppError("PROCESSING_ABORTED");
           const page = await doc.getPage(number);
           const [, , width = 0, height = 0] = page.view;
-          const content = await page.getTextContent();
-          const fragments: TextFragment[] = content.items.flatMap((item) =>
+          const items = await readTextItems(page);
+          const fragments: TextFragment[] = items.flatMap((item) =>
             "str" in item
               ? [
                   {

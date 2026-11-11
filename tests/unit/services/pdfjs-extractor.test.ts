@@ -143,3 +143,19 @@ describe("worker compartilhado após falha do leitor", () => {
     expect(discarded).toBe(0);
   });
 });
+
+describe("navegadores sem iteração assíncrona de ReadableStream (Safari)", () => {
+  it("extrai o texto mesmo sem ReadableStream[Symbol.asyncIterator]", async () => {
+    const proto = ReadableStream.prototype as unknown as Record<symbol, unknown>;
+    const original = Object.getOwnPropertyDescriptor(proto, Symbol.asyncIterator);
+    delete proto[Symbol.asyncIterator];
+    try {
+      expect(Symbol.asyncIterator in ReadableStream.prototype).toBe(false);
+      const doc = await extractFixture("sigaa-sintetico.pdf");
+      expect(doc.pageCount).toBe(3);
+      expect(pageText(doc.pages[0]!)).toContain("Status: ATIVO");
+    } finally {
+      if (original) Object.defineProperty(proto, Symbol.asyncIterator, original);
+    }
+  });
+});
