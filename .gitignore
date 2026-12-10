@@ -50,3 +50,8 @@ next-env.d.ts
 
 # worker do pdf.js copiado de node_modules (scripts/copy-pdf-worker.mjs)
 /public/pdfjs/
+
+# Arquivos locais que não vão para o GitHub
+*.bundle
+# Artigo com capturas do histórico real do autor (notas e CRA)
+/docs/VF_Lucas_resultados.docx

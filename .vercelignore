@@ -1,0 +1,7 @@
+# Nunca enviar à Vercel: históricos reais, dependências e builds locais.
+/tests/fixtures/private/
+/node_modules
+/.next
+/public/pdfjs/
+*.bundle
+.env*
