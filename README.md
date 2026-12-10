@@ -176,4 +176,4 @@ não há variáveis de ambiente obrigatórias. Para os testes E2E na primeira ve
 **Lucas Fernandes Campos Lira** — estudante de Sistemas de Informação na UFPB, Campus IV (Rio Tinto, PB).
 
 - GitHub: [@lucasfernandesdevpb](https://github.com/lucasfernandesdevpb)
-- E-mail: lucas.campos@dcx.ufpb.br
+- E-mail: lucas.desenvolvedor1209@gmail.com
